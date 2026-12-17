@@ -139,7 +139,13 @@
   border-left: 1px solid var(--border);
   padding-left: 25px;
 }
-.navigation a.nav-estudos {
+/* Estudos e Inglês: os dois sites irmãos, como pílulas lado a lado */
+.nav-apps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.navigation a.nav-app {
   padding: 7px 14px;
   border-radius: 999px;
   border: 1.5px solid var(--caramel);
@@ -149,7 +155,11 @@
     background 0.15s ease,
     transform 0.15s ease;
 }
-.navigation a.nav-estudos:hover {
+.navigation a.nav-ingles {
+  border-color: oklch(0.62 0.1 245);
+  color: oklch(0.42 0.11 250);
+}
+.navigation a.nav-app:hover {
   background: var(--secondary);
   transform: translateY(-1px);
 }
@@ -1047,14 +1057,14 @@ textarea.text-input {
   .navigation a {
     white-space: nowrap;
   }
-  .navigation a.nav-estudos {
+  .navigation a.nav-app {
     padding: 5px 10px;
+  }
+  .nav-apps {
+    gap: 6px;
   }
   .navigation svg {
     display: none;
-  }
-  .navigation .nav-estudos svg {
-    display: block;
   }
   .hero {
     min-height: 660px;

@@ -1,9 +1,9 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { ArrowUpRight, Github, Heart } from "lucide-react";
+import { ArrowUpRight, Github, Heart, Languages } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { MiniPlayer } from "./mini-player";
 import { Pomodoro } from "./pomodoro";
-import { CRIADOR } from "@/config";
+import { CRIADOR, INGLES_URL } from "@/config";
 import { ESTUDOS_REPO_URL, ONBOARDING_URL } from "../catalogo";
 
 export function Cabecalho() {
@@ -25,6 +25,9 @@ export function Cabecalho() {
         </Link>
         <a href={ESTUDOS_REPO_URL} target="_blank" rel="noreferrer">
           <Github size={15} /> <span>Desafios</span>
+        </a>
+        <a href={INGLES_URL} target="_blank" rel="noreferrer" className="nav-ingles">
+          <Languages size={15} /> <span>Inglês</span> <ArrowUpRight size={13} />
         </a>
         <a href={ONBOARDING_URL} target="_blank" rel="noreferrer" className="nav-comunidade">
           Comunidade <ArrowUpRight size={13} />

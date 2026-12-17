@@ -2647,3 +2647,12 @@ kbd {
   font-size: 12px;
   font-weight: 800;
 }
+
+/* A Ponte, na trilha de inglês: o mesmo azul do link no topo */
+.lado-ponte {
+  border-color: #9cb8dd;
+  background: linear-gradient(180deg, #eef4fc, var(--cartao) 70%);
+}
+.lado-ponte h2 {
+  color: #2d5a8f;
+}

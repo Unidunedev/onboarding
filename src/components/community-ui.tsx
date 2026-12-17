@@ -1,10 +1,20 @@
 import { Link } from "@tanstack/react-router";
-import { Github, Users, ArrowUpRight, Heart, Copy, Check, BookOpen } from "lucide-react";
+import {
+  Github,
+  Users,
+  ArrowUpRight,
+  Heart,
+  Copy,
+  Check,
+  BookOpen,
+  Flag,
+  Languages,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
 import { voltarAoInicio } from "@/lib/draft";
-import { ORG_URL, COMECE_POR_AQUI_URL, ESTUDOS_URL, CRIADOR } from "@/config";
+import { ORG_URL, COMECE_POR_AQUI_URL, ESTUDOS_URL, INGLES_URL, CRIADOR } from "@/config";
 import { type Member, avatarUrl, NOME_DO_ESTILO } from "@/lib/community";
 import { useMembroAtual } from "@/lib/identidade";
 
@@ -20,13 +30,19 @@ export function Header() {
           <Users size={14} /> <span className="nav-longo">Mural da galera</span>
           <span className="nav-curto">Mural</span>
         </Link>
-        <a className="nav-estudos" href={ESTUDOS_URL} target="_blank" rel="noreferrer">
-          <BookOpen size={15} /> Estudos
-        </a>
         <Link to="/missoes">
-          <span className="nav-longo">Missões da comunidade</span>
-          <span className="nav-curto">Missões</span> <ArrowUpRight size={13} />
+          <Flag size={14} /> <span className="nav-longo">Missões da comunidade</span>
+          <span className="nav-curto">Missões</span>
         </Link>
+        {/* Os dois sites irmãos, lado a lado: estudar e praticar inglês. */}
+        <span className="nav-apps">
+          <a className="nav-app nav-estudos" href={ESTUDOS_URL} target="_blank" rel="noreferrer">
+            <BookOpen size={15} /> Estudos
+          </a>
+          <a className="nav-app nav-ingles" href={INGLES_URL} target="_blank" rel="noreferrer">
+            <Languages size={15} /> Inglês
+          </a>
+        </span>
         <a className="nav-github" href={ORG_URL} target="_blank" rel="noreferrer">
           <Github size={16} /> GitHub
         </a>

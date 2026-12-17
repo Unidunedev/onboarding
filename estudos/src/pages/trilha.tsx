@@ -1,5 +1,16 @@
 import { Link, notFound } from "@tanstack/react-router";
-import { ArrowRight, Check, Code2, Github, Laptop, MessageCircle, Target } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Code2,
+  Github,
+  Languages,
+  Laptop,
+  MessageCircle,
+  Target,
+} from "lucide-react";
+import { INGLES_URL } from "@/config";
 import { useEffect } from "react";
 import { Ambiente, Bebida } from "../components/bebida";
 import { Linguagens } from "../components/mapa";
@@ -125,6 +136,26 @@ export function PaginaTrilha({ trilha }: { trilha: Trilha | undefined }) {
               ))}
             </ul>
           </div>
+          {trilha.id === "ingles" && (
+            <div className="lado-cartao lado-ponte">
+              <h2>
+                <Languages size={18} /> Pratique na Ponte
+              </h2>
+              <p>
+                A Ponte é a ferramenta de inglês da Unidunedev: cole uma frase da documentação ou do
+                erro e veja cada parte pintada pela função, com a pronúncia em português e os tempos
+                do verbo lado a lado.
+              </p>
+              <a
+                className="botao botao-contorno"
+                href={INGLES_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Abrir a Ponte <ArrowUpRight size={16} />
+              </a>
+            </div>
+          )}
           {trilha.linguagem && (
             <div className="lado-cartao">
               <h2>
