@@ -18,7 +18,7 @@ const todas = [
   f("toquio1.mp3"),
   f("samurai.mp3"),
   f("Memory_Reboot.mp3"),
-  f("bby-wow.mp3"),
+  f("BbY WOW_gta6.mp3"),
 ];
 
 describe("músicas por ambiente", () => {
@@ -56,7 +56,7 @@ describe("músicas por ambiente", () => {
     expect(faixasDoTema(todas, "orla").map((x) => x.nome)).toEqual([
       "inner_light_gta6.mp3",
       "Flower_In_A_Hurricane_gta6.mp3",
-      "bby-wow.mp3",
+      "BbY WOW_gta6.mp3",
     ]);
     expect(faixasDoTema(todas, "metropole").map((x) => x.nome)).toEqual([
       "cyberpunk.mp3",

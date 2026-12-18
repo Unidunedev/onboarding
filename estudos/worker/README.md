@@ -12,7 +12,7 @@ O site de estudos usa o bucket **`unidunedev-musicas`**, com os MP3s dentro de *
 | `musics/ninja_focado.mp3`    | Ninja focado    |
 | `musics/noite_solitaria.mp3` | Noite solitária |
 
-O Worker **lista automaticamente** os arquivos `.mp3` dentro dessa pasta. Um arquivo novo (por exemplo `musics/cafe_ao_amanhecer.mp3`) será listado como _Cafe ao amanhecer_ sem redeploy, após o cache de catálogo (60 segundos). Não é necessário editar um JSON manualmente.
+O Worker **lista automaticamente** os arquivos `.mp3` dentro dessa pasta. Um arquivo novo (por exemplo `musics/cafe_ao_amanhecer.mp3`) será listado como _Cafe ao amanhecer_ sem redeploy, após o cache de catálogo (60 segundos). Não é necessário editar um JSON manualmente. O nome pode ter letras sem acento, números, `_`, `-` e espaços simples (por exemplo `BbY WOW_gta6.mp3`).
 
 Somente arquivos com nomes de letras ASCII, números, `_` e `-` são expostos pela rota de áudio.
 

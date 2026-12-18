@@ -2,7 +2,9 @@
 // O Worker expõe apenas GET/HEAD e serve os MP3s por streaming (sem carregar em memória).
 const PREFIXO = "musics/";
 const CAMINHO_AUDIO = "/audio/musics/";
-const NOME_VALIDO = /^[a-zA-Z0-9_-]+\.mp3$/i;
+// Letras, números, _ e -, com espaços simples no meio ("BbY WOW_gta6.mp3").
+// Nada de / ou .., para não sair da pasta musics/.
+const NOME_VALIDO = /^[a-zA-Z0-9_-]+(?: [a-zA-Z0-9_-]+)*\.mp3$/i;
 
 const NOMES = {
   "trilha-1.mp3": "Ocarina",
