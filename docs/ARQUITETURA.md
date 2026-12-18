@@ -105,7 +105,7 @@ Além dos seis ambientes do café (capas em WebP), existem três **ambientes esp
 
 ### Mais ambientes com capa viva
 
-Beco de Tóquio, Metrópole na Chuva, Orla Neon e Caminho do Samurai são ambientes normais (mudam só a home), mas com a mesma capa viva dos especiais: imagem em `estudos/public/temas/ambientes/` e efeitos em `estudos/src/especiais/cenas-ambientes.ts` (chuva com respingos, letreiros de neon, carros voadores, folhas vermelhas, vaga-lumes). Quais temas têm capa viva fica em `estudos/src/especiais/fabricas.ts`; a home marca `data-capa="viva"` e o CSS dos especiais cuida da capa à direita e do celular.
+Beco de Tóquio, Metrópole na Chuva e Orla Neon são ambientes normais (mudam só a home), mas com a mesma capa viva dos especiais: imagem em `estudos/public/temas/ambientes/` e efeitos em `estudos/src/especiais/cenas-ambientes.ts` (chuva com respingos, letreiros de neon, carros voadores, brilho no mar). Quais temas têm capa viva fica em `estudos/src/especiais/fabricas.ts`; a home marca `data-capa="viva"` e o CSS dos especiais cuida da capa à direita e do celular.
 
 Músicas: qualquer ambiente pode ter lista própria em `MUSICAS_DOS_TEMAS` (`temas.ts`), com músicas novas (`toquio1.mp3`…) e reaproveitadas. Os ambientes sem lista tocam só o que não pertence a nenhum tema.
 

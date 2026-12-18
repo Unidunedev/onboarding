@@ -13,7 +13,6 @@ Os ambientes de estudo são independentes da votação de estilos do Desafio 1. 
 | Beco de Tóquio       | `toquio.webp`      | `thumbs/toquio.webp`      | chuva, poças e luzes da rua (canvas)               |
 | Metrópole na Chuva   | `metropole.webp`   | `thumbs/metropole.webp`   | chuva, neon, carros voadores e relâmpagos (canvas) |
 | Orla Neon            | `orla.webp`        | `thumbs/orla.webp`        | neon, brilho no mar e reflexos (canvas)            |
-| Caminho do Samurai   | `samurai.webp`     | `thumbs/samurai.webp`     | folhas vermelhas, chuva fina e vaga-lumes (canvas) |
 
 As imagens são WebP e não contêm controles, texto da interface ou animações. A montagem de referência aprovada foi usada para a composição das miniaturas; as imagens panorâmicas usam as artes individuais previamente aprovadas, com o Laboratório adaptado da montagem. Os efeitos são desenhados em CSS em `estudos/src/cantinho/ambientes.css` e respeitam `prefers-reduced-motion`.
 
@@ -27,4 +26,4 @@ As imagens são WebP e não contêm controles, texto da interface ou animações
 
 Manter `src/components/style-picker.tsx` (votação original do onboarding) intacto. As trilhas e o player também não dependem do tema escolhido.
 
-Os quatro últimos têm capa viva: a imagem é 1672×941, mostrada com `cover` encostada à direita, e os efeitos ficam em `estudos/src/especiais/cenas-ambientes.ts`. As miniaturas são recortes 480×300 do lado direito.
+Os três últimos têm capa viva: a imagem é 1672×941, mostrada com `cover` encostada à direita, e os efeitos ficam em `estudos/src/especiais/cenas-ambientes.ts`. As miniaturas são recortes 480×300 do lado direito.

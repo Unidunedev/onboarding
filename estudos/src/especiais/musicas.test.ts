@@ -16,6 +16,9 @@ const todas = [
   f("inner_light_gta6.mp3"),
   f("2am.mp3"),
   f("toquio1.mp3"),
+  f("samurai.mp3"),
+  f("Memory_Reboot.mp3"),
+  f("bby-wow.mp3"),
 ];
 
 describe("músicas por ambiente", () => {
@@ -44,12 +47,21 @@ describe("músicas por ambiente", () => {
   });
 
   it("um tema junta as músicas novas dele com as que reaproveita", () => {
-    expect(faixasDoTema(todas, "toquio").map((x) => x.nome)).toEqual(["toquio1.mp3", "2am.mp3"]);
+    expect(faixasDoTema(todas, "toquio").map((x) => x.nome)).toEqual([
+      "toquio1.mp3",
+      "2am.mp3",
+      "samurai.mp3",
+      "ninja_focado.mp3",
+    ]);
     expect(faixasDoTema(todas, "orla").map((x) => x.nome)).toEqual([
       "inner_light_gta6.mp3",
       "Flower_In_A_Hurricane_gta6.mp3",
+      "bby-wow.mp3",
     ]);
-    expect(faixasDoTema(todas, "metropole").map((x) => x.nome)).toEqual(["cyberpunk.mp3"]);
+    expect(faixasDoTema(todas, "metropole").map((x) => x.nome)).toEqual([
+      "cyberpunk.mp3",
+      "Memory_Reboot.mp3",
+    ]);
   });
 
   it("nos ambientes sem lista, só tocam as músicas que não são de tema", () => {

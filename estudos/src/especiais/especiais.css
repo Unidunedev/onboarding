@@ -397,10 +397,6 @@
   background: linear-gradient(140deg, #1d1a40, #5a2a55);
   border-color: rgba(255, 148, 181, 0.45);
 }
-:root[data-tema="samurai"] .cafe-player {
-  background: linear-gradient(140deg, #101615, #3a1a16);
-  border-color: rgba(234, 116, 87, 0.42);
-}
 
 /* Noite de Feitiços: no topo da home, o cursor vira uma varinha (a ponta é o clique). */
 .home-personalizada[data-tema="feiticos"] .home-hero {

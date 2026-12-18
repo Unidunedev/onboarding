@@ -2,7 +2,7 @@ import { aleatorio, brilho, encaixe, faisca, folha, type Cena, type OpcoesDaCena
 
 /**
  * Efeitos por cima das capas dos ambientes mais novos (Beco de Tóquio,
- * Metrópole na Chuva, Orla Neon e Caminho do Samurai).
+ * Metrópole na Chuva e Orla Neon).
  *
  * Igual aos especiais: a imagem fica no CSS e aqui só desenhamos o que mexe,
  * num canvas transparente. Os pontos (x, y) são frações da imagem 1672×941;
@@ -505,133 +505,6 @@ export function criarOrla(opcoes: OpcoesDaCena): Cena {
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
-    },
-  };
-}
-
-// ---------- Caminho do Samurai ----------
-
-const SAMURAI = {
-  lua: [0.694, 0.077] as Ponto,
-  lanterna: [0.938, 0.565] as Ponto,
-  velas: [
-    [0.819, 0.573],
-    [0.861, 0.58],
-  ] as Ponto[],
-  galhos: { x0: 0.38, x1: 1.0, y0: 0.0, y1: 0.28 },
-  riacho: [
-    [0.257, 0.82],
-    [0.209, 0.885],
-  ] as Ponto[],
-  chao: { x0: 0.55, x1: 0.85, y0: 0.82, y1: 0.98 },
-};
-
-export function criarSamurai(opcoes: OpcoesDaCena): Cena {
-  let L = 0;
-  let A = 0;
-  const chuva = criarChuva(opcoes.estreita ? 70 : 140, 0.03, "200,210,225");
-  const respingos = criarRespingos("220,225,235");
-  const spriteLua = brilho("225,232,255", 128, 0.08);
-  const spriteFogo = brilho("255,180,90", 64, 0.15);
-  const spriteVagalume = brilho("220,255,160", 24, 0.3);
-  const folhas: Particula[] = [];
-  let proximaFolha = 0;
-  let vagalumes: { fx: number; fy: number; fase: number; vel: number }[] = [];
-  const cores = ["#8e1a1f", "#b3242b", "#c8402e", "#6f1418", "#d4553a"];
-
-  function soltarFolha(x: number, y: number, explosao: boolean) {
-    const ang = explosao ? aleatorio(-Math.PI, 0) : aleatorio(0.3, 1.2);
-    const vel = explosao ? aleatorio(60, 220) : aleatorio(15, 40);
-    folhas.push({
-      x,
-      y,
-      vx: Math.cos(ang) * vel * (explosao ? 1 : -1),
-      vy: Math.sin(ang) * vel,
-      vida: 0,
-      total: explosao ? aleatorio(1.6, 2.6) : aleatorio(7, 11),
-      ang: aleatorio(0, 6.28),
-      giro: aleatorio(-2.5, 2.5),
-      tam: aleatorio(4, 7),
-      cor: cores[Math.floor(aleatorio(0, cores.length))] ?? "#b3242b",
-    });
-  }
-
-  return {
-    redimensionar(largura, altura) {
-      L = largura;
-      A = altura;
-      chuva.redimensionar(L, A);
-      vagalumes = Array.from({ length: opcoes.estreita ? 10 : 18 }, () => ({
-        fx: aleatorio(0.45, 0.98),
-        fy: aleatorio(0.55, 0.85),
-        fase: aleatorio(0, 6.28),
-        vel: aleatorio(0.3, 0.7),
-      }));
-    },
-    clicar(x, y) {
-      for (let i = 0; i < 16; i++) soltarFolha(x, y, true);
-    },
-    desenhar(ctx, t, dt, ponteiro) {
-      ctx.clearRect(0, 0, L, A);
-      const m = encaixe(L, A);
-      ctx.globalCompositeOperation = "lighter";
-
-      const [ux, uy] = SAMURAI.lua;
-      luz(ctx, spriteLua, m.x(ux), m.y(uy), m.tam(0.09), 0.5 + Math.sin(t * 0.6) * 0.06);
-      const [lx, ly] = SAMURAI.lanterna;
-      const chama = 0.65 + Math.sin(t * 9) * 0.08 + Math.sin(t * 23) * 0.05;
-      luz(ctx, spriteFogo, m.x(lx), m.y(ly), m.tam(0.045), chama);
-      SAMURAI.velas.forEach(([x, y], i) =>
-        luz(ctx, spriteFogo, m.x(x), m.y(y), m.tam(0.03), 0.5 + Math.sin(t * 11 + i * 2) * 0.12),
-      );
-      for (const v of vagalumes) {
-        const a = Math.max(0, Math.sin(t * v.vel * 2 + v.fase));
-        if (a < 0.15) continue;
-        const x = m.x(v.fx + Math.sin(t * v.vel + v.fase) * 0.015);
-        const y = m.y(v.fy + Math.cos(t * v.vel * 0.8 + v.fase) * 0.02);
-        luz(ctx, spriteVagalume, x, y, 7, a * 0.8);
-      }
-
-      // Espuma das cachoeirinhas do riacho.
-      ctx.fillStyle = "rgba(230,240,255,1)";
-      SAMURAI.riacho.forEach(([x, y], i) => {
-        if (!foraDoTexto(m.x(x), L)) return;
-        for (let k = 0; k < 5; k++) {
-          ctx.globalAlpha = 0.12 + Math.max(0, Math.sin(t * 6 + k * 1.3 + i)) * 0.18;
-          ctx.fillRect(m.x(x) + (k - 2) * 3, m.y(y) + Math.sin(t * 5 + k) * 2, 2, m.tam(0.01));
-        }
-      });
-
-      ctx.globalCompositeOperation = "source-over";
-      ctx.globalAlpha = 1;
-      chuva.desenhar(ctx, dt, ponteiro.x);
-      const c = SAMURAI.chao;
-      respingos.desenhar(
-        ctx,
-        dt,
-        () => {
-          const x = m.x(aleatorio(c.x0, c.x1));
-          if (x < 0 || x > L) return null;
-          return { x, y: m.y(aleatorio(c.y0, c.y1)) };
-        },
-        opcoes.estreita ? 3 : 6,
-      );
-
-      // Folhas de bordo vermelhas caindo dos galhos.
-      proximaFolha -= dt;
-      if (proximaFolha <= 0 && folhas.length < (opcoes.estreita ? 14 : 26)) {
-        const g = SAMURAI.galhos;
-        soltarFolha(m.x(aleatorio(g.x0, g.x1)), m.y(aleatorio(g.y0, g.y1)), false);
-        proximaFolha = aleatorio(0.4, 1.1);
-      }
-      moverParticulas(folhas, dt, 14, 0.4);
-      for (const f of folhas) {
-        f.x += Math.sin(t * 1.3 + f.ang) * 12 * dt + ponteiro.x * 6 * dt;
-        const fim = f.total - f.vida;
-        ctx.globalAlpha = Math.min(1, f.vida * 2, fim) * 0.9;
-        folha(ctx, f.x, f.y, f.tam, f.ang, f.cor);
-      }
-      ctx.globalAlpha = 1;
     },
   };
 }

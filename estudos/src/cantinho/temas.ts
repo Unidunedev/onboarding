@@ -44,15 +44,6 @@ export const TEMAS = [
     miniatura: "/temas/ambientes/thumbs/orla.webp",
   },
   {
-    id: "samurai",
-    nome: "Caminho do Samurai",
-    resumo: "Templo sob a lua cheia",
-    descricao: "Uma trilha de pedra até o templo, folhas vermelhas caindo e a lua cheia.",
-    emoji: "⛩️",
-    imagem: "/temas/ambientes/samurai.webp",
-    miniatura: "/temas/ambientes/thumbs/samurai.webp",
-  },
-  {
     id: "cabana",
     nome: "Cabana na Chuva",
     resumo: "Lareira acesa",
@@ -174,7 +165,7 @@ export function buscarTema(id: TemaId): InfoDoTema {
  * - `prefixo`: as músicas novas do tema se chamam prefixo + número:
  *   toquio1.mp3, toquio2.mp3… Basta subir o arquivo com esse nome.
  * - `reaproveita`: músicas que já existem e combinam com o tema. Escreva o
- *   nome do arquivo sem .mp3; maiúsculas, _ e - não importam.
+ *   começo do nome do arquivo, sem .mp3; maiúsculas, _ e - não importam.
  *
  * Uma música que pertence a algum tema não toca nos ambientes sem lista
  * própria; esses tocam as músicas que sobram (as do café).
@@ -187,14 +178,13 @@ export const MUSICAS_DOS_TEMAS: Partial<Record<TemaId, MusicasDoTema>> = {
   feiticos: { prefixo: "feiticos" },
   orla: {
     prefixo: "orla",
-    reaproveita: ["inner light gta6", "se me nota gta6", "flower in a hurricane gta6"],
+    reaproveita: ["inner light gta6", "se me nota gta6", "flower in a hurricane gta6", "bby wow"],
   },
-  toquio: { prefixo: "toquio", reaproveita: ["insonia", "2am"] },
+  toquio: { prefixo: "toquio", reaproveita: ["insonia", "2am", "samurai", "ninja focado"] },
   metropole: {
     prefixo: "metropole",
-    reaproveita: ["cyberpunk", "noite solitaria", "beat noturno"],
+    reaproveita: ["cyberpunk", "noite solitaria", "beat noturno", "memory reboot"],
   },
-  samurai: { prefixo: "samurai", reaproveita: ["ninja focado"] },
 };
 
 /** Os começos de nome reservados para músicas de tema: estrelas1.mp3, toquio2.mp3… */
@@ -213,6 +203,7 @@ const MIGRACAO_TEMAS: Record<string, TemaId> = {
   clean: "solar",
   terminal: "neon",
   brutalismo: "laboratorio",
+  samurai: "toquio",
 };
 
 export function normalizarTema(valor: unknown): TemaId {

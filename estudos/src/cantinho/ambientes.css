@@ -91,16 +91,6 @@
   --ambiente-borda: rgba(255, 148, 181, 0.32);
   --ambiente-imagem: url("/temas/ambientes/orla.webp");
 }
-.home-personalizada[data-tema="samurai"] {
-  --ambiente-fundo: #0b0f0e;
-  --ambiente-superficie: #1b2220;
-  --ambiente-claro: #f2ece3;
-  --ambiente-texto: #f2ece3;
-  --ambiente-suave: #c5cac2;
-  --ambiente-destaque: #ea7457;
-  --ambiente-borda: rgba(234, 116, 87, 0.32);
-  --ambiente-imagem: url("/temas/ambientes/samurai.webp");
-}
 
 /* As ilustrações têm espaço de respiro à esquerda para o texto real da página. */
 .home-personalizada .home-hero {

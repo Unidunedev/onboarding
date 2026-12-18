@@ -36,6 +36,18 @@ type ControleAudio = Preferencias & {
 };
 
 const CHAVE = "unidunedev:estudos:musica:v2";
+
+/**
+ * play() também é recusado quando não é culpa do arquivo: o navegador ainda
+ * não liberou o som (NotAllowedError) ou a faixa trocou no meio do caminho
+ * (AbortError, "interrupted by a new load request"). Só o resto é erro de verdade.
+ */
+function falhaDeVerdade(erro: unknown) {
+  return !(
+    erro instanceof DOMException &&
+    (erro.name === "NotAllowedError" || erro.name === "AbortError")
+  );
+}
 const PADRAO: Preferencias = { faixa: 0, volume: 100 };
 const ContextoAudio = createContext<ControleAudio | null>(null);
 
@@ -71,7 +83,8 @@ export function ProvedorAudio({ children }: { children: ReactNode }) {
   const [repetirFaixa, setRepetirFaixa] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const tocarDepoisDaTroca = useRef(false);
+  // A faixa que deve começar a tocar assim que o <audio> estiver com ela.
+  const tocarQuandoChegar = useRef<string | null>(null);
   const volumeAnterior = useRef(preferencias.volume > 0 ? preferencias.volume : 100);
   const cancelarAutoplayRef = useRef<() => void>(() => {});
   const { faixa, volume } = preferencias;
@@ -166,8 +179,7 @@ export function ProvedorAudio({ children }: { children: ReactNode }) {
         .catch((erro: unknown) => {
           if (!ativo) return;
           // A maioria dos navegadores exige uma interação antes de liberar áudio.
-          if (erro instanceof DOMException && erro.name === "NotAllowedError") return;
-          if (erro instanceof DOMException && erro.name === "AbortError") return;
+          if (!falhaDeVerdade(erro)) return;
           cancelarAutoplay();
           setErro("Faixa indisponível no R2.");
         });
@@ -181,29 +193,42 @@ export function ProvedorAudio({ children }: { children: ReactNode }) {
     return cancelarAutoplay;
   }, [faixas.length]);
 
+  const arquivoAtual = faixas[faixa]?.arquivo;
+
   // Quando a lista muda (chegou do R2 ou trocou o ambiente), escolhe a faixa:
   // aleatória nos ambientes de sempre, a primeira da trilha nos especiais.
   // Se já estava tocando, continua tocando a nova lista.
+  //
+  // Cuidado que causava o "Faixa indisponível" ao trocar de tema: no primeiro
+  // render depois da troca, o índice antigo aponta para outra faixa da lista
+  // nova. Se o play() saísse ali, a troca de src seguinte o interrompia. Por
+  // isso guardamos QUAL arquivo deve tocar e só damos play quando ele chegar.
   useEffect(() => {
     if (faixas.length === 0) return;
-    const audio = audioRef.current;
-    if (audio && !audio.paused) tocarDepoisDaTroca.current = true;
-    setPreferencias((atual) => ({
-      ...atual,
-      faixa: ehEspecial(tema) ? 0 : Math.floor(Math.random() * faixas.length),
-    }));
+    const nova = ehEspecial(tema) ? 0 : Math.floor(Math.random() * faixas.length);
+    const arquivo = faixas[nova]?.arquivo ?? null;
+    if (tocando && arquivo) {
+      if (arquivo === arquivoAtual) {
+        // O <audio> já está com essa faixa (talvez recarregada): só segue tocando.
+        void audioRef.current?.play().catch(() => {});
+      } else {
+        tocarQuandoChegar.current = arquivo;
+      }
+    }
+    setErro(null);
+    setPreferencias((atual) => ({ ...atual, faixa: nova }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chaveDaLista]);
 
-  const arquivoAtual = faixas[faixa]?.arquivo;
   useEffect(() => {
-    if (!tocarDepoisDaTroca.current) return;
-    tocarDepoisDaTroca.current = false;
-    void audioRef.current?.play().catch(() => {
+    if (!arquivoAtual || tocarQuandoChegar.current !== arquivoAtual) return;
+    tocarQuandoChegar.current = null;
+    void audioRef.current?.play().catch((motivo: unknown) => {
+      if (!falhaDeVerdade(motivo)) return;
       setTocando(false);
       setErro("Faixa indisponível no R2.");
     });
-  }, [faixa, arquivoAtual]);
+  }, [arquivoAtual]);
 
   function alternar() {
     cancelarAutoplayRef.current();
@@ -215,7 +240,8 @@ export function ProvedorAudio({ children }: { children: ReactNode }) {
     }
     setErro(null);
     // Só toca após interação: navegadores bloqueiam áudio com autoplay.
-    void audio.play().catch(() => {
+    void audio.play().catch((motivo: unknown) => {
+      if (!falhaDeVerdade(motivo)) return;
       setTocando(false);
       setErro("Faixa indisponível no R2.");
     });
@@ -225,12 +251,19 @@ export function ProvedorAudio({ children }: { children: ReactNode }) {
     cancelarAutoplayRef.current();
     const audio = audioRef.current;
     if (faixas.length === 0) return;
-    tocarDepoisDaTroca.current = continuar || Boolean(audio && !audio.paused);
+    const proxima = (faixa + direcao + faixas.length) % faixas.length;
+    const arquivo = faixas[proxima]?.arquivo ?? null;
+    if (continuar || (audio && !audio.paused)) {
+      if (arquivo === arquivoAtual) {
+        // Lista com uma música só: recomeça a mesma.
+        if (audio) audio.currentTime = 0;
+        void audio?.play().catch(() => {});
+      } else {
+        tocarQuandoChegar.current = arquivo;
+      }
+    }
     setErro(null);
-    setPreferencias((atual) => ({
-      ...atual,
-      faixa: (atual.faixa + direcao + faixas.length) % faixas.length,
-    }));
+    setPreferencias((atual) => ({ ...atual, faixa: proxima }));
   }
 
   function ajustarVolume(novo: number) {
@@ -268,10 +301,13 @@ export function ProvedorAudio({ children }: { children: ReactNode }) {
         onPlay={() => {
           cancelarAutoplayRef.current();
           setTocando(true);
+          setErro(null);
         }}
         onPause={() => setTocando(false)}
         onEnded={() => pular(1, true)}
-        onError={() => {
+        onError={(evento) => {
+          // Sem src (lista ainda trocando) não é falta de arquivo no R2.
+          if (!evento.currentTarget.getAttribute("src")) return;
           setTocando(false);
           setErro("Faixa indisponível no R2.");
         }}

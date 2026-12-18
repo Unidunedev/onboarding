@@ -20,7 +20,6 @@ const AMBIENTES = {
   orla: "Orla Neon",
   toquio: "Beco de Tóquio",
   metropole: "Metrópole na Chuva",
-  samurai: "Caminho do Samurai",
 };
 const ROMANOS = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 

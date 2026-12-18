@@ -17,7 +17,6 @@ describe("Personalização do Café de Estudos", () => {
       "toquio",
       "metropole",
       "orla",
-      "samurai",
       "cabana",
       "biblioteca",
       "neon",
@@ -44,6 +43,7 @@ describe("Personalização do Café de Estudos", () => {
     expect(normalizarTema("terminal")).toBe("neon");
     expect(normalizarTema("brutalismo")).toBe("laboratorio");
     expect(normalizarTema("solar")).toBe("solar");
+    expect(normalizarTema("samurai")).toBe("toquio");
     expect(normalizarTema("desconhecido")).toBe("lofi");
     expect(normalizarTema(undefined)).toBe("lofi");
     expect(TEMA_PADRAO).toBe("lofi");

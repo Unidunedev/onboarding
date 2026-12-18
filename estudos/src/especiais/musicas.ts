@@ -44,7 +44,9 @@ export function prefixoDaFaixa(arquivo: string): string | null {
 function posicaoNoTema(arquivo: string, musicas: MusicasDoTema): number {
   if (prefixoDaFaixa(arquivo) === musicas.prefixo) return 0;
   const chave = chaveDaMusica(nomeDoArquivo(arquivo));
-  const indice = (musicas.reaproveita ?? []).findIndex((nome) => chave === chaveDaMusica(nome));
+  const indice = (musicas.reaproveita ?? []).findIndex((nome) =>
+    chave.startsWith(chaveDaMusica(nome)),
+  );
   return indice < 0 ? -1 : indice + 1;
 }
 
