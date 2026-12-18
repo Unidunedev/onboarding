@@ -13,6 +13,7 @@ import {
 import { ONBOARDING_URL } from "../catalogo";
 import { sair, useConta } from "../conta/conta";
 import { BotaoEntrarGithub, PainelDaEncomenda } from "../encomenda/painel";
+import { useAoPedirSeletor } from "./pedir-seletor";
 import {
   avatarDoPerfil,
   buscarPerfil,
@@ -253,6 +254,7 @@ export function CantinhoEstudos({
   const [entrada, setEntrada] = useState(github);
   const [erro, setErro] = useState("");
   const [seletorAberto, setSeletorAberto] = useState(false);
+  useAoPedirSeletor(() => setSeletorAberto(true));
   const perfil = github ? buscarPerfil(github) : null;
   const temaAtual = buscarTema(tema);
   const frase = fraseDoDia(github || "estudante", dataLocalHoje());

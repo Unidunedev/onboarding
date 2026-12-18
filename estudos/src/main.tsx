@@ -17,6 +17,7 @@ import { NaoEncontrada } from "./pages/nao-encontrada";
 import { PaginaEncomenda } from "./pages/encomenda";
 import { PoteFlutuante } from "./encomenda/fermento-vivo";
 import { EfeitosDoTema } from "./especiais/efeitos";
+import { FaixaDeFimDeAno } from "./fim-de-ano/faixa";
 import { buscarTrilha } from "./catalogo";
 import { registrarRecuperacaoDeModulo } from "./recuperar-modulo";
 import "./estudos.css";
@@ -30,12 +31,14 @@ import "./cantinho/ambientes.css";
 import "./encomenda/encomenda.css";
 import "./especiais/especiais.css";
 import "./cantinho/seletor.css";
+import "./fim-de-ano/faixa.css";
 
 registrarRecuperacaoDeModulo();
 
 const raiz = createRootRoute({
   component: () => (
     <ProvedorAudio>
+      <FaixaDeFimDeAno />
       <div className="casca">
         <Cabecalho />
         <Outlet />

@@ -1,0 +1,67 @@
+/* Faixa de fim de ano: fina, acima do cabeçalho, e some com o resto da página ao rolar. */
+.faixa-fim-de-ano {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 44px;
+  font-size: 13.5px;
+  color: #fff8ec;
+  background: linear-gradient(90deg, #4a1d2c, #7a2e2a 45%, #8a5a1c);
+}
+.faixa-fim-de-ano--ano-novo {
+  background: linear-gradient(90deg, #1d1838, #3b2a5c 45%, #7a5a1c);
+}
+.faixa-fim-de-ano-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+.faixa-fim-de-ano-link strong {
+  white-space: nowrap;
+  color: #ffd98a;
+  font-weight: 700;
+}
+.faixa-fim-de-ano-link:hover .faixa-fim-de-ano-texto {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.faixa-fim-de-ano-link:focus-visible,
+.faixa-fim-de-ano-fechar:focus-visible {
+  outline: 2px solid #ffd98a;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.faixa-fim-de-ano-fechar {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 248, 236, 0.75);
+  cursor: pointer;
+}
+.faixa-fim-de-ano-fechar:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+@media (max-width: 520px) {
+  .faixa-fim-de-ano {
+    justify-content: flex-start;
+    padding: 6px 40px 6px 14px;
+    font-size: 12.5px;
+  }
+  .faixa-fim-de-ano-link {
+    gap: 6px;
+  }
+}
