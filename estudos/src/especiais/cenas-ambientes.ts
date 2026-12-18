@@ -268,6 +268,7 @@ const METROPOLE = {
   janela: [0.975, 0.42] as Ponto,
   varanda: { x0: 0.7, x1: 0.99, y0: 0.7, y1: 0.97 },
   rotas: [0.27, 0.36, 0.44],
+  predio: Infinity,
 };
 
 export function criarMetropole(opcoes: OpcoesDaCena): Cena {
@@ -283,6 +284,8 @@ export function criarMetropole(opcoes: OpcoesDaCena): Cena {
         janela: [0.98, 0.78] as Ponto,
         varanda: { x0: 0.6, x1: 0.98, y0: 0.87, y1: 0.98 },
         rotas: [0.58, 0.68, 0.74],
+        // Daqui para a direita é o prédio da varanda: os carros passam atrás dele.
+        predio: 0.83,
       }
     : METROPOLE;
   let L = 0;
@@ -358,6 +361,7 @@ export function criarMetropole(opcoes: OpcoesDaCena): Cena {
           naves.splice(i, 1);
           continue;
         }
+        if (n.x > metropole.predio) continue;
         const x = m.x(n.x);
         const y = m.y(n.rota + Math.sin(t * 0.6 + i) * 0.006);
         const rastro = ctx.createLinearGradient(x, y, x - n.dir * m.tam(0.04), y);

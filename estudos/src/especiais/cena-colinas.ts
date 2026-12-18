@@ -111,10 +111,19 @@ export function criarColinas(opcoes: OpcoesDaCena): Cena {
       const sx = m.x(sol.x);
       const sy = m.y(sol.y);
       for (let i = 0; i < 6; i++) {
-        const ang = 0.55 + i * 0.12;
-        const alfa = 0.05 * (0.5 + 0.5 * Math.sin(t * 0.35 + i * 1.9));
-        const comprimento = Math.hypot(L, A) * 1.2;
-        ctx.fillStyle = `rgba(255,230,170,${alfa})`;
+        // Na capa em pé o sol está no horizonte: os raios abrem quase na
+        // horizontal, mais fracos e sumindo aos poucos, sem riscar o casal.
+        const ang = opcoes.estreita ? -0.22 + i * 0.07 : 0.55 + i * 0.12;
+        const alfa = (opcoes.estreita ? 0.03 : 0.05) * (0.5 + 0.5 * Math.sin(t * 0.35 + i * 1.9));
+        const comprimento = Math.hypot(L, A) * (opcoes.estreita ? 0.8 : 1.2);
+        if (opcoes.estreita) {
+          const fade = ctx.createRadialGradient(sx, sy, 0, sx, sy, comprimento);
+          fade.addColorStop(0, `rgba(255,230,170,${alfa})`);
+          fade.addColorStop(1, "rgba(255,230,170,0)");
+          ctx.fillStyle = fade;
+        } else {
+          ctx.fillStyle = `rgba(255,230,170,${alfa})`;
+        }
         ctx.beginPath();
         ctx.moveTo(sx, sy);
         ctx.lineTo(sx + Math.cos(ang) * comprimento, sy + Math.sin(ang) * comprimento);
