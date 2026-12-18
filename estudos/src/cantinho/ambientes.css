@@ -426,41 +426,94 @@
   }
 }
 @media (max-width: 760px) {
+  /* Celular: cada ambiente tem a sua capa em pé (temas/mobile/), na largura
+     toda e encostada embaixo. O texto fica em cima, no céu/parede da arte, e
+     a cena aparece logo abaixo dos botões. */
+  .home-personalizada[data-tema="lofi"] {
+    --ambiente-imagem: url("/temas/mobile/lofi.webp");
+    --capa-proporcao: 2;
+  }
+  .home-personalizada[data-tema="cabana"] {
+    --ambiente-imagem: url("/temas/mobile/cabana.webp");
+  }
+  .home-personalizada[data-tema="biblioteca"] {
+    --ambiente-imagem: url("/temas/mobile/biblioteca.webp");
+  }
+  .home-personalizada[data-tema="neon"] {
+    --ambiente-imagem: url("/temas/mobile/neon.webp");
+  }
+  .home-personalizada[data-tema="laboratorio"] {
+    --ambiente-imagem: url("/temas/mobile/laboratorio.webp");
+  }
+  .home-personalizada[data-tema="solar"] {
+    --ambiente-imagem: url("/temas/mobile/solar.webp");
+  }
   .home-personalizada .home-hero {
     min-height: 0;
-    padding: 30px 20px 36px;
+    padding: 30px 20px calc(40px + 86vw);
   }
   .home-personalizada .home-capa-imagem {
     background-image:
       linear-gradient(
         180deg,
         var(--ambiente-fundo) 0%,
-        color-mix(in srgb, var(--ambiente-fundo) 96%, transparent) 48%,
-        color-mix(in srgb, var(--ambiente-fundo) 73%, transparent) 100%
+        color-mix(in srgb, var(--ambiente-fundo) 84%, transparent) 37%,
+        color-mix(in srgb, var(--ambiente-fundo) 18%, transparent) 60%,
+        transparent 70%
       ),
       var(--ambiente-imagem);
     background-position:
       center,
-      75% bottom;
+      center bottom;
     background-size:
       cover,
-      auto 95%;
-  }
-  .home-personalizada[data-tema="solar"] .home-capa-imagem {
-    background-image:
-      linear-gradient(
-        180deg,
-        var(--ambiente-fundo) 0%,
-        color-mix(in srgb, var(--ambiente-fundo) 97%, transparent) 53%,
-        color-mix(in srgb, var(--ambiente-fundo) 76%, transparent) 100%
-      ),
-      var(--ambiente-imagem);
+      100% auto;
   }
   .home-personalizada .home-hero-texto {
     max-width: 100%;
   }
+  /* Os efeitos ficam só na parte de baixo da capa (de 45% da arte até o fim),
+     onde está a cena. As posições abaixo são frações dessa faixa. */
   .home-personalizada .home-capa-efeitos {
-    opacity: 0.55;
+    inset: auto 0 0 0;
+    height: calc(100vw * var(--capa-proporcao, 2.2238) * 0.55);
+    opacity: 0.75;
+  }
+  .home-personalizada .home-capa-efeitos i,
+  .home-personalizada .home-capa-efeitos b {
+    right: auto;
+    left: var(--efeito-x);
+    top: var(--efeito-y);
+    translate: -50% -50%;
+  }
+  /* Vapor do café e luz da luminária em cima de cada desenho. */
+  .home-personalizada[data-tema="lofi"] .home-capa-efeitos i {
+    --efeito-x: 72.5%;
+    --efeito-y: 53%;
+  }
+  .home-personalizada[data-tema="cabana"] .home-capa-efeitos i {
+    --efeito-x: 78%;
+    --efeito-y: 49%;
+  }
+  .home-personalizada[data-tema="cabana"] .home-capa-efeitos b {
+    --efeito-x: 79%;
+    --efeito-y: 39%;
+  }
+  .home-personalizada[data-tema="biblioteca"] .home-capa-efeitos i {
+    --efeito-x: 77%;
+    --efeito-y: 39%;
+  }
+  .home-personalizada[data-tema="neon"] .home-capa-efeitos i {
+    --efeito-x: 62%;
+    --efeito-y: 37%;
+  }
+  .home-personalizada[data-tema="laboratorio"] .home-capa-efeitos i {
+    --efeito-x: 54.5%;
+    --efeito-y: 62%;
+  }
+  .home-personalizada[data-tema="solar"] .home-capa-efeitos i {
+    --efeito-x: 27%;
+    --efeito-y: 16%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
