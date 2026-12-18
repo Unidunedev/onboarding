@@ -31,7 +31,12 @@ type Brilho = {
   tam: number;
   cor: string;
 };
-type Raio = { de: { x: number; y: number }; para: { x: number; y: number }; vida: number };
+type Raio = {
+  de: { x: number; y: number };
+  para: { x: number; y: number };
+  vida: number;
+  forca: number;
+};
 
 const LUA = { x: 0.189, y: 0.117 };
 const LAGO = { x0: 0.0, x1: 0.56, y0: 0.47, y1: 0.95, reflexo: 0.2 };
@@ -63,12 +68,16 @@ export function criarFeiticos(opcoes: OpcoesDaCena): Cena {
     : JANELAS;
   const varinhas: [number, number][] = opcoes.estreita
     ? [
-        [0.658, 0.854],
-        [0.702, 0.862],
-        [0.728, 0.869],
-        [0.779, 0.87],
+        // As pontas das varinhas erguidas dos cinco feiticeiros do pátio.
+        [0.675, 0.852],
+        [0.711, 0.859],
+        [0.734, 0.869],
+        [0.784, 0.867],
+        [0.758, 0.884],
       ]
     : VARINHAS;
+  // Na capa em pé os feiticeiros ficam bem menores: os feitiços encolhem junto.
+  const escala = opcoes.estreita ? 0.42 : 1;
   const sorte = sorteador(1997);
   let L = 0;
   let A = 0;
@@ -105,12 +114,17 @@ export function criarFeiticos(opcoes: OpcoesDaCena): Cena {
     });
   }
 
-  function feitico(de: { x: number; y: number }, para: { x: number; y: number }, faiscas: number) {
-    raios.push({ de, para, vida: 0 });
+  function feitico(
+    de: { x: number; y: number },
+    para: { x: number; y: number },
+    faiscas: number,
+    forca = escala,
+  ) {
+    raios.push({ de, para, vida: 0, forca });
     const cores = ["#ffd782", "#c79bff", "#8fe3ff", "#ffffff"];
     for (let i = 0; i < faiscas; i++) {
       const ang = aleatorio(0, Math.PI * 2);
-      const vel = aleatorio(30, 220);
+      const vel = aleatorio(30, 220) * forca;
       soltos.push({
         x: para.x,
         y: para.y,
@@ -118,7 +132,7 @@ export function criarFeiticos(opcoes: OpcoesDaCena): Cena {
         vy: Math.sin(ang) * vel,
         vida: -0.16,
         total: aleatorio(0.7, 1.4),
-        tam: aleatorio(2.5, 7),
+        tam: aleatorio(2.5, 7) * forca,
         cor: cores[Math.floor(aleatorio(0, cores.length))] ?? "#ffd782",
       });
     }
@@ -134,7 +148,8 @@ export function criarFeiticos(opcoes: OpcoesDaCena): Cena {
     clicar(x, y) {
       const m = encaixe(L, A, opcoes.estreita);
       const v = varinhas[Math.floor(aleatorio(0, varinhas.length))] ?? [0.8, 0.84];
-      feitico({ x: m.x(v[0]), y: m.y(v[1]) }, { x, y }, 24);
+      // O clique é onde a pessoa tocou: ali o feitiço pode ser um pouco maior.
+      feitico({ x: m.x(v[0]), y: m.y(v[1]) }, { x, y }, 24, Math.min(1, escala * 1.5));
     },
 
     desenhar(ctx, t, dt, ponteiro: Ponteiro) {
@@ -173,7 +188,7 @@ export function criarFeiticos(opcoes: OpcoesDaCena): Cena {
 
       // Faíscas nas pontas das varinhas e, de vez em quando, um duelo amistoso.
       varinhas.forEach(([fx, fy], i) => {
-        const tam = m.tam(0.008) * (1 + Math.sin(t * 5 + i) * 0.3);
+        const tam = m.tam(opcoes.estreita ? 0.006 : 0.008) * (1 + Math.sin(t * 5 + i) * 0.3);
         ctx.globalAlpha = 0.9;
         ctx.drawImage(spriteFeitico, m.x(fx) - tam, m.y(fy) - tam, tam * 2, tam * 2);
       });
@@ -197,11 +212,11 @@ export function criarFeiticos(opcoes: OpcoesDaCena): Cena {
           soltos.push({
             x: m.x(v[0]),
             y: m.y(v[1]),
-            vx: aleatorio(-12, 12),
-            vy: -aleatorio(20, 55),
+            vx: aleatorio(-12, 12) * escala,
+            vy: -aleatorio(20, 55) * escala,
             vida: 0,
             total: aleatorio(2.5, 5),
-            tam: aleatorio(1.5, 3.2),
+            tam: aleatorio(1.5, 3.2) * escala,
             cor: aleatorio(0, 1) < 0.6 ? "#ffd782" : "#c79bff",
           });
           proximaFaisca = 0.25;
@@ -249,13 +264,13 @@ export function criarFeiticos(opcoes: OpcoesDaCena): Cena {
           [1.2, `rgba(255,255,255,${alfa})`],
         ] as const) {
           ctx.strokeStyle = cor;
-          ctx.lineWidth = largura;
+          ctx.lineWidth = Math.max(0.8, largura * r.forca);
           ctx.lineCap = "round";
           ctx.beginPath();
           ctx.moveTo(r.de.x, r.de.y);
           for (let p = 1; p <= 8; p++) {
             const f = p / 8;
-            const tremor = p === 8 ? 0 : Math.sin(t * 60 + p * 3) * 4;
+            const tremor = p === 8 ? 0 : Math.sin(t * 60 + p * 3) * 4 * r.forca;
             ctx.lineTo(
               r.de.x + (fim.x - r.de.x) * f + tremor,
               r.de.y + (fim.y - r.de.y) * f - tremor,
@@ -263,7 +278,8 @@ export function criarFeiticos(opcoes: OpcoesDaCena): Cena {
           }
           ctx.stroke();
         }
-        ctx.drawImage(spriteFeitico, fim.x - 22, fim.y - 22, 44, 44);
+        const clarao = 22 * r.forca;
+        ctx.drawImage(spriteFeitico, fim.x - clarao, fim.y - clarao, clarao * 2, clarao * 2);
       }
       for (let i = soltos.length - 1; i >= 0; i--) {
         const s = soltos[i];
