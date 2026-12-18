@@ -1,18 +1,61 @@
 /** Ambientes de estudo: a escolha não altera as trilhas nem o voto do desafio 1.
- * As capas estão em WebP; a animação de chuva, vapor e luz vive no CSS.
+ * As capas estão em WebP. Os seis primeiros têm animação leve no CSS; os mais
+ * novos ganham efeitos em canvas por cima da imagem (estudos/src/especiais/).
+ *
+ * Para criar um ambiente novo: a imagem vai em public/temas/ambientes/<id>.webp
+ * (e a miniatura em thumbs/), a entrada entra aqui, a paleta em ambientes.css e,
+ * se tiver músicas próprias, uma linha em MUSICAS_DOS_TEMAS logo abaixo.
  */
 export const TEMAS = [
   {
     id: "lofi",
     nome: "Lo-fi Café",
+    resumo: "Chuva e café quente",
     descricao: "Chuva na janela, café quente e código sem pressa.",
     emoji: "☕",
     imagem: "/temas/ambientes/lofi.webp",
     miniatura: "/temas/ambientes/thumbs/lofi.webp",
   },
   {
+    id: "toquio",
+    nome: "Beco de Tóquio",
+    resumo: "Chuva, 2h da manhã",
+    descricao: "Uma ruazinha molhada, o café aceso na esquina e a cidade dormindo.",
+    emoji: "🏮",
+    imagem: "/temas/ambientes/toquio.webp",
+    miniatura: "/temas/ambientes/thumbs/toquio.webp",
+  },
+  {
+    id: "metropole",
+    nome: "Metrópole na Chuva",
+    resumo: "Neon e arranha-céus",
+    descricao: "Uma varanda no alto da cidade, chuva caindo e luzes de neon lá embaixo.",
+    emoji: "🌃",
+    imagem: "/temas/ambientes/metropole.webp",
+    miniatura: "/temas/ambientes/thumbs/metropole.webp",
+  },
+  {
+    id: "orla",
+    nome: "Orla Neon",
+    resumo: "Pôr do sol e palmeiras",
+    descricao: "Fim de tarde na beira-mar, palmeiras no vento e letreiros de neon.",
+    emoji: "🌴",
+    imagem: "/temas/ambientes/orla.webp",
+    miniatura: "/temas/ambientes/thumbs/orla.webp",
+  },
+  {
+    id: "samurai",
+    nome: "Caminho do Samurai",
+    resumo: "Templo sob a lua cheia",
+    descricao: "Uma trilha de pedra até o templo, folhas vermelhas caindo e a lua cheia.",
+    emoji: "⛩️",
+    imagem: "/temas/ambientes/samurai.webp",
+    miniatura: "/temas/ambientes/thumbs/samurai.webp",
+  },
+  {
     id: "cabana",
     nome: "Cabana na Chuva",
+    resumo: "Lareira acesa",
     descricao: "Lareira acesa, madeira e um refúgio para se concentrar.",
     emoji: "🏡",
     imagem: "/temas/ambientes/cabana.webp",
@@ -21,6 +64,7 @@ export const TEMAS = [
   {
     id: "biblioteca",
     nome: "Biblioteca Encantada",
+    resumo: "Livros e luar",
     descricao: "Livros, luar e um pouquinho de magia no ar.",
     emoji: "📚",
     imagem: "/temas/ambientes/biblioteca.webp",
@@ -29,6 +73,7 @@ export const TEMAS = [
   {
     id: "neon",
     nome: "Dev focado",
+    resumo: "Noite colorida",
     descricao: "Uma noite colorida para criar e explorar ideias.",
     emoji: "🌌",
     imagem: "/temas/ambientes/neon.webp",
@@ -37,6 +82,7 @@ export const TEMAS = [
   {
     id: "laboratorio",
     nome: "Laboratório de idéias",
+    resumo: "Robôs e protótipos",
     descricao: "Robôs, protótipos e curiosidade sobre a mesa.",
     emoji: "🧪",
     imagem: "/temas/ambientes/laboratorio.webp",
@@ -45,6 +91,7 @@ export const TEMAS = [
   {
     id: "solar",
     nome: "Manhãzinha",
+    resumo: "Sol pela janela",
     descricao: "Sol entrando pela janela e espaço para respirar.",
     emoji: "☀️",
     imagem: "/temas/ambientes/solar.webp",
@@ -56,34 +103,33 @@ export const TEMAS = [
  * Ambientes especiais: o site inteiro muda (cores, a capa com efeitos
  * animados por cima, efeitos ao clicar e as músicas do player). Os efeitos
  * ficam em estudos/src/especiais/.
- * O campo `musica` é o começo do nome dos MP3 no R2 (estrelas1.mp3…).
  */
 export const ESPECIAIS = [
   {
     id: "estrelas",
     nome: "Além das Estrelas",
+    resumo: "Buraco negro e estrelas cadentes",
     descricao:
       "Um buraco negro girando, uma estação em órbita e estrelas cadentes para pensar grande.",
     emoji: "🌌",
-    musica: "estrelas",
     imagem: "/temas/especiais/estrelas.webp",
     miniatura: "/temas/especiais/thumbs/estrelas.webp",
   },
   {
     id: "colinas",
     nome: "Vale das Colinas",
+    resumo: "Colinas ao sol da tarde",
     descricao: "Colinas ao sol da tarde, chaminé fumegando e folhas caindo da árvore.",
     emoji: "🌿",
-    musica: "colinas",
     imagem: "/temas/especiais/colinas.webp",
     miniatura: "/temas/especiais/thumbs/colinas.webp",
   },
   {
     id: "feiticos",
     nome: "Noite de Feitiços",
+    resumo: "Castelo na névoa",
     descricao: "Um castelo na névoa, janelas acesas e duelos de varinha no pátio.",
     emoji: "✨",
-    musica: "feiticos",
     imagem: "/temas/especiais/feiticos.webp",
     miniatura: "/temas/especiais/thumbs/feiticos.webp",
   },
@@ -108,6 +154,7 @@ export function temaValido(valor: unknown): valor is TemaId {
 export type InfoDoTema = {
   id: TemaId;
   nome: string;
+  resumo: string;
   descricao: string;
   emoji: string;
   miniatura: string;
@@ -121,8 +168,43 @@ export function buscarTema(id: TemaId): InfoDoTema {
   return { ...normal, especial: false };
 }
 
-/** Os MP3 dos especiais começam com o id do tema: estrelas1.mp3, colinas2.mp3… */
-export const PREFIXOS_DE_MUSICA: readonly string[] = ESPECIAIS.map((t) => t.musica);
+/**
+ * As músicas de cada ambiente, no R2 (unidunedev-musicas/musics/).
+ *
+ * - `prefixo`: as músicas novas do tema se chamam prefixo + número:
+ *   toquio1.mp3, toquio2.mp3… Basta subir o arquivo com esse nome.
+ * - `reaproveita`: músicas que já existem e combinam com o tema. Escreva o
+ *   nome do arquivo sem .mp3; maiúsculas, _ e - não importam.
+ *
+ * Uma música que pertence a algum tema não toca nos ambientes sem lista
+ * própria; esses tocam as músicas que sobram (as do café).
+ */
+export type MusicasDoTema = { prefixo: string; reaproveita?: readonly string[] };
+
+export const MUSICAS_DOS_TEMAS: Partial<Record<TemaId, MusicasDoTema>> = {
+  estrelas: { prefixo: "estrelas" },
+  colinas: { prefixo: "colinas" },
+  feiticos: { prefixo: "feiticos" },
+  orla: {
+    prefixo: "orla",
+    reaproveita: ["inner light gta6", "se me nota gta6", "flower in a hurricane gta6"],
+  },
+  toquio: { prefixo: "toquio", reaproveita: ["insonia", "2am"] },
+  metropole: {
+    prefixo: "metropole",
+    reaproveita: ["cyberpunk", "noite solitaria", "beat noturno"],
+  },
+  samurai: { prefixo: "samurai", reaproveita: ["ninja focado"] },
+};
+
+/** Os começos de nome reservados para músicas de tema: estrelas1.mp3, toquio2.mp3… */
+export const PREFIXOS_DE_MUSICA: readonly string[] = Object.values(MUSICAS_DOS_TEMAS).map(
+  (m) => m.prefixo,
+);
+
+export function temMusicaPropria(id: TemaId): boolean {
+  return id in MUSICAS_DOS_TEMAS;
+}
 
 /** Preferências antigas continuam aproveitáveis após a troca da coleção. */
 const MIGRACAO_TEMAS: Record<string, TemaId> = {

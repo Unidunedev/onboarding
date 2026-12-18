@@ -1,15 +1,13 @@
 import { useEffect, useRef } from "react";
 
-import type { EspecialId } from "../cantinho/temas";
-import { criarColinas } from "./cena-colinas";
-import { criarEstrelas } from "./cena-estrelas";
-import { criarFeiticos } from "./cena-feiticos";
-import type { Cena, OpcoesDaCena } from "./motor";
+import type { TemaId } from "../cantinho/temas";
+import { FABRICAS } from "./fabricas";
+import type { Cena } from "./motor";
 import { useMovimentoPausado } from "./movimento";
 
 /**
  * Um canvas transparente com os efeitos animados por cima da capa de um
- * ambiente especial (a imagem fica no CSS, atrás).
+ * ambiente (a imagem fica no CSS, atrás).
  *
  * Cuidados para não pesar:
  * - só anima enquanto aparece na tela e a aba está aberta;
@@ -18,12 +16,6 @@ import { useMovimentoPausado } from "./movimento";
  * - a resolução do canvas vai até 2× (ou 1,5× nas miniaturas).
  */
 
-const FABRICAS: Record<EspecialId, (o: OpcoesDaCena) => Cena> = {
-  estrelas: criarEstrelas,
-  colinas: criarColinas,
-  feiticos: criarFeiticos,
-};
-
 export function CenaViva({
   tema,
   mini = false,
@@ -31,7 +23,7 @@ export function CenaViva({
   /** Elemento que recebe os cliques (o hero inteiro, por exemplo). */
   alvoDosCliques,
 }: {
-  tema: EspecialId;
+  tema: TemaId;
   mini?: boolean;
   className?: string;
   alvoDosCliques?: React.RefObject<HTMLElement | null>;
@@ -42,7 +34,8 @@ export function CenaViva({
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
+    const fabrica = FABRICAS[tema];
+    if (!canvas || !ctx || !fabrica) return;
 
     if (pausado) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -70,7 +63,8 @@ export function CenaViva({
       canvas.height = Math.round(altura * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const estreita = !mini && largura < 760 && altura > largura;
-      if (!cena) cena = FABRICAS[tema]({ mini, estreita });
+      if (!cena && fabrica) cena = fabrica({ mini, estreita });
+      if (!cena) return;
       cena.redimensionar(largura, altura);
       // Um passo rápido de "aquecimento" para a cena já nascer viva.
       for (let i = 0; i < (parado ? 90 : 20); i++) {

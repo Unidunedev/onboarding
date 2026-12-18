@@ -7,6 +7,7 @@ import { ParticulasDoAmbiente } from "../cantinho/particulas";
 import { ehEspecial } from "../cantinho/temas";
 import { escolherTema, useTema } from "../cantinho/tema-atual";
 import { CenaViva } from "../especiais/cena";
+import { temCenaViva } from "../especiais/fabricas";
 import { alternarMovimento, useMovimentoPausado } from "../especiais/movimento";
 import { MiniPlayer } from "../components/mini-player";
 import { HoraDeRevisar } from "../components/hora-de-revisar";
@@ -154,26 +155,22 @@ export function Inicio() {
   const tema = useTema();
   const hero = useRef<HTMLElement>(null);
   const movimentoPausado = useMovimentoPausado();
+  const capaViva = temCenaViva(tema);
   useEffect(() => {
     document.title = "Estudos · Unidunedev";
   }, []);
 
   return (
-    <main className="home-personalizada" data-tema={tema}>
+    <main className="home-personalizada" data-tema={tema} data-capa={capaViva ? "viva" : undefined}>
       <section className="home-hero" ref={hero}>
-        {ehEspecial(tema) ? (
-          // Ambiente especial: a capa fica no CSS e os efeitos animados vêm por cima.
-          <>
-            <div className="home-capa-imagem" aria-hidden="true" />
-            <div className="home-capa-cena" aria-hidden="true">
-              <CenaViva tema={tema} alvoDosCliques={hero} />
-            </div>
-          </>
+        <div className="home-capa-imagem" aria-hidden="true" />
+        {capaViva ? (
+          // A capa fica no CSS e os efeitos animados vêm por cima, num canvas.
+          <div className="home-capa-cena" aria-hidden="true">
+            <CenaViva tema={tema} alvoDosCliques={hero} />
+          </div>
         ) : (
-          <>
-            <div className="home-capa-imagem" aria-hidden="true" />
-            <ParticulasDoAmbiente tema={tema} />
-          </>
+          !ehEspecial(tema) && <ParticulasDoAmbiente tema={tema} />
         )}
         <MiniPlayer />
         <div className="home-hero-texto">
@@ -193,7 +190,7 @@ export function Inicio() {
               Ver o cardápio <ArrowDown size={16} />
             </a>
           </div>
-          {ehEspecial(tema) && (
+          {capaViva && (
             <button
               type="button"
               className="home-pausar"

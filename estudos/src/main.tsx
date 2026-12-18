@@ -29,6 +29,7 @@ import "./cantinho/cantinho.css";
 import "./cantinho/ambientes.css";
 import "./encomenda/encomenda.css";
 import "./especiais/especiais.css";
+import "./cantinho/seletor.css";
 
 registrarRecuperacaoDeModulo();
 

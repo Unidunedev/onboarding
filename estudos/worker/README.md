@@ -53,16 +53,27 @@ O projeto já utiliza:
 
 O Worker continua servindo os arquivos estáticos da SPA normalmente e executa o código personalizado somente para `/audio/*`.
 
-## Músicas dos ambientes especiais
+## Músicas por ambiente
 
-Os ambientes especiais do Café (Além das Estrelas, Vale das Colinas e Noite de Feitiços) têm trilha própria. Os arquivos ficam na mesma pasta `musics/`, com o nome começando pelo id do ambiente e um número:
+Cada ambiente pode ter trilha própria. A lista fica em `MUSICAS_DOS_TEMAS` (`estudos/src/cantinho/temas.ts`) e tem duas partes:
 
-| Arquivo                                                  | Nome no player               | Toca em           |
-| -------------------------------------------------------- | ---------------------------- | ----------------- |
-| `musics/estrelas1.mp3`, `estrelas2.mp3`, `estrelas3.mp3` | Além das Estrelas I, II, III | Além das Estrelas |
-| `musics/colinas1.mp3`, `colinas2.mp3`, `colinas3.mp3`    | Vale das Colinas I, II, III  | Vale das Colinas  |
-| `musics/feiticos1.mp3`, `feiticos2.mp3`, `feiticos3.mp3` | Noite de Feitiços I, II, III | Noite de Feitiços |
+- **Músicas novas do tema:** ficam na mesma pasta `musics/`, com o nome do tema e um número. O player mostra o nome do ambiente com o número em romano.
+- **Músicas reaproveitadas:** arquivos que já existem no bucket e combinam com o tema. Maiúsculas, `_` e `-` não importam na comparação.
 
-Num ambiente especial, o player toca só as músicas dele, começando pela I. Nos ambientes de sempre, essas músicas não aparecem. Se um ambiente especial ainda não tiver música, toca a lista normal.
+| Ambiente           | Músicas novas (nome do arquivo)                   | Reaproveita                                                   |
+| ------------------ | ------------------------------------------------- | ------------------------------------------------------------- |
+| Além das Estrelas  | `estrelas1.mp3`, `estrelas2.mp3`, `estrelas3.mp3` | —                                                             |
+| Vale das Colinas   | `colinas1.mp3`, `colinas2.mp3`, `colinas3.mp3`    | —                                                             |
+| Noite de Feitiços  | `feiticos1.mp3`, `feiticos2.mp3`, `feiticos3.mp3` | —                                                             |
+| Orla Neon          | `orla1.mp3`, `orla2.mp3`…                         | inner light gta6, se me nota gta6, flower in a hurricane gta6 |
+| Beco de Tóquio     | `toquio1.mp3`, `toquio2.mp3`…                     | insonia, 2am                                                  |
+| Metrópole na Chuva | `metropole1.mp3`, `metropole2.mp3`…               | cyberpunk, noite solitaria, beat noturno                      |
+| Caminho do Samurai | `samurai1.mp3`, `samurai2.mp3`…                   | ninja focado                                                  |
 
-Para acrescentar uma música depois: faça upload de outro MP3 para `musics/` no mesmo bucket. Não é necessário alterar o repositório nem fazer novo build.
+Regras do player:
+
+- Num ambiente com lista própria, tocam só as músicas dele: primeiro as novas (1, 2, 3…), depois as reaproveitadas.
+- Nos ambientes sem lista (Lo-fi Café, Cabana…), tocam as músicas que não pertencem a nenhum tema.
+- Se um ambiente ainda não tem nenhuma das suas músicas no bucket, toca a lista do café.
+
+Para acrescentar uma música nova num tema: faça upload para `musics/` com o próximo número (`toquio3.mp3`, por exemplo). Não é necessário alterar o repositório nem fazer novo build. Para reaproveitar uma música que já existe, acrescente o nome dela em `reaproveita` no `temas.ts`.

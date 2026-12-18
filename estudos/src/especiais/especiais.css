@@ -200,10 +200,9 @@
 .home-personalizada[data-tema="feiticos"] {
   --ambiente-imagem: url("/temas/especiais/feiticos.webp");
 }
-/* A capa sempre encostada à direita: é onde está a cena de cada imagem. */
-.home-personalizada[data-tema="estrelas"] .home-capa-imagem,
-.home-personalizada[data-tema="colinas"] .home-capa-imagem,
-.home-personalizada[data-tema="feiticos"] .home-capa-imagem {
+/* Capa viva (especiais e ambientes com efeitos): sempre encostada à direita,
+   que é onde está a cena de cada imagem. */
+.home-personalizada[data-capa="viva"] .home-capa-imagem {
   background-position:
     center,
     right center;
@@ -221,6 +220,16 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+/* Nos ambientes não especiais, os efeitos ficam mais leves sobre o texto. */
+.home-personalizada[data-capa="viva"]:not(
+    [data-tema="estrelas"],
+    [data-tema="colinas"],
+    [data-tema="feiticos"]
+  )
+  .home-capa-cena {
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 20%, #000 55%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 20%, #000 55%);
 }
 
 .home-pausar {
@@ -264,14 +273,21 @@
 
 @media (max-width: 760px) {
   /* Em pé: o texto em cima e, embaixo, o canto direito da capa aparecendo. */
-  .home-personalizada[data-tema="estrelas"] .home-hero,
-  .home-personalizada[data-tema="colinas"] .home-hero,
-  .home-personalizada[data-tema="feiticos"] .home-hero {
+  /* Os efeitos somem aos poucos atrás do texto, que fica em cima. */
+  .home-personalizada[data-capa="viva"] .home-capa-cena,
+  .home-personalizada[data-capa="viva"]:not(
+      [data-tema="estrelas"],
+      [data-tema="colinas"],
+      [data-tema="feiticos"]
+    )
+    .home-capa-cena {
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 30%, #000 62%);
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 30%, #000 62%);
+  }
+  .home-personalizada[data-capa="viva"] .home-hero {
     padding-bottom: calc(40px + 62vw);
   }
-  .home-personalizada[data-tema="estrelas"] .home-capa-imagem,
-  .home-personalizada[data-tema="colinas"] .home-capa-imagem,
-  .home-personalizada[data-tema="feiticos"] .home-capa-imagem {
+  .home-personalizada[data-capa="viva"] .home-capa-imagem {
     background-image:
       linear-gradient(
         180deg,
@@ -338,136 +354,10 @@
   }
 }
 
-/* ---------- O seletor de ambientes ---------- */
-
-.temas-rolagem {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.temas-rolagem .temas-lista {
-  overflow: visible;
-  flex: none;
-}
-.temas-especiais {
-  margin: 6px 14px 4px;
-  padding: 14px 6px 2px;
-  border-radius: 20px;
-  background:
-    radial-gradient(circle at 90% 0%, rgba(242, 196, 107, 0.18), transparent 50%),
-    rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(242, 196, 107, 0.35);
-}
-.temas-especiais h3,
-.temas-classicos-titulo {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0 14px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #f2c46b;
-}
-.temas-classicos-titulo {
-  margin: 18px 34px 2px;
-  color: #e8c9a4;
-}
-.temas-especiais > p {
-  margin: 6px 14px 4px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: rgba(248, 234, 218, 0.8);
-}
-.temas-especiais .temas-lista {
-  padding: 8px 8px 12px;
-}
-.temas-opcao--especial {
-  background:
-    linear-gradient(#36283d, #36283d) padding-box,
-    linear-gradient(120deg, #f2c46b, #8a5ad4, #6cc9e6, #f2c46b) border-box;
-  background-size:
-    auto,
-    300% 300%;
-  border: 1.5px solid transparent;
-  animation: especial-borda 8s linear infinite;
-}
-@keyframes especial-borda {
-  to {
-    background-position:
-      0 0,
-      300% 0;
-  }
-}
-.temas-opcao--especial.selecionado {
-  box-shadow:
-    0 0 0 2px rgba(242, 196, 107, 0.5),
-    0 10px 30px rgba(242, 196, 107, 0.15);
-}
-.temas-opcao-musica {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 4px;
-  font-size: 11.5px;
-  font-style: normal;
-  font-weight: 700;
-  color: #f2c46b;
-}
-.capinha-viva {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  border-radius: 11px;
-}
-.capinha-viva img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: right center;
-}
-.temas-mini-efeito--especial-estrelas::after {
-  content: "✦";
-  color: #ffd9a8;
-}
-.temas-mini-efeito--especial-colinas::after {
-  content: "❀";
-  color: #f6e7a8;
-}
-.temas-mini-efeito--especial-feiticos::after {
-  content: "✧";
-  color: #cfe1ff;
-}
-.cantinho-tema-atual .capinha-viva {
-  flex: none;
-  width: 80px;
-  height: 58px;
-  border-radius: 10px;
-}
-.temas-selecionado .capinha-viva {
-  flex: none;
-  width: 58px;
-  height: 45px;
-  border-radius: 10px;
-}
-
-@media (max-width: 420px) {
-  .temas-especiais {
-    margin: 6px 8px 4px;
-  }
-  .temas-classicos-titulo {
-    margin: 16px 22px 2px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   :root[data-especial] .cabecalho::after,
   :root[data-especial] .trilha-hero::before,
   :root[data-especial] .balcao::before,
-  .temas-opcao--especial,
   .home-personalizada .home-hero h1 em {
     animation: none !important;
   }
@@ -494,6 +384,24 @@
   --cp-dourado: #f2c46b;
 }
 
+/* O player nas cores dos ambientes com capa viva. */
+:root[data-tema="toquio"] .cafe-player {
+  background: linear-gradient(140deg, #141a22, #3a2a1c);
+  border-color: rgba(242, 182, 94, 0.4);
+}
+:root[data-tema="metropole"] .cafe-player {
+  background: linear-gradient(140deg, #0d1022, #3a1747);
+  border-color: rgba(255, 122, 217, 0.42);
+}
+:root[data-tema="orla"] .cafe-player {
+  background: linear-gradient(140deg, #1d1a40, #5a2a55);
+  border-color: rgba(255, 148, 181, 0.45);
+}
+:root[data-tema="samurai"] .cafe-player {
+  background: linear-gradient(140deg, #101615, #3a1a16);
+  border-color: rgba(234, 116, 87, 0.42);
+}
+
 /* Noite de Feitiços: no topo da home, o cursor vira uma varinha (a ponta é o clique). */
 .home-personalizada[data-tema="feiticos"] .home-hero {
   cursor:
@@ -504,15 +412,4 @@
 .home-personalizada[data-tema="feiticos"] .home-hero a,
 .home-personalizada[data-tema="feiticos"] .home-hero button {
   cursor: pointer;
-}
-
-.temas-opcao .capinha-viva {
-  width: 100%;
-  aspect-ratio: 384 / 238;
-}
-.capinha-viva .temas-mini-efeito {
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
 }

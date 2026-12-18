@@ -15,7 +15,7 @@ import type { TemaNormalId } from "./temas";
  * atmosférica por cima, desenhada com CSS e pequenos ícones vetoriais.
  * Mantemos poucas partículas e nenhuma dependência de canvas ou timers.
  */
-const ICONES: Record<TemaNormalId, readonly [LucideIcon, LucideIcon]> = {
+const ICONES: Partial<Record<TemaNormalId, readonly [LucideIcon, LucideIcon]>> = {
   lofi: [Coffee, Sparkles],
   cabana: [Flame, Sparkles],
   biblioteca: [Sparkles, BookOpen],
@@ -28,7 +28,7 @@ const GOTAS_E_LUZES = Array.from({ length: 9 }, (_, indice) => indice);
 const PARTICULAS_SUBINDO = Array.from({ length: 8 }, (_, indice) => indice);
 
 export function ParticulasDoAmbiente({ tema }: { tema: TemaNormalId }) {
-  const [IconePrincipal, IconeSecundario] = ICONES[tema];
+  const [IconePrincipal, IconeSecundario] = ICONES[tema] ?? [Sparkles, Sparkles];
 
   return (
     <div className="home-capa-efeitos" aria-hidden="true">

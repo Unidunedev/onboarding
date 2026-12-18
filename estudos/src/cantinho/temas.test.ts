@@ -11,21 +11,26 @@ import {
 } from "./temas";
 
 describe("Personalização do Café de Estudos", () => {
-  it("oferece seis ambientes próprios de estudo com WebP e miniaturas distintas", () => {
+  it("oferece os ambientes de estudo com WebP e miniaturas distintas", () => {
     expect(TEMAS.map((t) => t.id)).toEqual([
       "lofi",
+      "toquio",
+      "metropole",
+      "orla",
+      "samurai",
       "cabana",
       "biblioteca",
       "neon",
       "laboratorio",
       "solar",
     ]);
-    expect(new Set(TEMAS.map((t) => t.imagem)).size).toBe(6);
-    expect(new Set(TEMAS.map((t) => t.miniatura)).size).toBe(6);
+    expect(new Set(TEMAS.map((t) => t.imagem)).size).toBe(TEMAS.length);
+    expect(new Set(TEMAS.map((t) => t.miniatura)).size).toBe(TEMAS.length);
     for (const tema of TEMAS) {
       expect(tema.imagem).toBe(`/temas/ambientes/${tema.id}.webp`);
       expect(tema.miniatura).toBe(`/temas/ambientes/thumbs/${tema.id}.webp`);
       expect(tema.descricao.length).toBeGreaterThan(24);
+      expect(tema.resumo.length).toBeLessThan(30);
     }
   });
 

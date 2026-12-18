@@ -6,10 +6,10 @@ Este documento é para quem vai manter ou desenvolver os sites da Unidunedev. Pa
 
 O repositório `Unidunedev/onboarding` contém **duas aplicações web independentes**, com o mesmo repositório, mas configurações e builds separados:
 
-| Aplicação | Código principal | Build | Endereço |
-| --- | --- | --- | --- |
-| Comunidade / onboarding | `src/` | `dist/` | [onboarding.unidunedev.workers.dev](https://onboarding.unidunedev.workers.dev) |
-| Café de Estudos | `estudos/` | `dist-estudos/` | [estudos.unidunedev.workers.dev](https://estudos.unidunedev.workers.dev) |
+| Aplicação               | Código principal | Build           | Endereço                                                                       |
+| ----------------------- | ---------------- | --------------- | ------------------------------------------------------------------------------ |
+| Comunidade / onboarding | `src/`           | `dist/`         | [onboarding.unidunedev.workers.dev](https://onboarding.unidunedev.workers.dev) |
+| Café de Estudos         | `estudos/`       | `dist-estudos/` | [estudos.unidunedev.workers.dev](https://estudos.unidunedev.workers.dev)       |
 
 Os dois projetos usam React, TypeScript, Vite e TanStack Router. A comunidade também usa Tailwind CSS, Framer Motion e Zod. O Café de Estudos utiliza CSS próprio e conteúdos em MDX.
 
@@ -81,12 +81,12 @@ O usuário não é identificado automaticamente a partir do armazenamento local 
 
 As preferências do Café de Estudos ficam no navegador de quem está estudando:
 
-| Informação | Chave do `localStorage` |
-| --- | --- |
-| GitHub digitado (só sem login configurado) | `unidunedev:estudos:github:v1` |
-| Pedido da encomenda antes de ir ao forno | `unidunedev:estudos:encomenda:rascunho:v1` |
-| Tema do ambiente | `unidunedev:estudos:tema:v1` |
-| Aulas marcadas como concluídas | `unidunedev:estudos:concluidas` |
+| Informação                                 | Chave do `localStorage`                    |
+| ------------------------------------------ | ------------------------------------------ |
+| GitHub digitado (só sem login configurado) | `unidunedev:estudos:github:v1`             |
+| Pedido da encomenda antes de ir ao forno   | `unidunedev:estudos:encomenda:rascunho:v1` |
+| Tema do ambiente                           | `unidunedev:estudos:tema:v1`               |
+| Aulas marcadas como concluídas             | `unidunedev:estudos:concluidas`            |
 
 Esses dados não são sincronizados entre dispositivos. O progresso das aulas é gerenciado por `estudos/src/progresso.ts`.
 
@@ -102,6 +102,14 @@ Além dos seis ambientes do café (capas em WebP), existem três **ambientes esp
 - `estudos/src/especiais/efeitos.tsx` põe duas camadas pelo site: partículas leves atrás do conteúdo e, na frente, o efeito do clique e o rastro do mouse.
 - As cenas só animam quando aparecem na tela e com a aba aberta, usam menos partículas no celular, e quem pediu menos movimento no sistema vê tudo parado.
 - Cada especial toca a própria trilha sonora (`estrelas1.mp3`, `colinas2.mp3`… no R2). Veja `estudos/worker/README.md`.
+
+### Mais ambientes com capa viva
+
+Beco de Tóquio, Metrópole na Chuva, Orla Neon e Caminho do Samurai são ambientes normais (mudam só a home), mas com a mesma capa viva dos especiais: imagem em `estudos/public/temas/ambientes/` e efeitos em `estudos/src/especiais/cenas-ambientes.ts` (chuva com respingos, letreiros de neon, carros voadores, folhas vermelhas, vaga-lumes). Quais temas têm capa viva fica em `estudos/src/especiais/fabricas.ts`; a home marca `data-capa="viva"` e o CSS dos especiais cuida da capa à direita e do celular.
+
+Músicas: qualquer ambiente pode ter lista própria em `MUSICAS_DOS_TEMAS` (`temas.ts`), com músicas novas (`toquio1.mp3`…) e reaproveitadas. Os ambientes sem lista tocam só o que não pertence a nenhum tema.
+
+O seletor de ambientes (`EscolherTema` em `cantinho.tsx`, estilos em `seletor.css`) é um catálogo de capas: os especiais em cima, o primeiro em destaque, e os demais em duas colunas. Um ícone de nota marca quem tem trilha própria.
 
 ### A encomenda e o fermento
 
@@ -156,16 +164,16 @@ O formulário do onboarding precisa de variáveis do Supabase para salvar inscri
 
 ### Scripts
 
-| Comando | Finalidade |
-| --- | --- |
-| `npm run dev` | Desenvolvimento do onboarding |
-| `npm run dev:estudos` | Desenvolvimento do Café de Estudos |
-| `npm run build` | Verificação TypeScript e build do onboarding |
-| `npm run build:estudos` | Verificação TypeScript e build do Café de Estudos |
-| `npm test` | Testes automatizados |
-| `npm run lint` | ESLint |
-| `npm run format` | Prettier |
-| `npm run validar-membros` | Validação dos perfis do mural |
+| Comando                   | Finalidade                                        |
+| ------------------------- | ------------------------------------------------- |
+| `npm run dev`             | Desenvolvimento do onboarding                     |
+| `npm run dev:estudos`     | Desenvolvimento do Café de Estudos                |
+| `npm run build`           | Verificação TypeScript e build do onboarding      |
+| `npm run build:estudos`   | Verificação TypeScript e build do Café de Estudos |
+| `npm test`                | Testes automatizados                              |
+| `npm run lint`            | ESLint                                            |
+| `npm run format`          | Prettier                                          |
+| `npm run validar-membros` | Validação dos perfis do mural                     |
 
 ## CI e publicação
 

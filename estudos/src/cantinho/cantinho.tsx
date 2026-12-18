@@ -23,36 +23,19 @@ import {
 import {
   buscarTema,
   dataLocalHoje,
-  ehEspecial,
   ESPECIAIS,
   fraseDoDia,
   TEMAS,
+  temMusicaPropria,
   type InfoDoTema,
   type TemaId,
 } from "./temas";
 
-/** A capinha do tema (nos especiais, com um brilho subindo por cima). */
+/** A capinha do tema (a miniatura, encostada à direita como a capa). */
 function Capinha({ info, largura, altura }: { info: InfoDoTema; largura: number; altura: number }) {
-  if (ehEspecial(info.id)) {
-    return (
-      <span className="capinha-viva">
-        <img
-          src={info.miniatura}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          width={largura}
-          height={altura}
-        />
-        <span
-          className={"temas-mini-efeito temas-mini-efeito--especial-" + info.id}
-          aria-hidden="true"
-        />
-      </span>
-    );
-  }
   return (
     <img
+      className="capinha"
       src={info.miniatura}
       alt=""
       loading="lazy"
@@ -60,6 +43,51 @@ function Capinha({ info, largura, altura }: { info: InfoDoTema; largura: number;
       width={largura}
       height={altura}
     />
+  );
+}
+
+/** Um cartão do catálogo: a imagem inteira, o nome por cima. */
+function CartaoDeAmbiente({
+  info,
+  selecionado,
+  destaque = false,
+  onEscolher,
+}: {
+  info: InfoDoTema;
+  selecionado: boolean;
+  destaque?: boolean;
+  onEscolher: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={
+        "amb-cartao" + (destaque ? " amb-cartao--destaque" : "") + (selecionado ? " ativo" : "")
+      }
+      aria-pressed={selecionado}
+      onClick={onEscolher}
+    >
+      <img src={info.miniatura} alt="" loading="lazy" decoding="async" />
+      {temMusicaPropria(info.id) && (
+        <span
+          className="amb-musica"
+          role="img"
+          aria-label="com trilha sonora própria"
+          title="Tem trilha sonora própria"
+        >
+          <Music size={11} aria-hidden="true" />
+        </span>
+      )}
+      {selecionado && (
+        <span className="amb-marcado" aria-hidden="true">
+          <Check size={13} strokeWidth={3} />
+        </span>
+      )}
+      <span className="amb-legenda">
+        <strong>{info.nome}</strong>
+        <small>{info.resumo}</small>
+      </span>
+    </button>
   );
 }
 
@@ -123,21 +151,16 @@ function EscolherTema({
     >
       <aside
         ref={painelRef}
-        className="temas-painel"
+        className="temas-painel amb-painel"
         role="dialog"
         aria-modal="true"
         aria-labelledby="temas-titulo"
         aria-describedby="temas-descricao"
       >
-        <header className="temas-cabecalho">
+        <header className="amb-topo">
           <div>
-            <span className="cantinho-kicker">
-              <Palette size={15} /> SEU AMBIENTE
-            </span>
-            <h2 id="temas-titulo">Escolha seu ambiente de estudos</h2>
-            <p id="temas-descricao">
-              Escolha o clima que te acolhe hoje. As trilhas e ferramentas continuam iguais.
-            </p>
+            <h2 id="temas-titulo">Ambientes</h2>
+            <p id="temas-descricao">Onde você vai estudar hoje?</p>
           </div>
           <button
             ref={fecharRef}
@@ -146,114 +169,63 @@ function EscolherTema({
             aria-label="Fechar seleção de temas"
             onClick={onFechar}
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </header>
 
-        <div className="temas-rolagem">
-          <section className="temas-especiais" aria-labelledby="temas-especiais-titulo">
-            <h3 id="temas-especiais-titulo">
-              <Sparkles size={15} /> Ambientes especiais
+        <div className="amb-rolagem">
+          <section className="amb-secao" aria-labelledby="amb-especiais">
+            <h3 id="amb-especiais">
+              Especiais <span>o site inteiro muda</span>
             </h3>
-            <p>
-              O site inteiro muda: cores, uma cena animada no topo, efeitos quando você clica e as
-              músicas do player.
-            </p>
-            <div className="temas-lista" role="group" aria-label="Ambientes especiais">
-              {ESPECIAIS.map((opcao) => {
-                const info = buscarTema(opcao.id);
-                return (
-                  <button
-                    key={opcao.id}
-                    type="button"
-                    className={
-                      "temas-opcao temas-opcao--especial" +
-                      (selecionado === opcao.id ? " selecionado" : "")
-                    }
-                    aria-pressed={selecionado === opcao.id}
-                    onClick={() => setSelecionado(opcao.id)}
-                  >
-                    <Capinha info={info} largura={148} altura={90} />
-                    <span className="temas-opcao-texto">
-                      <strong>
-                        {opcao.emoji} {opcao.nome}
-                      </strong>
-                      <small>{opcao.descricao}</small>
-                      <em className="temas-opcao-musica">
-                        <Music size={12} /> Trilha sonora própria
-                      </em>
-                    </span>
-                    {selecionado === opcao.id && (
-                      <Check className="temas-check" size={19} aria-hidden="true" />
-                    )}
-                  </button>
-                );
-              })}
+            <div className="amb-grade amb-grade--especiais">
+              {ESPECIAIS.map((opcao, indice) => (
+                <CartaoDeAmbiente
+                  key={opcao.id}
+                  info={buscarTema(opcao.id)}
+                  destaque={indice === 0}
+                  selecionado={selecionado === opcao.id}
+                  onEscolher={() => setSelecionado(opcao.id)}
+                />
+              ))}
             </div>
           </section>
 
-          <h3 className="temas-classicos-titulo">
-            <Coffee size={15} /> Ambientes do café
-          </h3>
-          <div className="temas-lista" role="group" aria-label="Ambientes disponíveis">
-            {TEMAS.map((opcao) => (
-              <button
-                key={opcao.id}
-                type="button"
-                className={"temas-opcao" + (selecionado === opcao.id ? " selecionado" : "")}
-                aria-pressed={selecionado === opcao.id}
-                onClick={() => setSelecionado(opcao.id)}
-              >
-                <img
-                  src={opcao.miniatura}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  width={148}
-                  height={90}
+          <section className="amb-secao" aria-labelledby="amb-todos">
+            <h3 id="amb-todos">Mais ambientes</h3>
+            <div className="amb-grade">
+              {TEMAS.map((opcao) => (
+                <CartaoDeAmbiente
+                  key={opcao.id}
+                  info={buscarTema(opcao.id)}
+                  selecionado={selecionado === opcao.id}
+                  onEscolher={() => setSelecionado(opcao.id)}
                 />
-                <span
-                  className={"temas-mini-efeito temas-mini-efeito--" + opcao.id}
-                  aria-hidden="true"
-                />
-                <span className="temas-opcao-texto">
-                  <strong>
-                    {opcao.emoji} {opcao.nome}
-                  </strong>
-                  <small>{opcao.descricao}</small>
-                </span>
-                {selecionado === opcao.id && (
-                  <Check className="temas-check" size={19} aria-hidden="true" />
-                )}
-              </button>
-            ))}
-          </div>
+              ))}
+            </div>
+          </section>
         </div>
 
-        <div className="temas-rodape">
-          <div className="temas-selecionado">
-            <Capinha info={temaAtual} largura={58} altura={45} />
-            <span>
-              <small>Seu próximo ambiente</small>
-              <strong>{temaAtual.nome}</strong>
-            </span>
-          </div>
-          <div className="temas-botoes">
-            <button type="button" className="temas-cancelar" onClick={onFechar}>
-              Cancelar
-            </button>
-            <button
-              type="button"
-              className="temas-aplicar"
-              onClick={() => {
-                onEscolher(selecionado);
-                onFechar();
-              }}
-            >
-              <Check size={16} /> Aplicar tema
-            </button>
-          </div>
-        </div>
+        <footer className="amb-rodape">
+          <span className="amb-escolhido">
+            <small>Selecionado</small>
+            <strong>{temaAtual.nome}</strong>
+          </span>
+          <button type="button" className="amb-cancelar" onClick={onFechar}>
+            Cancelar
+          </button>
+          <button
+            type="button"
+            className="amb-aplicar"
+            disabled={selecionado === tema}
+            onClick={() => {
+              onEscolher(selecionado);
+              onFechar();
+            }}
+          >
+            Aplicar
+          </button>
+        </footer>
       </aside>
     </div>
   );

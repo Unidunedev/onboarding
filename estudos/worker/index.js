@@ -12,11 +12,15 @@ const NOMES = {
   "noite_solitaria.mp3": "Noite solitária",
 };
 
-// Músicas dos ambientes especiais: estrelas1.mp3 vira "Além das Estrelas I".
+// Músicas próprias dos ambientes: estrelas1.mp3 vira "Além das Estrelas I".
 const AMBIENTES = {
   estrelas: "Além das Estrelas",
   colinas: "Vale das Colinas",
   feiticos: "Noite de Feitiços",
+  orla: "Orla Neon",
+  toquio: "Beco de Tóquio",
+  metropole: "Metrópole na Chuva",
+  samurai: "Caminho do Samurai",
 };
 const ROMANOS = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 

@@ -53,7 +53,8 @@ export function criarEstrelas(opcoes: OpcoesDaCena): Cena {
       vel: 0,
       tam: sorte(0.6, 1.6),
     }));
-    for (const g of graos) g.vel = 0.5 * Math.pow(g.raio, -1.5);
+    // Devagar: a volta de dentro leva uns 20 s; a de fora, quase um minuto.
+    for (const g of graos) g.vel = 0.13 * Math.pow(g.raio, -1.5);
     estrelas = Array.from({ length: opcoes.estreita ? 40 : 80 }, () => ({
       fx: sorte(0, 1),
       fy: sorte(0, 1),
