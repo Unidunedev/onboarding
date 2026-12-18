@@ -16,6 +16,7 @@ import { PaginaAula } from "./pages/aula";
 import { NaoEncontrada } from "./pages/nao-encontrada";
 import { PaginaEncomenda } from "./pages/encomenda";
 import { PoteFlutuante } from "./encomenda/fermento-vivo";
+import { EfeitosDoTema } from "./especiais/efeitos";
 import { buscarTrilha } from "./catalogo";
 import { registrarRecuperacaoDeModulo } from "./recuperar-modulo";
 import "./estudos.css";
@@ -27,6 +28,7 @@ import "./components/pomodoro.css";
 import "./cantinho/cantinho.css";
 import "./cantinho/ambientes.css";
 import "./encomenda/encomenda.css";
+import "./especiais/especiais.css";
 
 registrarRecuperacaoDeModulo();
 
@@ -38,6 +40,7 @@ const raiz = createRootRoute({
         <Outlet />
         <Rodape />
         <PoteFlutuante />
+        <EfeitosDoTema />
       </div>
     </ProvedorAudio>
   ),

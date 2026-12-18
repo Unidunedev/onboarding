@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Bebida } from "../components/bebida";
 import { CantinhoEstudos } from "../cantinho/cantinho";
 import { ParticulasDoAmbiente } from "../cantinho/particulas";
-import { CHAVE_TEMA, TEMA_PADRAO, normalizarTema, type TemaId } from "../cantinho/temas";
+import { ehEspecial } from "../cantinho/temas";
+import { escolherTema, useTema } from "../cantinho/tema-atual";
+import { CenaViva } from "../especiais/cena";
 import { MiniPlayer } from "../components/mini-player";
 import { HoraDeRevisar } from "../components/hora-de-revisar";
 import { CRIADOR } from "@/config";
@@ -147,32 +149,27 @@ function GrupoDoCardapio({
 export function Inicio() {
   const concluidas = useConcluidas();
   const destaque = TRILHAS.find((t) => t.id === TRILHA_EM_DESTAQUE);
-  const [tema, setTema] = useState<TemaId>(() => {
-    try {
-      const salvo = localStorage.getItem(CHAVE_TEMA);
-      return normalizarTema(salvo);
-    } catch {
-      return TEMA_PADRAO;
-    }
-  });
-
-  function escolherTema(novo: TemaId) {
-    setTema(novo);
-    try {
-      localStorage.setItem(CHAVE_TEMA, novo);
-    } catch {
-      // A personalização funciona mesmo sem armazenamento persistente.
-    }
-  }
+  // O tema agora vale para o site inteiro (o <html> recebe data-tema).
+  const tema = useTema();
+  const hero = useRef<HTMLElement>(null);
   useEffect(() => {
     document.title = "Estudos · Unidunedev";
   }, []);
 
   return (
     <main className="home-personalizada" data-tema={tema}>
-      <section className="home-hero">
-        <div className="home-capa-imagem" aria-hidden="true" />
-        <ParticulasDoAmbiente tema={tema} />
+      <section className="home-hero" ref={hero}>
+        {ehEspecial(tema) ? (
+          // Ambiente especial: a cena é desenhada ao vivo, e o clique solta efeitos nela.
+          <div className="home-capa-imagem home-capa-cena" aria-hidden="true">
+            <CenaViva tema={tema} alvoDosCliques={hero} />
+          </div>
+        ) : (
+          <>
+            <div className="home-capa-imagem" aria-hidden="true" />
+            <ParticulasDoAmbiente tema={tema} />
+          </>
+        )}
         <MiniPlayer />
         <div className="home-hero-texto">
           <p className="kicker">☕ CAFÉ DE ESTUDOS DA UNIDUNEDEV</p>

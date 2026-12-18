@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Check, Coffee, Github, Palette, Search, Sparkles, X } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Coffee,
+  Github,
+  Music,
+  Palette,
+  Search,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { ONBOARDING_URL } from "../catalogo";
 import { sair, useConta } from "../conta/conta";
 import { BotaoEntrarGithub, PainelDaEncomenda } from "../encomenda/painel";
@@ -10,7 +20,38 @@ import {
   normalizarGitHub,
   PADRAO_GITHUB,
 } from "./perfil";
-import { dataLocalHoje, fraseDoDia, TEMAS, type TemaId } from "./temas";
+import { CenaViva } from "../especiais/cena";
+import {
+  buscarTema,
+  dataLocalHoje,
+  ehEspecial,
+  ESPECIAIS,
+  fraseDoDia,
+  TEMAS,
+  type InfoDoTema,
+  type TemaId,
+} from "./temas";
+
+/** A capinha do tema: WebP nos normais, a cena viva (pequena) nos especiais. */
+function Capinha({ info, largura, altura }: { info: InfoDoTema; largura: number; altura: number }) {
+  if (ehEspecial(info.id)) {
+    return (
+      <span className="capinha-viva" style={{ width: largura, height: altura }}>
+        <CenaViva tema={info.id} mini />
+      </span>
+    );
+  }
+  return (
+    <img
+      src={info.miniatura}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      width={largura}
+      height={altura}
+    />
+  );
+}
 
 function EscolherTema({
   tema,
@@ -24,7 +65,7 @@ function EscolherTema({
   const [selecionado, setSelecionado] = useState<TemaId>(tema);
   const painelRef = useRef<HTMLElement>(null);
   const fecharRef = useRef<HTMLButtonElement>(null);
-  const temaAtual = TEMAS.find((t) => t.id === selecionado) ?? TEMAS[0];
+  const temaAtual = buscarTema(selecionado);
 
   useEffect(() => {
     const overflowAnterior = document.body.style.overflow;
@@ -99,43 +140,89 @@ function EscolherTema({
           </button>
         </header>
 
-        <div className="temas-lista" role="group" aria-label="Ambientes disponíveis">
-          {TEMAS.map((opcao) => (
-            <button
-              key={opcao.id}
-              type="button"
-              className={"temas-opcao" + (selecionado === opcao.id ? " selecionado" : "")}
-              aria-pressed={selecionado === opcao.id}
-              onClick={() => setSelecionado(opcao.id)}
-            >
-              <img
-                src={opcao.miniatura}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                width={148}
-                height={90}
-              />
-              <span
-                className={"temas-mini-efeito temas-mini-efeito--" + opcao.id}
-                aria-hidden="true"
-              />
-              <span className="temas-opcao-texto">
-                <strong>
-                  {opcao.emoji} {opcao.nome}
-                </strong>
-                <small>{opcao.descricao}</small>
-              </span>
-              {selecionado === opcao.id && (
-                <Check className="temas-check" size={19} aria-hidden="true" />
-              )}
-            </button>
-          ))}
+        <div className="temas-rolagem">
+          <section className="temas-especiais" aria-labelledby="temas-especiais-titulo">
+            <h3 id="temas-especiais-titulo">
+              <Sparkles size={15} /> Ambientes especiais
+            </h3>
+            <p>
+              O site inteiro muda: cores, uma cena animada no topo, efeitos quando você clica e as
+              músicas do player.
+            </p>
+            <div className="temas-lista" role="group" aria-label="Ambientes especiais">
+              {ESPECIAIS.map((opcao) => {
+                const info = buscarTema(opcao.id);
+                return (
+                  <button
+                    key={opcao.id}
+                    type="button"
+                    className={
+                      "temas-opcao temas-opcao--especial" +
+                      (selecionado === opcao.id ? " selecionado" : "")
+                    }
+                    aria-pressed={selecionado === opcao.id}
+                    onClick={() => setSelecionado(opcao.id)}
+                  >
+                    <Capinha info={info} largura={148} altura={90} />
+                    <span className="temas-opcao-texto">
+                      <strong>
+                        {opcao.emoji} {opcao.nome}
+                      </strong>
+                      <small>{opcao.descricao}</small>
+                      <em className="temas-opcao-musica">
+                        <Music size={12} /> Trilha sonora própria
+                      </em>
+                    </span>
+                    {selecionado === opcao.id && (
+                      <Check className="temas-check" size={19} aria-hidden="true" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <h3 className="temas-classicos-titulo">
+            <Coffee size={15} /> Ambientes do café
+          </h3>
+          <div className="temas-lista" role="group" aria-label="Ambientes disponíveis">
+            {TEMAS.map((opcao) => (
+              <button
+                key={opcao.id}
+                type="button"
+                className={"temas-opcao" + (selecionado === opcao.id ? " selecionado" : "")}
+                aria-pressed={selecionado === opcao.id}
+                onClick={() => setSelecionado(opcao.id)}
+              >
+                <img
+                  src={opcao.miniatura}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  width={148}
+                  height={90}
+                />
+                <span
+                  className={"temas-mini-efeito temas-mini-efeito--" + opcao.id}
+                  aria-hidden="true"
+                />
+                <span className="temas-opcao-texto">
+                  <strong>
+                    {opcao.emoji} {opcao.nome}
+                  </strong>
+                  <small>{opcao.descricao}</small>
+                </span>
+                {selecionado === opcao.id && (
+                  <Check className="temas-check" size={19} aria-hidden="true" />
+                )}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="temas-rodape">
           <div className="temas-selecionado">
-            <img src={temaAtual.miniatura} alt="" decoding="async" width={58} height={45} />
+            <Capinha info={temaAtual} largura={58} altura={45} />
             <span>
               <small>Seu próximo ambiente</small>
               <strong>{temaAtual.nome}</strong>
@@ -185,7 +272,7 @@ export function CantinhoEstudos({
   const [erro, setErro] = useState("");
   const [seletorAberto, setSeletorAberto] = useState(false);
   const perfil = github ? buscarPerfil(github) : null;
-  const temaAtual = TEMAS.find((t) => t.id === tema) ?? TEMAS[0];
+  const temaAtual = buscarTema(tema);
   const frase = fraseDoDia(github || "estudante", dataLocalHoje());
 
   function procurarPerfil(evento: FormEvent<HTMLFormElement>) {
@@ -396,14 +483,7 @@ export function CantinhoEstudos({
             <Palette size={15} /> SEU AMBIENTE DE ESTUDO
           </span>
           <div className="cantinho-tema-atual">
-            <img
-              src={temaAtual.miniatura}
-              alt=""
-              width={80}
-              height={58}
-              loading="lazy"
-              decoding="async"
-            />
+            <Capinha info={temaAtual} largura={80} altura={58} />
             <div>
               <small>Tema atual</small>
               <strong>{temaAtual.nome}</strong>

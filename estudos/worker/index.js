@@ -12,8 +12,22 @@ const NOMES = {
   "noite_solitaria.mp3": "Noite solitária",
 };
 
+// Músicas dos ambientes especiais: estrelas1.mp3 vira "Além das Estrelas I".
+const AMBIENTES = {
+  estrelas: "Além das Estrelas",
+  colinas: "Vale das Colinas",
+  feiticos: "Noite de Feitiços",
+};
+const ROMANOS = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+
 function nomeDaMusica(arquivo) {
   if (Object.prototype.hasOwnProperty.call(NOMES, arquivo)) return NOMES[arquivo];
+  const ambiente = /^([a-z]+)(\d+)\.mp3$/i.exec(arquivo);
+  if (ambiente) {
+    const nome = AMBIENTES[ambiente[1].toLowerCase()];
+    const numero = Number(ambiente[2]);
+    if (nome) return `${nome} ${ROMANOS[numero] ?? numero}`;
+  }
   const base = arquivo
     .replace(/\.mp3$/i, "")
     .replace(/[_-]+/g, " ")

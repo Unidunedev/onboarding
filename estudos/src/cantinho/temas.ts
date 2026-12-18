@@ -52,13 +52,72 @@ export const TEMAS = [
   },
 ] as const;
 
-export type TemaId = (typeof TEMAS)[number]["id"];
+/**
+ * Ambientes especiais: o site inteiro muda (cores, cena animada no topo,
+ * efeitos ao clicar e as músicas do player). A cena é desenhada em canvas,
+ * em estudos/src/especiais/, então não há imagem para baixar.
+ * O campo `musica` é o começo do nome dos MP3 no R2 (estrelas1.mp3…).
+ */
+export const ESPECIAIS = [
+  {
+    id: "estrelas",
+    nome: "Além das Estrelas",
+    descricao:
+      "Um buraco negro girando, dois sóis no horizonte e o céu inteiro para pensar grande.",
+    emoji: "🌌",
+    musica: "estrelas",
+  },
+  {
+    id: "colinas",
+    nome: "Vale das Colinas",
+    descricao: "Colinas verdes, chaminés fumegando e vaga-lumes quando anoitece de verdade.",
+    emoji: "🌿",
+    musica: "colinas",
+  },
+  {
+    id: "feiticos",
+    nome: "Noite de Feitiços",
+    descricao: "Uma torre sob a lua, neve caindo e faíscas mágicas por onde você passa.",
+    emoji: "✨",
+    musica: "feiticos",
+  },
+] as const;
+
+export type TemaNormalId = (typeof TEMAS)[number]["id"];
+export type EspecialId = (typeof ESPECIAIS)[number]["id"];
+export type TemaId = TemaNormalId | EspecialId;
 export const TEMA_PADRAO: TemaId = "lofi";
 export const CHAVE_TEMA = "unidunedev:estudos:tema:v1";
 
-export function temaValido(valor: unknown): valor is TemaId {
-  return typeof valor === "string" && TEMAS.some((tema) => tema.id === valor);
+export function ehEspecial(valor: unknown): valor is EspecialId {
+  return typeof valor === "string" && ESPECIAIS.some((tema) => tema.id === valor);
 }
+
+export function temaValido(valor: unknown): valor is TemaId {
+  return (
+    typeof valor === "string" && (TEMAS.some((tema) => tema.id === valor) || ehEspecial(valor))
+  );
+}
+
+export type InfoDoTema = {
+  id: TemaId;
+  nome: string;
+  descricao: string;
+  emoji: string;
+  /** Só os temas normais têm capa em WebP; os especiais são desenhados ao vivo. */
+  miniatura?: string;
+  especial: boolean;
+};
+
+export function buscarTema(id: TemaId): InfoDoTema {
+  const especial = ESPECIAIS.find((t) => t.id === id);
+  if (especial) return { ...especial, especial: true };
+  const normal = TEMAS.find((t) => t.id === id) ?? TEMAS[0];
+  return { ...normal, especial: false };
+}
+
+/** Os MP3 dos especiais começam com o id do tema: estrelas1.mp3, colinas2.mp3… */
+export const PREFIXOS_DE_MUSICA: readonly string[] = ESPECIAIS.map((t) => t.musica);
 
 /** Preferências antigas continuam aproveitáveis após a troca da coleção. */
 const MIGRACAO_TEMAS: Record<string, TemaId> = {

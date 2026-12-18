@@ -1,4 +1,15 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { ehEspecial } from "../cantinho/temas";
+import { useTema } from "../cantinho/tema-atual";
+import { faixasDoTema } from "../especiais/musicas";
 import {
   Coffee,
   Pause,
@@ -51,7 +62,11 @@ function carregarPreferencias(): Preferencias {
 /** Fica montado entre as rotas para a música não reiniciar ao trocar de aula. */
 export function ProvedorAudio({ children }: { children: ReactNode }) {
   const [preferencias, setPreferencias] = useState<Preferencias>(carregarPreferencias);
-  const [faixas, setFaixas] = useState<Faixa[]>([]);
+  const [todas, setTodas] = useState<Faixa[]>([]);
+  // Cada ambiente toca as próprias músicas (os especiais têm trilha sonora).
+  const tema = useTema();
+  const faixas = useMemo(() => faixasDoTema(todas, tema), [todas, tema]);
+  const chaveDaLista = faixas.map((f) => f.arquivo).join("|");
   const [tocando, setTocando] = useState(false);
   const [repetirFaixa, setRepetirFaixa] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -94,12 +109,7 @@ export function ProvedorAudio({ children }: { children: ReactNode }) {
           return;
         }
 
-        // Uma faixa aleatória a cada visita, sem baixar todas as músicas.
-        setPreferencias((atual) => ({
-          ...atual,
-          faixa: Math.floor(Math.random() * validas.length),
-        }));
-        setFaixas(validas);
+        setTodas(validas);
         setErro(null);
       } catch {
         if (!abort.signal.aborted) {
@@ -171,6 +181,21 @@ export function ProvedorAudio({ children }: { children: ReactNode }) {
     return cancelarAutoplay;
   }, [faixas.length]);
 
+  // Quando a lista muda (chegou do R2 ou trocou o ambiente), escolhe a faixa:
+  // aleatória nos ambientes de sempre, a primeira da trilha nos especiais.
+  // Se já estava tocando, continua tocando a nova lista.
+  useEffect(() => {
+    if (faixas.length === 0) return;
+    const audio = audioRef.current;
+    if (audio && !audio.paused) tocarDepoisDaTroca.current = true;
+    setPreferencias((atual) => ({
+      ...atual,
+      faixa: ehEspecial(tema) ? 0 : Math.floor(Math.random() * faixas.length),
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chaveDaLista]);
+
+  const arquivoAtual = faixas[faixa]?.arquivo;
   useEffect(() => {
     if (!tocarDepoisDaTroca.current) return;
     tocarDepoisDaTroca.current = false;
@@ -178,7 +203,7 @@ export function ProvedorAudio({ children }: { children: ReactNode }) {
       setTocando(false);
       setErro("Faixa indisponível no R2.");
     });
-  }, [faixa]);
+  }, [faixa, arquivoAtual]);
 
   function alternar() {
     cancelarAutoplayRef.current();

@@ -8,14 +8,14 @@ import {
   Sun,
   type LucideIcon,
 } from "lucide-react";
-import type { TemaId } from "./temas";
+import type { TemaNormalId } from "./temas";
 
 /**
  * A arte WebP permanece estática. Cada ambiente ganha sua própria camada
  * atmosférica por cima, desenhada com CSS e pequenos ícones vetoriais.
  * Mantemos poucas partículas e nenhuma dependência de canvas ou timers.
  */
-const ICONES: Record<TemaId, readonly [LucideIcon, LucideIcon]> = {
+const ICONES: Record<TemaNormalId, readonly [LucideIcon, LucideIcon]> = {
   lofi: [Coffee, Sparkles],
   cabana: [Flame, Sparkles],
   biblioteca: [Sparkles, BookOpen],
@@ -27,7 +27,7 @@ const ICONES: Record<TemaId, readonly [LucideIcon, LucideIcon]> = {
 const GOTAS_E_LUZES = Array.from({ length: 9 }, (_, indice) => indice);
 const PARTICULAS_SUBINDO = Array.from({ length: 8 }, (_, indice) => indice);
 
-export function ParticulasDoAmbiente({ tema }: { tema: TemaId }) {
+export function ParticulasDoAmbiente({ tema }: { tema: TemaNormalId }) {
   const [IconePrincipal, IconeSecundario] = ICONES[tema];
 
   return (
