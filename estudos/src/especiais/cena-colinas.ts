@@ -38,6 +38,10 @@ const JANELA = { x: 0.636, y: 0.466 };
 const COPA = { x0: 0.32, x1: 0.98, y0: 0.0, y1: 0.18 };
 
 export function criarColinas(opcoes: OpcoesDaCena): Cena {
+  const sol = opcoes.estreita ? { x: 0.03, y: 0.54 } : SOL;
+  const chamine = opcoes.estreita ? { x: 0.477, y: 0.611 } : CHAMINE;
+  const janela = opcoes.estreita ? { x: 0.436, y: 0.674 } : JANELA;
+  const copa = opcoes.estreita ? { x0: 0.06, x1: 0.92, y0: 0.03, y1: 0.21 } : COPA;
   const sorte = sorteador(1958);
   let L = 0;
   let A = 0;
@@ -55,14 +59,14 @@ export function criarColinas(opcoes: OpcoesDaCena): Cena {
   function montar() {
     poeira = Array.from({ length: opcoes.estreita ? 30 : 60 }, () => ({
       fx: sorte(0, 0.7),
-      fy: sorte(0.2, 0.8),
+      fy: opcoes.estreita ? sorte(0.58, 0.95) : sorte(0.2, 0.8),
       fase: sorte(0, 6.28),
       vel: sorte(0.2, 0.6),
       tam: sorte(2, 5),
     }));
     passaros = Array.from({ length: 3 }, () => ({
       fx: sorte(0, 1),
-      fy: sorte(0.08, 0.22),
+      fy: opcoes.estreita ? sorte(0.51, 0.57) : sorte(0.08, 0.22),
       vel: sorte(0.02, 0.035),
       fase: sorte(0, 6.28),
       tam: sorte(0.004, 0.007),
@@ -100,12 +104,12 @@ export function criarColinas(opcoes: OpcoesDaCena): Cena {
     },
     desenhar(ctx, t, dt, ponteiro: Ponteiro) {
       ctx.clearRect(0, 0, L, A);
-      const m = encaixe(L, A);
+      const m = encaixe(L, A, opcoes.estreita);
 
       // Raios de sol atravessando as nuvens.
       ctx.globalCompositeOperation = "lighter";
-      const sx = m.x(SOL.x);
-      const sy = m.y(SOL.y);
+      const sx = m.x(sol.x);
+      const sy = m.y(sol.y);
       for (let i = 0; i < 6; i++) {
         const ang = 0.55 + i * 0.12;
         const alfa = 0.05 * (0.5 + 0.5 * Math.sin(t * 0.35 + i * 1.9));
@@ -133,7 +137,7 @@ export function criarColinas(opcoes: OpcoesDaCena): Cena {
       // A janela acesa da casa na colina.
       const tj = m.tam(0.02);
       ctx.globalAlpha = 0.55 + Math.sin(t * 5) * 0.1 + Math.sin(t * 11) * 0.06;
-      ctx.drawImage(spriteJanela, m.x(JANELA.x) - tj, m.y(JANELA.y) - tj, tj * 2, tj * 2);
+      ctx.drawImage(spriteJanela, m.x(janela.x) - tj, m.y(janela.y) - tj, tj * 2, tj * 2);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
 
@@ -161,8 +165,8 @@ export function criarColinas(opcoes: OpcoesDaCena): Cena {
         const rr = f.r * 2.2;
         ctx.drawImage(
           spriteFumaca,
-          m.x(CHAMINE.x) + f.x - rr,
-          m.y(CHAMINE.y) + f.y - rr,
+          m.x(chamine.x) + f.x - rr,
+          m.y(chamine.y) + f.y - rr,
           rr * 2,
           rr * 2,
         );
@@ -195,8 +199,8 @@ export function criarColinas(opcoes: OpcoesDaCena): Cena {
         proximaFolha -= dt;
         if (proximaFolha <= 0) {
           soltarFolhas(
-            m.x(aleatorio(COPA.x0, COPA.x1)),
-            m.y(aleatorio(COPA.y0, COPA.y1)),
+            m.x(aleatorio(copa.x0, copa.x1)),
+            m.y(aleatorio(copa.y0, copa.y1)),
             1,
             false,
           );

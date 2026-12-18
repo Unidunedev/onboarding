@@ -272,7 +272,25 @@
 }
 
 @media (max-width: 760px) {
-  /* Em pé: o texto em cima e, embaixo, o canto direito da capa aparecendo. */
+  /* Capas em pé: a arte ocupa a largura do celular, sem perder as laterais. */
+  .home-personalizada[data-tema="estrelas"] {
+    --ambiente-imagem: url("/temas/mobile/estrelas.webp");
+  }
+  .home-personalizada[data-tema="colinas"] {
+    --ambiente-imagem: url("/temas/mobile/colinas.webp");
+  }
+  .home-personalizada[data-tema="feiticos"] {
+    --ambiente-imagem: url("/temas/mobile/feiticos.webp");
+  }
+  .home-personalizada[data-tema="toquio"] {
+    --ambiente-imagem: url("/temas/mobile/toquio.webp");
+  }
+  .home-personalizada[data-tema="metropole"] {
+    --ambiente-imagem: url("/temas/mobile/metropole.webp");
+  }
+  .home-personalizada[data-tema="orla"] {
+    --ambiente-imagem: url("/temas/mobile/orla.webp");
+  }
   /* Os efeitos somem aos poucos atrás do texto, que fica em cima. */
   .home-personalizada[data-capa="viva"] .home-capa-cena,
   .home-personalizada[data-capa="viva"]:not(
@@ -285,22 +303,24 @@
     mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 30%, #000 62%);
   }
   .home-personalizada[data-capa="viva"] .home-hero {
-    padding-bottom: calc(40px + 62vw);
+    padding-bottom: calc(40px + 86vw);
   }
   .home-personalizada[data-capa="viva"] .home-capa-imagem {
     background-image:
       linear-gradient(
         180deg,
         var(--ambiente-fundo) 0%,
-        color-mix(in srgb, var(--ambiente-fundo) 88%, transparent) 40%,
-        color-mix(in srgb, var(--ambiente-fundo) 25%, transparent) 66%,
-        transparent 80%
+        color-mix(in srgb, var(--ambiente-fundo) 84%, transparent) 37%,
+        color-mix(in srgb, var(--ambiente-fundo) 18%, transparent) 60%,
+        transparent 70%
       ),
       var(--ambiente-imagem);
     background-position:
       center,
-      right center;
-    background-size: cover, cover;
+      center bottom;
+    background-size:
+      cover,
+      100% auto;
   }
 }
 

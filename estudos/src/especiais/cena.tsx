@@ -43,6 +43,7 @@ export function CenaViva({
     }
     const parado = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let cena: Cena | null = null;
+    let cenaEstreita: boolean | undefined;
     let largura = 0;
     let altura = 0;
     let visivel = true;
@@ -62,8 +63,11 @@ export function CenaViva({
       canvas.width = Math.round(largura * dpr);
       canvas.height = Math.round(altura * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const estreita = !mini && largura < 760 && altura > largura;
-      if (!cena && fabrica) cena = fabrica({ mini, estreita });
+      const estreita = !mini && window.matchMedia("(max-width: 760px)").matches;
+      if (fabrica && (!cena || cenaEstreita !== estreita)) {
+        cena = fabrica({ mini, estreita });
+        cenaEstreita = estreita;
+      }
       if (!cena) return;
       cena.redimensionar(largura, altura);
       // Um passo rápido de "aquecimento" para a cena já nascer viva.

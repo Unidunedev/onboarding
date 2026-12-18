@@ -32,6 +32,17 @@ const NAVE: [number, number][] = [
 ];
 
 export function criarEstrelas(opcoes: OpcoesDaCena): Cena {
+  const buraco = opcoes.estreita ? { x: 0.51, y: 0.626, sombra: 0.137 } : BURACO;
+  const disco = opcoes.estreita ? { rx: 0.44, ry: 0.073, giro: -0.15 } : DISCO;
+  const sol = opcoes.estreita ? { x: 0.862, y: 0.549 } : SOL;
+  const nave: [number, number][] = opcoes.estreita
+    ? [
+        [0.31, 0.826],
+        [0.62, 0.767],
+        [0.43, 0.91],
+        [0.69, 0.828],
+      ]
+    : NAVE;
   const sorte = sorteador(2027);
   let L = 0;
   let A = 0;
@@ -90,7 +101,7 @@ export function criarEstrelas(opcoes: OpcoesDaCena): Cena {
     },
     desenhar(ctx, t, dt, ponteiro: Ponteiro) {
       ctx.clearRect(0, 0, L, A);
-      const m = encaixe(L, A);
+      const m = encaixe(L, A, opcoes.estreita);
       const dx = -ponteiro.x * 6;
       const dy = -ponteiro.y * 4;
       ctx.globalCompositeOperation = "lighter";
@@ -110,13 +121,13 @@ export function criarEstrelas(opcoes: OpcoesDaCena): Cena {
       }
 
       // Matéria correndo pelo disco.
-      const bx = m.x(BURACO.x);
-      const by = m.y(BURACO.y);
-      const rx = m.tam(DISCO.rx);
-      const ry = m.tam(DISCO.ry);
-      const cos = Math.cos(DISCO.giro);
-      const sen = Math.sin(DISCO.giro);
-      const sombra = m.tam(BURACO.sombra);
+      const bx = m.x(buraco.x);
+      const by = m.y(buraco.y);
+      const rx = m.tam(disco.rx);
+      const ry = m.tam(disco.ry);
+      const cos = Math.cos(disco.giro);
+      const sen = Math.sin(disco.giro);
+      const sombra = m.tam(buraco.sombra);
       for (const g of graos) {
         g.ang += g.vel * dt * 0.9;
         const lx = Math.cos(g.ang) * rx * g.raio;
@@ -142,13 +153,13 @@ export function criarEstrelas(opcoes: OpcoesDaCena): Cena {
       // O sol distante cintilando.
       const ts = m.tam(0.05) * (1 + Math.sin(t * 2.1) * 0.15);
       ctx.globalAlpha = 0.85;
-      ctx.drawImage(spriteSol, m.x(SOL.x) - ts, m.y(SOL.y) - ts, ts * 2, ts * 2);
+      ctx.drawImage(spriteSol, m.x(sol.x) - ts, m.y(sol.y) - ts, ts * 2, ts * 2);
       ctx.globalAlpha = 0.5 + Math.sin(t * 2.1) * 0.25;
       ctx.fillStyle = "rgba(255,240,210,1)";
-      ctx.fillRect(m.x(SOL.x) - ts * 1.6, m.y(SOL.y) - 0.6, ts * 3.2, 1.2);
+      ctx.fillRect(m.x(sol.x) - ts * 1.6, m.y(sol.y) - 0.6, ts * 3.2, 1.2);
 
       // Luzes de navegação da nave.
-      NAVE.forEach(([fx, fy], i) => {
+      nave.forEach(([fx, fy], i) => {
         const pisca = Math.sin(t * 2.4 + i * 1.7) > 0.6 ? 1 : 0.15;
         const tam = m.tam(0.01);
         ctx.globalAlpha = pisca;

@@ -98,7 +98,18 @@ const CAPA = { largura: 1672, altura: 941 };
  * center. Esta conta faz o mesmo, para um ponto da imagem (em frações de 0 a 1)
  * cair no lugar certo do canvas — é assim que o brilho fica em cima da janela.
  */
-export function encaixe(largura: number, altura: number) {
+export function encaixe(largura: number, altura: number, retrato = false) {
+  if (retrato) {
+    // A capa móvel ocupa toda a largura e fica alinhada à base do hero.
+    const h = largura * (1840 / 840);
+    const oy = altura - h;
+    return {
+      escala: largura / 840,
+      x: (fx: number) => fx * largura,
+      y: (fy: number) => oy + fy * h,
+      tam: (f: number) => f * largura,
+    };
+  }
   const escala = Math.max(largura / CAPA.largura, altura / CAPA.altura);
   const w = CAPA.largura * escala;
   const h = CAPA.altura * escala;

@@ -172,6 +172,20 @@ const TOQUIO = {
 };
 
 export function criarToquio(opcoes: OpcoesDaCena): Cena {
+  const toquio = opcoes.estreita
+    ? {
+        poste: [0.41, 0.667] as Ponto,
+        posteLonge: [0.29, 0.72] as Ponto,
+        maquina: [0.514, 0.757] as Ponto,
+        placa: [0.532, 0.705] as Ponto,
+        luminarias: [
+          [0.885, 0.649],
+          [0.78, 0.71],
+          [0.72, 0.721],
+        ] as Ponto[],
+        rua: { x0: 0.17, x1: 0.68, y0: 0.84, y1: 0.98 },
+      }
+    : TOQUIO;
   let L = 0;
   let A = 0;
   const chuva = criarChuva(opcoes.estreita ? 160 : 320, 0.05, "200,215,235");
@@ -192,19 +206,19 @@ export function criarToquio(opcoes: OpcoesDaCena): Cena {
     },
     desenhar(ctx, t, dt, ponteiro) {
       ctx.clearRect(0, 0, L, A);
-      const m = encaixe(L, A);
+      const m = encaixe(L, A, opcoes.estreita);
       ctx.globalCompositeOperation = "lighter";
 
       // As luzes da rua respirando e a máquina de bebidas piscando.
-      const [px, py] = TOQUIO.poste;
+      const [px, py] = toquio.poste;
       luz(ctx, spritePoste, m.x(px), m.y(py), m.tam(0.05), 0.55 + Math.sin(t * 1.3) * 0.08);
-      const [lx, ly] = TOQUIO.posteLonge;
+      const [lx, ly] = toquio.posteLonge;
       luz(ctx, spritePoste, m.x(lx), m.y(ly), m.tam(0.03), 0.45);
-      const [mx, my] = TOQUIO.maquina;
+      const [mx, my] = toquio.maquina;
       luz(ctx, spriteFrio, m.x(mx), m.y(my), m.tam(0.05), 0.4 * tremor(t, 1));
-      const [sx, sy] = TOQUIO.placa;
+      const [sx, sy] = toquio.placa;
       luz(ctx, spriteQuente, m.x(sx), m.y(sy), m.tam(0.04), 0.45 * tremor(t, 2.5));
-      TOQUIO.luminarias.forEach(([x, y], i) =>
+      toquio.luminarias.forEach(([x, y], i) =>
         luz(ctx, spriteQuente, m.x(x), m.y(y), m.tam(0.035), 0.5 + Math.sin(t * 1.7 + i) * 0.1),
       );
 
@@ -226,7 +240,7 @@ export function criarToquio(opcoes: OpcoesDaCena): Cena {
       ctx.globalAlpha = 1;
       chuva.desenhar(ctx, dt, ponteiro.x);
 
-      const r = TOQUIO.rua;
+      const r = toquio.rua;
       respingos.desenhar(
         ctx,
         dt,
@@ -257,6 +271,20 @@ const METROPOLE = {
 };
 
 export function criarMetropole(opcoes: OpcoesDaCena): Cena {
+  const metropole = opcoes.estreita
+    ? {
+        neons: [
+          { p: [0.78, 0.675] as Ponto, cor: "rosa", r: 0.036 },
+          { p: [0.43, 0.702] as Ponto, cor: "rosa", r: 0.032 },
+          { p: [0.59, 0.61] as Ponto, cor: "ciano", r: 0.035 },
+          { p: [0.56, 0.686] as Ponto, cor: "ciano", r: 0.024 },
+        ],
+        luminaria: [0.865, 0.738] as Ponto,
+        janela: [0.98, 0.78] as Ponto,
+        varanda: { x0: 0.6, x1: 0.98, y0: 0.87, y1: 0.98 },
+        rotas: [0.58, 0.68, 0.74],
+      }
+    : METROPOLE;
   let L = 0;
   let A = 0;
   const chuva = criarChuva(opcoes.estreita ? 180 : 360, 0.12, "190,205,230");
@@ -281,7 +309,7 @@ export function criarMetropole(opcoes: OpcoesDaCena): Cena {
     },
     desenhar(ctx, t, dt, ponteiro) {
       ctx.clearRect(0, 0, L, A);
-      const m = encaixe(L, A);
+      const m = encaixe(L, A, opcoes.estreita);
 
       // Relâmpago de vez em quando (e no clique): o céu clareia por um instante.
       proximoRelampago -= dt;
@@ -301,13 +329,13 @@ export function criarMetropole(opcoes: OpcoesDaCena): Cena {
       }
 
       ctx.globalCompositeOperation = "lighter";
-      METROPOLE.neons.forEach(({ p, cor, r }, i) => {
+      metropole.neons.forEach(({ p, cor, r }, i) => {
         const sprite = cor === "rosa" ? spriteRosa : spriteCiano;
         luz(ctx, sprite, m.x(p[0]), m.y(p[1]), m.tam(r), 0.6 * tremor(t, i * 1.7));
       });
-      const [lx, ly] = METROPOLE.luminaria;
+      const [lx, ly] = metropole.luminaria;
       luz(ctx, spriteQuente, m.x(lx), m.y(ly), m.tam(0.03), 0.6 + Math.sin(t * 2) * 0.08);
-      const [jx, jy] = METROPOLE.janela;
+      const [jx, jy] = metropole.janela;
       luz(ctx, spriteQuente, m.x(jx), m.y(jy), m.tam(0.06), 0.25 + Math.sin(t * 0.8) * 0.05);
 
       // Carros voadores cruzando devagar entre os prédios.
@@ -315,7 +343,7 @@ export function criarMetropole(opcoes: OpcoesDaCena): Cena {
       if (proximaNave <= 0 && naves.length < 3) {
         const dir = Math.random() < 0.5 ? 1 : -1;
         naves.push({
-          rota: METROPOLE.rotas[Math.floor(aleatorio(0, METROPOLE.rotas.length))] ?? 0.3,
+          rota: metropole.rotas[Math.floor(aleatorio(0, metropole.rotas.length))] ?? 0.3,
           x: dir > 0 ? -0.05 : 1.05,
           vel: aleatorio(0.025, 0.045),
           dir,
@@ -350,7 +378,7 @@ export function criarMetropole(opcoes: OpcoesDaCena): Cena {
       ctx.globalAlpha = 1;
       chuva.desenhar(ctx, dt, ponteiro.x);
 
-      const v = METROPOLE.varanda;
+      const v = metropole.varanda;
       respingos.desenhar(
         ctx,
         dt,
@@ -400,6 +428,38 @@ const ORLA = {
 };
 
 export function criarOrla(opcoes: OpcoesDaCena): Cena {
+  const orla = opcoes.estreita
+    ? {
+        letreiroRosa: [
+          [0.75, 0.747],
+          [0.83, 0.744],
+          [0.925, 0.735],
+        ] as Ponto[],
+        letreiroCiano: [
+          [0.79, 0.565],
+          [0.775, 0.627],
+          [0.77, 0.667],
+        ] as Ponto[],
+        postes: [
+          [0.347, 0.737],
+          [0.43, 0.797],
+          [0.458, 0.81],
+        ] as Ponto[],
+        janelas: [
+          [0.861, 0.782],
+          [0.993, 0.77],
+          [0.61, 0.79],
+        ] as Ponto[],
+        sol: [0.13, 0.8] as Ponto,
+        mar: { x0: 0.01, x1: 0.24, y0: 0.81, y1: 0.85 },
+        reflexos: [
+          { x: 0.33, cor: "255,190,120" },
+          { x: 0.48, cor: "255,190,120" },
+          { x: 0.69, cor: "255,90,170" },
+          { x: 0.84, cor: "255,120,180" },
+        ],
+      }
+    : ORLA;
   let L = 0;
   let A = 0;
   const spriteRosa = brilho("255,80,170", 64, 0.12);
@@ -420,8 +480,8 @@ export function criarOrla(opcoes: OpcoesDaCena): Cena {
         fase: aleatorio(0, 6.28),
       }));
       brilhosDoMar = Array.from({ length: opcoes.estreita ? 25 : 50 }, () => ({
-        fx: aleatorio(ORLA.mar.x0, ORLA.mar.x1),
-        fy: aleatorio(ORLA.mar.y0, ORLA.mar.y1),
+        fx: aleatorio(orla.mar.x0, orla.mar.x1),
+        fy: aleatorio(orla.mar.y0, orla.mar.y1),
         fase: aleatorio(0, 6.28),
         vel: aleatorio(1, 2.5),
       }));
@@ -447,47 +507,47 @@ export function criarOrla(opcoes: OpcoesDaCena): Cena {
     },
     desenhar(ctx, t, dt) {
       ctx.clearRect(0, 0, L, A);
-      const m = encaixe(L, A);
+      const m = encaixe(L, A, opcoes.estreita);
       ctx.globalCompositeOperation = "lighter";
 
       // Estrelas aparecendo no céu azul.
       ctx.fillStyle = "rgba(255,240,230,1)";
       for (const e of estrelas) {
         const a = Math.max(0, Math.sin(t * 0.8 + e.fase));
-        if (a < 0.2 || !foraDoTexto(m.x(e.fx), L)) continue;
+        if (a < 0.2 || (!opcoes.estreita && !foraDoTexto(m.x(e.fx), L))) continue;
         ctx.globalAlpha = a * 0.6;
         ctx.fillRect(m.x(e.fx), m.y(e.fy), 1.4, 1.4);
       }
 
       // O resto de sol no horizonte e o brilho dele no mar.
-      const [sx, sy] = ORLA.sol;
+      const [sx, sy] = orla.sol;
       luz(ctx, spriteSol, m.x(sx), m.y(sy), m.tam(0.12), 0.35 + Math.sin(t * 0.5) * 0.05);
       ctx.fillStyle = "rgba(255,200,190,1)";
       for (const b of brilhosDoMar) {
         const a = Math.max(0, Math.sin(t * b.vel + b.fase));
-        if (a < 0.4 || !foraDoTexto(m.x(b.fx), L)) continue;
+        if (a < 0.4 || (!opcoes.estreita && !foraDoTexto(m.x(b.fx), L))) continue;
         ctx.globalAlpha = (a - 0.4) * 0.8;
         ctx.fillRect(m.x(b.fx), m.y(b.fy), m.tam(0.008), 1.2);
       }
 
       // Neon: rosa e ciano respirando, com uma falha de vez em quando.
-      ORLA.letreiroRosa.forEach(([x, y], i) =>
+      orla.letreiroRosa.forEach(([x, y], i) =>
         luz(ctx, spriteRosa, m.x(x), m.y(y), m.tam(0.05), 0.55 * tremor(t, i)),
       );
-      ORLA.letreiroCiano.forEach(([x, y], i) =>
+      orla.letreiroCiano.forEach(([x, y], i) =>
         luz(ctx, spriteCiano, m.x(x), m.y(y), m.tam(0.035), 0.5 * tremor(t, 3 + i)),
       );
-      ORLA.postes.forEach(([x, y], i) =>
+      orla.postes.forEach(([x, y], i) =>
         luz(ctx, spriteQuente, m.x(x), m.y(y), m.tam(0.025), 0.55 + Math.sin(t * 1.5 + i) * 0.1),
       );
-      ORLA.janelas.forEach(([x, y], i) =>
+      orla.janelas.forEach(([x, y], i) =>
         luz(ctx, spriteQuente, m.x(x), m.y(y), m.tam(0.03), 0.25 + Math.sin(t * 0.7 + i) * 0.08),
       );
 
       // Reflexos tremendo no chão molhado.
-      for (const r of ORLA.reflexos) {
+      for (const r of orla.reflexos) {
         for (let k = 0; k < 6; k++) {
-          const fy = 0.76 + k * 0.035;
+          const fy = opcoes.estreita ? 0.87 + k * 0.021 : 0.76 + k * 0.035;
           const a = 0.18 * (1 - k / 6) * (0.6 + Math.sin(t * 3 + k + r.x * 10) * 0.4);
           ctx.globalAlpha = a;
           ctx.fillStyle = `rgba(${r.cor},1)`;

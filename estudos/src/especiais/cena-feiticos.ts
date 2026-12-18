@@ -51,6 +51,24 @@ const VARINHAS: [number, number][] = [
 ];
 
 export function criarFeiticos(opcoes: OpcoesDaCena): Cena {
+  const lua = opcoes.estreita ? { x: 0.22, y: 0.52 } : LUA;
+  const lago = opcoes.estreita ? { x0: 0, x1: 0.4, y0: 0.75, y1: 0.95, reflexo: 0.16 } : LAGO;
+  const janelas: [number, number][] = opcoes.estreita
+    ? [
+        [0.673, 0.727],
+        [0.822, 0.843],
+        [0.929, 0.807],
+        [0.597, 0.874],
+      ]
+    : JANELAS;
+  const varinhas: [number, number][] = opcoes.estreita
+    ? [
+        [0.658, 0.854],
+        [0.702, 0.862],
+        [0.728, 0.869],
+        [0.779, 0.87],
+      ]
+    : VARINHAS;
   const sorte = sorteador(1997);
   let L = 0;
   let A = 0;
@@ -75,11 +93,11 @@ export function criarFeiticos(opcoes: OpcoesDaCena): Cena {
       alfa: sorte(0.05, 0.12),
     }));
     reflexos = Array.from({ length: opcoes.estreita ? 30 : 60 }, () => {
-      const fy = sorte(LAGO.y0, LAGO.y1);
+      const fy = sorte(lago.y0, lago.y1);
       // Os reflexos se juntam na coluna de luz da lua.
-      const espalha = (fy - LAGO.y0) * 0.35 + 0.03;
+      const espalha = (fy - lago.y0) * 0.35 + 0.03;
       return {
-        fx: LAGO.reflexo + sorte(-espalha, espalha),
+        fx: lago.reflexo + sorte(-espalha, espalha),
         fy,
         fase: sorte(0, 6.28),
         largura: sorte(0.006, 0.02),
@@ -114,25 +132,25 @@ export function criarFeiticos(opcoes: OpcoesDaCena): Cena {
     },
 
     clicar(x, y) {
-      const m = encaixe(L, A);
-      const v = VARINHAS[Math.floor(aleatorio(0, VARINHAS.length))] ?? [0.8, 0.84];
+      const m = encaixe(L, A, opcoes.estreita);
+      const v = varinhas[Math.floor(aleatorio(0, varinhas.length))] ?? [0.8, 0.84];
       feitico({ x: m.x(v[0]), y: m.y(v[1]) }, { x, y }, 24);
     },
 
     desenhar(ctx, t, dt, ponteiro: Ponteiro) {
       ctx.clearRect(0, 0, L, A);
-      const m = encaixe(L, A);
+      const m = encaixe(L, A, opcoes.estreita);
 
       // A lua e o lago ficam do lado esquerdo da foto. No computador esse lado
       // fica sob o véu do texto, então só animamos quando a lua está à vista.
-      const luaAVista = m.x(LUA.x) > L * 0.5;
+      const luaAVista = opcoes.estreita || m.x(lua.x) > L * 0.5;
 
       // A lua respirando.
       ctx.globalCompositeOperation = "lighter";
       if (luaAVista) {
         const tl = m.tam(0.07) * (1 + Math.sin(t * 0.7) * 0.08);
         ctx.globalAlpha = 0.55;
-        ctx.drawImage(spriteLua, m.x(LUA.x) - tl, m.y(LUA.y) - tl, tl * 2, tl * 2);
+        ctx.drawImage(spriteLua, m.x(lua.x) - tl, m.y(lua.y) - tl, tl * 2, tl * 2);
 
         // O reflexo da lua tremendo no lago.
         ctx.fillStyle = "rgba(225,232,255,1)";
@@ -146,7 +164,7 @@ export function criarFeiticos(opcoes: OpcoesDaCena): Cena {
       }
 
       // Janelas tremulando.
-      JANELAS.forEach(([fx, fy], i) => {
+      janelas.forEach(([fx, fy], i) => {
         const chama = 0.55 + Math.sin(t * 6 + i * 2) * 0.15 + Math.sin(t * 13 + i) * 0.08;
         const tam = m.tam(0.018);
         ctx.globalAlpha = chama;
@@ -154,7 +172,7 @@ export function criarFeiticos(opcoes: OpcoesDaCena): Cena {
       });
 
       // Faíscas nas pontas das varinhas e, de vez em quando, um duelo amistoso.
-      VARINHAS.forEach(([fx, fy], i) => {
+      varinhas.forEach(([fx, fy], i) => {
         const tam = m.tam(0.008) * (1 + Math.sin(t * 5 + i) * 0.3);
         ctx.globalAlpha = 0.9;
         ctx.drawImage(spriteFeitico, m.x(fx) - tam, m.y(fy) - tam, tam * 2, tam * 2);
@@ -162,8 +180,8 @@ export function criarFeiticos(opcoes: OpcoesDaCena): Cena {
       if (!opcoes.mini) {
         proximoDuelo -= dt;
         if (proximoDuelo <= 0) {
-          const a = VARINHAS[Math.floor(aleatorio(0, VARINHAS.length))] ?? [0.73, 0.84];
-          const b = VARINHAS[Math.floor(aleatorio(0, VARINHAS.length))] ?? [0.83, 0.86];
+          const a = varinhas[Math.floor(aleatorio(0, varinhas.length))] ?? [0.73, 0.84];
+          const b = varinhas[Math.floor(aleatorio(0, varinhas.length))] ?? [0.83, 0.86];
           if (a !== b)
             feitico(
               { x: m.x(a[0]), y: m.y(a[1]) },
@@ -175,7 +193,7 @@ export function criarFeiticos(opcoes: OpcoesDaCena): Cena {
         // Faíscas mágicas subindo do pátio.
         proximaFaisca -= dt;
         if (proximaFaisca <= 0) {
-          const v = VARINHAS[Math.floor(aleatorio(0, VARINHAS.length))] ?? [0.8, 0.84];
+          const v = varinhas[Math.floor(aleatorio(0, varinhas.length))] ?? [0.8, 0.84];
           soltos.push({
             x: m.x(v[0]),
             y: m.y(v[1]),
