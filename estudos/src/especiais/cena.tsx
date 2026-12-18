@@ -5,9 +5,11 @@ import { criarColinas } from "./cena-colinas";
 import { criarEstrelas } from "./cena-estrelas";
 import { criarFeiticos } from "./cena-feiticos";
 import type { Cena, OpcoesDaCena } from "./motor";
+import { useMovimentoPausado } from "./movimento";
 
 /**
- * Um canvas que mostra a cena de um ambiente especial.
+ * Um canvas transparente com os efeitos animados por cima da capa de um
+ * ambiente especial (a imagem fica no CSS, atrás).
  *
  * Cuidados para não pesar:
  * - só anima enquanto aparece na tela e a aba está aberta;
@@ -35,12 +37,17 @@ export function CenaViva({
   alvoDosCliques?: React.RefObject<HTMLElement | null>;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pausado = useMovimentoPausado();
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
 
+    if (pausado) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
     const parado = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let cena: Cena | null = null;
     let largura = 0;
@@ -138,7 +145,7 @@ export function CenaViva({
       window.removeEventListener("pointermove", mexer);
       receptor?.removeEventListener("pointerdown", clicar);
     };
-  }, [tema, mini, alvoDosCliques]);
+  }, [tema, mini, alvoDosCliques, pausado]);
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 }

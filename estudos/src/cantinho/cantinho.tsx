@@ -20,7 +20,6 @@ import {
   normalizarGitHub,
   PADRAO_GITHUB,
 } from "./perfil";
-import { CenaViva } from "../especiais/cena";
 import {
   buscarTema,
   dataLocalHoje,
@@ -32,12 +31,23 @@ import {
   type TemaId,
 } from "./temas";
 
-/** A capinha do tema: WebP nos normais, a cena viva (pequena) nos especiais. */
+/** A capinha do tema (nos especiais, com um brilho subindo por cima). */
 function Capinha({ info, largura, altura }: { info: InfoDoTema; largura: number; altura: number }) {
   if (ehEspecial(info.id)) {
     return (
-      <span className="capinha-viva" style={{ width: largura, height: altura }}>
-        <CenaViva tema={info.id} mini />
+      <span className="capinha-viva">
+        <img
+          src={info.miniatura}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          width={largura}
+          height={altura}
+        />
+        <span
+          className={"temas-mini-efeito temas-mini-efeito--especial-" + info.id}
+          aria-hidden="true"
+        />
       </span>
     );
   }

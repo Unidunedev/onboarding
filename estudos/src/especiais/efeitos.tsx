@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { ehEspecial, type EspecialId } from "../cantinho/temas";
 import { useTema } from "../cantinho/tema-atual";
 import { aleatorio, faisca, folha } from "./motor";
+import { useMovimentoPausado } from "./movimento";
 
 /**
  * Os efeitos que acompanham o ambiente especial pelo site inteiro.
@@ -44,7 +45,8 @@ const CORES: Record<EspecialId, { fundo: string[]; clique: string[] }> = {
 
 export function EfeitosDoTema() {
   const tema = useTema();
-  if (!ehEspecial(tema)) return null;
+  const pausado = useMovimentoPausado();
+  if (!ehEspecial(tema) || pausado) return null;
   return <Camadas key={tema} tema={tema} />;
 }
 

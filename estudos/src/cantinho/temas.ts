@@ -53,9 +53,9 @@ export const TEMAS = [
 ] as const;
 
 /**
- * Ambientes especiais: o site inteiro muda (cores, cena animada no topo,
- * efeitos ao clicar e as músicas do player). A cena é desenhada em canvas,
- * em estudos/src/especiais/, então não há imagem para baixar.
+ * Ambientes especiais: o site inteiro muda (cores, a capa com efeitos
+ * animados por cima, efeitos ao clicar e as músicas do player). Os efeitos
+ * ficam em estudos/src/especiais/.
  * O campo `musica` é o começo do nome dos MP3 no R2 (estrelas1.mp3…).
  */
 export const ESPECIAIS = [
@@ -63,23 +63,29 @@ export const ESPECIAIS = [
     id: "estrelas",
     nome: "Além das Estrelas",
     descricao:
-      "Um buraco negro girando, dois sóis no horizonte e o céu inteiro para pensar grande.",
+      "Um buraco negro girando, uma estação em órbita e estrelas cadentes para pensar grande.",
     emoji: "🌌",
     musica: "estrelas",
+    imagem: "/temas/especiais/estrelas.webp",
+    miniatura: "/temas/especiais/thumbs/estrelas.webp",
   },
   {
     id: "colinas",
     nome: "Vale das Colinas",
-    descricao: "Colinas verdes, chaminés fumegando e vaga-lumes quando anoitece de verdade.",
+    descricao: "Colinas ao sol da tarde, chaminé fumegando e folhas caindo da árvore.",
     emoji: "🌿",
     musica: "colinas",
+    imagem: "/temas/especiais/colinas.webp",
+    miniatura: "/temas/especiais/thumbs/colinas.webp",
   },
   {
     id: "feiticos",
     nome: "Noite de Feitiços",
-    descricao: "Uma torre sob a lua, neve caindo e faíscas mágicas por onde você passa.",
+    descricao: "Um castelo na névoa, janelas acesas e duelos de varinha no pátio.",
     emoji: "✨",
     musica: "feiticos",
+    imagem: "/temas/especiais/feiticos.webp",
+    miniatura: "/temas/especiais/thumbs/feiticos.webp",
   },
 ] as const;
 
@@ -104,8 +110,7 @@ export type InfoDoTema = {
   nome: string;
   descricao: string;
   emoji: string;
-  /** Só os temas normais têm capa em WebP; os especiais são desenhados ao vivo. */
-  miniatura?: string;
+  miniatura: string;
   especial: boolean;
 };
 

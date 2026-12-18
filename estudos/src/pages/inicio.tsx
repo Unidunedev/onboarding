@@ -7,6 +7,7 @@ import { ParticulasDoAmbiente } from "../cantinho/particulas";
 import { ehEspecial } from "../cantinho/temas";
 import { escolherTema, useTema } from "../cantinho/tema-atual";
 import { CenaViva } from "../especiais/cena";
+import { alternarMovimento, useMovimentoPausado } from "../especiais/movimento";
 import { MiniPlayer } from "../components/mini-player";
 import { HoraDeRevisar } from "../components/hora-de-revisar";
 import { CRIADOR } from "@/config";
@@ -152,6 +153,7 @@ export function Inicio() {
   // O tema agora vale para o site inteiro (o <html> recebe data-tema).
   const tema = useTema();
   const hero = useRef<HTMLElement>(null);
+  const movimentoPausado = useMovimentoPausado();
   useEffect(() => {
     document.title = "Estudos · Unidunedev";
   }, []);
@@ -160,10 +162,13 @@ export function Inicio() {
     <main className="home-personalizada" data-tema={tema}>
       <section className="home-hero" ref={hero}>
         {ehEspecial(tema) ? (
-          // Ambiente especial: a cena é desenhada ao vivo, e o clique solta efeitos nela.
-          <div className="home-capa-imagem home-capa-cena" aria-hidden="true">
-            <CenaViva tema={tema} alvoDosCliques={hero} />
-          </div>
+          // Ambiente especial: a capa fica no CSS e os efeitos animados vêm por cima.
+          <>
+            <div className="home-capa-imagem" aria-hidden="true" />
+            <div className="home-capa-cena" aria-hidden="true">
+              <CenaViva tema={tema} alvoDosCliques={hero} />
+            </div>
+          </>
         ) : (
           <>
             <div className="home-capa-imagem" aria-hidden="true" />
@@ -188,6 +193,23 @@ export function Inicio() {
               Ver o cardápio <ArrowDown size={16} />
             </a>
           </div>
+          {ehEspecial(tema) && (
+            <button
+              type="button"
+              className="home-pausar"
+              aria-pressed={movimentoPausado}
+              onClick={alternarMovimento}
+            >
+              <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden fill="currentColor">
+                {movimentoPausado ? (
+                  <path d="M4 2.5v11l9-5.5z" />
+                ) : (
+                  <path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" />
+                )}
+              </svg>
+              {movimentoPausado ? "Voltar o movimento" : "Pausar movimento"}
+            </button>
+          )}
         </div>
       </section>
 

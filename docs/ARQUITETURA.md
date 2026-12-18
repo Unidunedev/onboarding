@@ -97,7 +97,8 @@ O cabeçalho, o player, o Pomodoro e as animações dos cards das trilhas têm e
 Além dos seis ambientes do café (capas em WebP), existem três **ambientes especiais** que mudam o site inteiro: **Além das Estrelas**, **Vale das Colinas** e **Noite de Feitiços** (`ESPECIAIS` em `estudos/src/cantinho/temas.ts`).
 
 - O tema escolhido fica num estado só para o site (`estudos/src/cantinho/tema-atual.ts`), que marca o `<html>` com `data-tema` e, nos especiais, `data-especial`. É isso que o CSS usa (`estudos/src/especiais/especiais.css`) para trocar as cores, o fundo, o cabeçalho, o player, o pomodoro e o topo das trilhas.
-- O topo da home é uma cena desenhada ao vivo em canvas (`estudos/src/especiais/cena-*.ts`), sem imagem para baixar. O Vale das Colinas segue o relógio de quem estuda: dia, pôr do sol e noite com vaga-lumes.
+- O topo da home é uma imagem em WebP (`estudos/public/temas/especiais/`, miniaturas em `thumbs/`) com efeitos animados por cima, desenhados em canvas transparente (`estudos/src/especiais/cena-*.ts`). As imagens usam `cover` alinhado à direita; `encaixe()` em `motor.ts` faz a mesma conta para os efeitos caírem no ponto certo da foto (o disco do buraco negro, as janelas, a chaminé, as varinhas). No celular aparece o canto direito da imagem, abaixo do texto.
+- O botão **Pausar movimento** na home desliga a cena e os efeitos do site (fica salvo no navegador, `estudos/src/especiais/movimento.ts`).
 - `estudos/src/especiais/efeitos.tsx` põe duas camadas pelo site: partículas leves atrás do conteúdo e, na frente, o efeito do clique e o rastro do mouse.
 - As cenas só animam quando aparecem na tela e com a aba aberta, usam menos partículas no celular, e quem pediu menos movimento no sistema vê tudo parado.
 - Cada especial toca a própria trilha sonora (`estrelas1.mp3`, `colinas2.mp3`… no R2). Veja `estudos/worker/README.md`.
