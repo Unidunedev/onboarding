@@ -1,4 +1,12 @@
-import { aleatorio, brilho, sorteador, type Cena, type OpcoesDaCena, type Ponteiro } from "./motor";
+import {
+  aleatorio,
+  brilho,
+  grao,
+  sorteador,
+  type Cena,
+  type OpcoesDaCena,
+  type Ponteiro,
+} from "./motor";
 
 /**
  * Além das Estrelas.
@@ -86,30 +94,53 @@ export function criarEstrelas(opcoes: OpcoesDaCena): Cena {
       };
     });
 
-    // A nebulosa é desenhada uma vez só, em meia resolução.
+    // A nebulosa é pintada uma vez só: nuvens de gás em camadas, poeira
+    // escura cortando por cima e um grão fino, como foto de telescópio.
     const n = document.createElement("canvas");
     n.width = Math.max(1, Math.round(L / 2));
     n.height = Math.max(1, Math.round(A / 2));
     const c = n.getContext("2d");
     if (c) {
-      const nuvens: [number, number, number, string][] = [
-        [0.55, 0.25, 0.55, "120,70,190"],
-        [0.85, 0.65, 0.45, "40,120,170"],
-        [0.3, 0.75, 0.4, "170,60,140"],
-        [0.75, 0.15, 0.3, "230,170,90"],
-        [0.15, 0.2, 0.35, "60,80,180"],
+      const W = n.width;
+      const H = n.height;
+      const nucleos: [number, number, number, string][] = [
+        [0.55, 0.28, 0.5, "120,70,190"],
+        [0.86, 0.62, 0.42, "40,120,170"],
+        [0.3, 0.72, 0.38, "170,60,140"],
+        [0.74, 0.18, 0.3, "230,170,90"],
+        [0.15, 0.22, 0.3, "60,80,180"],
       ];
-      for (const [fx, fy, fr, cor] of nuvens) {
-        const x = fx * n.width;
-        const y = fy * n.height;
-        const r = fr * Math.max(n.width, n.height);
-        const g = c.createRadialGradient(x, y, 0, x, y, r);
-        g.addColorStop(0, `rgba(${cor},0.28)`);
-        g.addColorStop(0.5, `rgba(${cor},0.1)`);
-        g.addColorStop(1, `rgba(${cor},0)`);
-        c.fillStyle = g;
-        c.fillRect(0, 0, n.width, n.height);
+      c.globalCompositeOperation = "lighter";
+      for (const [fx, fy, fr, cor] of nucleos) {
+        // Cada nuvem é feita de muitos sopros menores, para ter forma de verdade.
+        for (let i = 0; i < 46; i++) {
+          const ang = sorte(0, Math.PI * 2);
+          const dist = Math.pow(sorte(0, 1), 0.7) * fr * Math.max(W, H) * 0.6;
+          const x = fx * W + Math.cos(ang) * dist * 1.4;
+          const y = fy * H + Math.sin(ang) * dist * 0.6;
+          const r = sorte(0.05, 0.16) * Math.max(W, H);
+          const g = c.createRadialGradient(x, y, 0, x, y, r);
+          const forca = sorte(0.03, 0.09);
+          g.addColorStop(0, `rgba(${cor},${forca})`);
+          g.addColorStop(1, `rgba(${cor},0)`);
+          c.fillStyle = g;
+          c.fillRect(x - r, y - r, r * 2, r * 2);
+        }
       }
+      // Poeira escura.
+      c.globalCompositeOperation = "destination-out";
+      for (let i = 0; i < 30; i++) {
+        const x = sorte(0, W);
+        const y = sorte(0, H);
+        const r = sorte(0.03, 0.09) * Math.max(W, H);
+        const g = c.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, "rgba(0,0,0,0.35)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        c.fillStyle = g;
+        c.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      c.globalCompositeOperation = "source-over";
+      grao(c, W, H, 0.03);
     }
     nebulosa = n;
   }
@@ -337,6 +368,33 @@ export function criarEstrelas(opcoes: OpcoesDaCena): Cena {
       ctx.beginPath();
       ctx.arc(pcx, pcy, pr, 0, Math.PI * 2);
       ctx.fill();
+      // Faixas de nuvem na superfície, curvadas pela esfera.
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(pcx, pcy, pr, 0, Math.PI * 2);
+      ctx.clip();
+      for (let i = 0; i < 7; i++) {
+        ctx.strokeStyle = i % 2 ? "rgba(90,130,200,0.08)" : "rgba(160,190,240,0.06)";
+        ctx.lineWidth = A * (0.012 + (i % 3) * 0.008);
+        ctx.beginPath();
+        ctx.ellipse(
+          pcx,
+          pcy,
+          pr * (0.985 - i * 0.012),
+          pr * (0.985 - i * 0.012),
+          0,
+          Math.PI * 1.1,
+          Math.PI * 1.9,
+        );
+        ctx.stroke();
+      }
+      // A parte de trás do planeta, longe do sol, mais escura.
+      const sombraDoPlaneta = ctx.createLinearGradient(pcx + pr * 0.4, 0, pcx - pr * 0.6, 0);
+      sombraDoPlaneta.addColorStop(0, "rgba(0,0,0,0)");
+      sombraDoPlaneta.addColorStop(1, "rgba(0,0,10,0.55)");
+      ctx.fillStyle = sombraDoPlaneta;
+      ctx.fillRect(pcx - pr, pcy - pr, pr * 2, pr);
+      ctx.restore();
       ctx.globalCompositeOperation = "lighter";
       for (let i = 0; i < 4; i++) {
         ctx.beginPath();

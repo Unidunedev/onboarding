@@ -109,3 +109,134 @@ export function alturaDaOnda(base: number, ondas: Onda[], x: number): number {
   for (const o of ondas) y += Math.sin(x * o.freq + o.fase) * o.amp;
   return y;
 }
+
+// ---------- Pintura: camadas desenhadas uma vez só ----------
+
+/**
+ * Uma camada pintada fora da tela. A ilustração parada (montanhas, casas,
+ * a cidadela) é desenhada uma vez, com muito detalhe, e depois só copiada
+ * a cada quadro, com os efeitos animados por cima.
+ */
+export function camada(largura: number, altura: number, escala: number) {
+  const tela = document.createElement("canvas");
+  tela.width = Math.max(1, Math.round(largura * escala));
+  tela.height = Math.max(1, Math.round(altura * escala));
+  const ctx = tela.getContext("2d");
+  if (ctx) ctx.setTransform(escala, 0, 0, escala, 0, 0);
+  return { tela, ctx };
+}
+
+/** Escala das camadas pintadas: nítida o bastante, sem gastar memória à toa. */
+export function escalaDaPintura(mini: boolean) {
+  if (mini) return 1;
+  return Math.min(1.5, typeof window === "undefined" ? 1 : window.devicePixelRatio || 1);
+}
+
+let ladrilhoDeGrao: HTMLCanvasElement | null = null;
+/** Grão de papel por cima da pintura: tira a cara de "vetor liso". */
+export function grao(ctx: CanvasRenderingContext2D, largura: number, altura: number, forca = 0.06) {
+  if (!ladrilhoDeGrao) {
+    ladrilhoDeGrao = document.createElement("canvas");
+    ladrilhoDeGrao.width = ladrilhoDeGrao.height = 160;
+    const c = ladrilhoDeGrao.getContext("2d");
+    if (c) {
+      const img = c.createImageData(160, 160);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = Math.random() * 255;
+        img.data[i] = v;
+        img.data[i + 1] = v;
+        img.data[i + 2] = v;
+        img.data[i + 3] = 255;
+      }
+      c.putImageData(img, 0, 0);
+    }
+  }
+  const padrao = ctx.createPattern(ladrilhoDeGrao, "repeat");
+  if (!padrao) return;
+  ctx.save();
+  // Só por cima do que já foi pintado (as partes transparentes ficam limpas).
+  ctx.globalAlpha = forca;
+  ctx.globalCompositeOperation = "source-atop";
+  ctx.fillStyle = padrao;
+  ctx.fillRect(0, 0, largura, altura);
+  ctx.restore();
+}
+
+/** Uma copa de árvore (ou moita) feita de dezenas de pinceladas. */
+export function copa(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  raio: number,
+  cores: string[],
+  sorte: (a?: number, b?: number) => number,
+  luz = "rgba(225,240,170,0.22)",
+) {
+  const n = Math.max(14, Math.round(raio * 1.4));
+  for (let i = 0; i < n; i++) {
+    const ang = sorte(0, Math.PI * 2);
+    const dist = Math.sqrt(sorte(0, 1)) * raio;
+    const r = raio * sorte(0.22, 0.42);
+    ctx.fillStyle = cores[Math.floor(sorte(0, cores.length))] ?? "#3a5a30";
+    ctx.beginPath();
+    ctx.ellipse(
+      x + Math.cos(ang) * dist,
+      y + Math.sin(ang) * dist * 0.8,
+      r,
+      r * 0.85,
+      sorte(0, 3),
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+  }
+  // Luz batendo em cima e à esquerda.
+  ctx.fillStyle = luz;
+  for (let i = 0; i < n / 3; i++) {
+    const ang = sorte(Math.PI * 1.05, Math.PI * 1.7);
+    const dist = sorte(0.45, 0.9) * raio;
+    const r = raio * sorte(0.08, 0.16);
+    ctx.beginPath();
+    ctx.ellipse(
+      x + Math.cos(ang) * dist,
+      y + Math.sin(ang) * dist * 0.8,
+      r,
+      r * 0.7,
+      0,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+  }
+}
+
+/** Crista de montanha com picos irregulares (deslocamento do ponto médio). */
+export function crista(
+  largura: number,
+  base: number,
+  altura: number,
+  rugosidade: number,
+  sorte: (a?: number, b?: number) => number,
+): [number, number][] {
+  let pontos: [number, number][] = [
+    [-40, base - sorte(0.2, 0.6) * altura],
+    [largura + 40, base - sorte(0.2, 0.6) * altura],
+  ];
+  let desloc = altura * 0.9;
+  for (let nivel = 0; nivel < 8; nivel++) {
+    const novos: [number, number][] = [];
+    for (let i = 0; i < pontos.length - 1; i++) {
+      const a = pontos[i];
+      const b = pontos[i + 1];
+      if (!a || !b) continue;
+      novos.push(a);
+      const meioY = (a[1] + b[1]) / 2 + sorte(-1, 1) * desloc;
+      novos.push([(a[0] + b[0]) / 2, Math.min(base, Math.max(base - altura * 1.2, meioY))]);
+    }
+    const ultimo = pontos[pontos.length - 1];
+    if (ultimo) novos.push(ultimo);
+    pontos = novos;
+    desloc *= rugosidade;
+  }
+  return pontos;
+}
