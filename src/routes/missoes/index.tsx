@@ -481,7 +481,7 @@ function MissoesDaComunidade() {
 
       <div className="mis-cinema-base">
         <span>Um problema de cada vez. Um commit de cada vez. ☕</span>
-        <span>Desafio 2 em preparação · entregas por PR ainda não abertas</span>
+        <span>Desafio 2 aberto · envie sua solução por PR</span>
       </div>
     </main>
   );

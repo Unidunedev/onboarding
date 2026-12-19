@@ -93,6 +93,7 @@ function DetalhesDaMissao() {
   const comandos = [
     "git clone https://github.com/SEU-USERNAME/estudos.git",
     "cd estudos",
+    "git switch main",
     "git switch -c " + nomeBranch,
     "# Crie seu arquivo: " + arquivo,
     "python scripts/testar.py " + arquivo,
@@ -302,49 +303,92 @@ function DetalhesDaMissao() {
 
           <section className="mis-bloco" aria-labelledby="mis-como-entregar">
             <p className="mis-eyebrow">O CÓDIGO TAMBÉM É UMA CONQUISTA</p>
-            <h2 id="mis-como-entregar">Como será a entrega pelo GitHub?</h2>
+            <h2 id="mis-como-entregar">Como enviar a sua solução</h2>
             <p>
-              Vamos usar o repositório <strong>Unidunedev/estudos</strong> e seu fluxo de Pull
-              Requests. Quando as pastas oficiais estiverem liberadas, siga os passos:
+              As entregas estão abertas! Sua solução entra no repositório{" "}
+              <strong>Unidunedev/estudos</strong> por um Pull Request (PR). Dá para fazer tudo pelo
+              navegador, com calma, um clique de cada vez.
             </p>
-            <ol className="mis-roteiro">
-              <li>Faça um fork do repositório de estudos e clone o seu fork.</li>
-              <li>Crie uma branch com o nome da missão e o seu username.</li>
-              <li>Resolva o enunciado e coloque seu arquivo na pasta de soluções.</li>
-              <li>Teste o código, faça commit e push da sua branch.</li>
-              <li>Abra um PR para o repositório original e acompanhe a revisão.</li>
+
+            <h3 className="mis-entrega-titulo">Pelo navegador (recomendado)</h3>
+            <ol className="mis-roteiro mis-entrega-passos">
+              <li>
+                <strong>Faça o fork.</strong> Abra o repositório de estudos e clique em{" "}
+                <em>Fork → Create fork</em>. Isso cria uma cópia dele na sua conta. Já tinha feito?
+                No seu fork, clique em <em>Sync fork → Update branch</em>.
+              </li>
+              <li>
+                <strong>Vá até a pasta da missão.</strong> No seu fork, na branch <code>main</code>,
+                entre em <code>{pasta}/solucoes</code>.
+              </li>
+              <li>
+                <strong>Crie o seu arquivo.</strong> Clique em <em>Add file → Create new file</em>.
+                O nome é o seu username do GitHub em minúsculas com a extensão da linguagem, e o
+                conteúdo é o seu código.
+              </li>
+              <li>
+                <strong>Salve numa branch nova.</strong> Clique em <em>Commit changes</em>, marque{" "}
+                <em>Create a new branch</em> e depois <em>Propose changes</em>.
+              </li>
+              <li>
+                <strong>Abra o PR.</strong> Confira se o destino é <code>Unidunedev/estudos</code> →{" "}
+                <code>main</code>, conte em poucas palavras como pensou e clique em{" "}
+                <em>Create pull request</em>.
+              </li>
             </ol>
             <div className="mis-exemplo-arquivo">
-              <span>Exemplo do caminho da solução</span>
+              <span>Caminho do seu arquivo</span>
               <code>{arquivo}</code>
             </div>
-            <div className="mis-comandos">
-              <p className="mis-eyebrow">EXEMPLO DE COMANDOS · APÓS A LIBERAÇÃO</p>
+            <div className="mis-entrega-botoes">
+              <a
+                className="mis-botao-secundario"
+                href={REPO_ESTUDOS + "/fork"}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Github size={16} aria-hidden="true" /> Fazer o fork
+              </a>
+              <a
+                className="mis-botao-secundario"
+                href={REPO_ESTUDOS + "/tree/main/" + pasta}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Ver a pasta da missão
+              </a>
+              <a
+                className="mis-botao-secundario"
+                href={REPO_ESTUDOS + "/blob/main/disciplinas/missoes/COMO-ENVIAR.md"}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Passo a passo com detalhes
+              </a>
+            </div>
+
+            <p className="mis-entrega-robo">
+              Depois de enviar, um robô roda o seu programa com os testes da missão.{" "}
+              <strong>✅ Verde</strong>: passou, e alguém da liderança vai ler o seu código.{" "}
+              <strong>❌ Vermelho</strong>: clique em <em>Details</em> para ver o que era esperado,
+              corrija o arquivo na mesma branch e o PR se atualiza sozinho. Lembre: nada de imprimir
+              perguntas como <code>Digite...</code>, e use ponto nas casas decimais.
+            </p>
+
+            <details className="mis-comandos">
+              <summary className="mis-eyebrow">Prefere o terminal? Veja os comandos</summary>
               <p>
-                Troque SEU-USERNAME pelo seu usuário do GitHub e crie o arquivo no editor antes de
-                testar.
+                Faça o fork primeiro. Depois troque SEU-USERNAME pelo seu usuário do GitHub e crie o
+                arquivo no editor antes de testar.
               </p>
               <pre aria-label="Comandos para preparar, testar e enviar a missão">
                 <code>{comandos}</code>
               </pre>
               <p>
-                Depois do push, abra o Pull Request pelo GitHub do seu fork. No Windows, se python
-                não funcionar, tente py.
+                Depois do push, abra o seu fork no GitHub e clique em{" "}
+                <em>Compare &amp; pull request</em>. No Windows, se python não funcionar, tente py.
               </p>
-            </div>
-            <p className="mis-alerta">
-              O Desafio 2 ainda não está aberto para entregas. Não envie soluções para esse caminho
-              até anunciarmos oficialmente no grupo.
-            </p>
-            <a
-              className="mis-botao-secundario mis-link-repo"
-              href={REPO_ESTUDOS}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Github size={16} aria-hidden="true" /> Conhecer o repositório de estudos
-              <ExternalLink size={13} aria-hidden="true" />
-            </a>
+            </details>
           </section>
         </div>
 

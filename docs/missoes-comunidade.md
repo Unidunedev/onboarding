@@ -1,6 +1,6 @@
 # Missões da Comunidade — Desafio 2
 
-> Planejamento e implementação inicial em desenvolvimento na branch `feat/missoes-desafio-2`. **Não publicar antes da revisão e da liberação da comunidade.**
+> **Entregas abertas desde 18/12/2026.** O passo a passo para os alunos está em [`Unidunedev/estudos/disciplinas/missoes/COMO-ENVIAR.md`](https://github.com/Unidunedev/estudos/blob/main/disciplinas/missoes/COMO-ENVIAR.md).
 
 ## Ideia
 
@@ -54,7 +54,7 @@ C não possui classes/herança nativas. Para modelagem com C, ensinaremos `struc
 5. Confirma a missão; somente nesse momento a escolha é gravada em `localStorage`. Ela ainda não conta como conclusão.
 6. Abre a página individual, com história, passos, três pistas e um **código inicial copiável** para a linguagem escolhida.
 7. O código inicial lê alguns dados do enunciado e contém comentários `TODO`, mas **não calcula ou imprime a resposta**. Para outras missões fora da estreia, há um esqueleto genérico.
-8. Quando a temporada for oficialmente aberta para entregas, o aluno cria seu arquivo em `Unidunedev/estudos` e envia PR. A liderança revisa o código.
+8. O aluno faz fork de `Unidunedev/estudos`, cria seu arquivo na pasta `solucoes/` da missão (pelo navegador ou pelo terminal) e envia PR para `main`. O robô roda os testes e a liderança revisa o código.
 
 ### Estado atual da implementação
 
@@ -78,14 +78,14 @@ C não possui classes/herança nativas. Para modelagem com C, ensinaremos `struc
 
 ## Entrega no repositório de estudos
 
-As 12 missões originais já estão na `main` do repositório **Unidunedev/estudos**. A missão nova do gatinho foi preparada **separadamente**, em [`feat/missao-gatinho-desafio-2`](https://github.com/Unidunedev/estudos/tree/feat/missao-gatinho-desafio-2), sem PR ou merge.
+As 13 missões estão na `main` do repositório **Unidunedev/estudos**, incluindo a do gatinho (`13-gatinho`).
 
 - As 12 missões anteriores mantêm seus caminhos originais em `disciplinas/missoes/desafios/NN-identificador/`; o gatinho entra como `13-gatinho`, sem renumerar ou quebrar as anteriores.
 - Cada pasta possui `README.md`, três pares `testes/entradaN.txt` + `testes/saidaN.txt` e `solucoes/.gitkeep`.
 - O aluno faz fork e clone do repositório de estudos, cria uma branch, coloca seu arquivo `seu-username.c`, `seu-username.py` ou `seu-username.java` em `solucoes/`, testa localmente e envia PR.
 - O workflow de correção existente em `Unidunedev/estudos` já reconhece `.c`, `.py` e `.java` em disciplinas, valida o username do arquivo e compara as saídas.
 - **O robô verifica o contrato mínimo de entrada/saída**, não a qualidade completa da modelagem, persistência de dados, organização em classes ou a criatividade do programa. Essa parte precisa de revisão humana.
-- A página de detalhes no onboarding explica o fluxo, mas mostra um aviso de **não enviar PR antes do lançamento**.
+- A página de detalhes no onboarding explica o envio pelo navegador (fork, Add file, Propose changes, PR), com botões para o fork, a pasta da missão e o guia completo; os comandos de terminal ficam recolhidos.
 - O código da solução é a evidência; selecionar uma missão no navegador **não prova a conclusão**.
 
 ### Recompensa futura: álbum de conquistas
