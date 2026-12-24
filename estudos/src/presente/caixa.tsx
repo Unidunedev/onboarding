@@ -6,13 +6,20 @@
 export function CaixaDePresente({
   tamanho = "grande",
   abrindo = false,
+  parado = false,
 }: {
   tamanho?: "grande" | "mini";
   abrindo?: boolean;
+  /** Já foi aberto: a caixa fica quietinha, sem pular. */
+  parado?: boolean;
 }) {
   return (
     <span
-      className={"pr-presente" + (abrindo ? " pr-presente--abrindo" : "")}
+      className={
+        "pr-presente" +
+        (abrindo ? " pr-presente--abrindo" : "") +
+        (parado ? " pr-presente--parado" : "")
+      }
       data-tamanho={tamanho}
       aria-hidden="true"
     >

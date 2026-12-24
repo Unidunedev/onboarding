@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Download, Github, RotateCcw, Sparkles } from "lucide-react";
 
-import { presenteNoAr } from "@/lib/presente";
+import { idDoPresente, marcarPresenteAberto, presenteJaAberto, presenteNoAr } from "@/lib/presente";
 import { entrarComGithub, loginConfigurado, useConta } from "../conta/conta";
 import { CaixaDePresente } from "./caixa";
 import {
@@ -43,13 +43,19 @@ export function PaginaPresente() {
   const [retratoFalhou, setRetratoFalhou] = useState(false);
   const [baixando, setBaixando] = useState(false);
   const tituloRef = useRef<HTMLHeadingElement>(null);
+  const idDaConta = () => idDoPresente(conta.fase === "dentro" ? conta.conta.github : null);
 
   // O que o servidor reservou para esta pessoa.
   useEffect(() => {
     if (conta.fase === "carregando") return;
     let ativo = true;
     buscarPresente(logado)
-      .then((p) => ativo && setPresente(p))
+      .then((p) => {
+        if (!ativo) return;
+        setPresente(p);
+        // Quem já abriu volta direto para o presente (a carta continua a um clique).
+        if (p.fase === "aberto" && presenteJaAberto(idDaConta())) setEtapa("revelado");
+      })
       .catch(() => {
         if (!ativo) return;
         setPresente({
@@ -90,6 +96,12 @@ export function PaginaPresente() {
 
   useEffect(() => {
     if (etapa === "carta" || etapa === "revelado") tituloRef.current?.focus();
+  }, [etapa]);
+
+  // Aberto uma vez, o cartão dos cantinhos para de pular.
+  useEffect(() => {
+    if (etapa === "revelado") marcarPresenteAberto(idDaConta());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [etapa]);
 
   function revelar() {
