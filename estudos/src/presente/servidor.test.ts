@@ -54,6 +54,8 @@ describe("presente de fim de ano: vínculos", () => {
     const ativos = Object.keys(VINCULOS).filter((g) => VINCULOS[g]?.ativo);
     expect(ativos).toHaveLength(17);
     expect(vinculoAtivo("ivella01")?.arquivo).toBe("ivela.jpg");
+    expect(vinculoAtivo("leegzmesdev")?.arquivo).toBe("leedev.jpg");
+    expect(vinculoAtivo("leedev")).toBeNull();
     expect(vinculoAtivo("fernandalimatech")?.arquivo).toBe("fernanda.jpg");
     expect(vinculoAtivo("brunnalimadev")?.arquivo).toBe("bruna.jpg");
     expect(vinculoAtivo("codingwithnath")?.arquivo).toBe("natalia.jpg");

@@ -50,8 +50,9 @@ export const VINCULOS = {
     frase:
       'O seu "bom dia, devs" esquenta o grupo antes do primeiro café. Em 2027, guarde um pouco dessa luz para você nos dias nublados: eles passam, e você continua.',
   },
-  leedev: {
-    nome: "LeeDev",
+  // A conta antiga (leedev) ficou trancada; o retrato agora vai para a conta nova.
+  leegzmesdev: {
+    nome: "Lee",
     arquivo: "leedev.jpg",
     desde: "2026-12-20",
     ativo: true,
