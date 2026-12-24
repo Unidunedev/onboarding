@@ -118,6 +118,44 @@
   font-size: 14px;
   color: var(--pr-suave);
 }
+.pr-login {
+  max-width: 460px;
+  margin: 26px auto 0;
+  padding: 20px 22px 14px;
+  border-radius: 20px;
+  background: rgba(255, 244, 225, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(242, 196, 107, 0.35);
+  animation: pr-surgir 0.35s ease-out;
+}
+.pr-login-titulo {
+  margin: 0;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--pr-creme);
+}
+.pr-login-texto {
+  margin: 8px 0 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--pr-suave);
+}
+.pr-login-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.pr-login-erro {
+  min-height: 1.2em;
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #ffb3a8;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-login {
+    animation: none;
+  }
+}
 .pr-link {
   display: inline-flex;
   align-items: center;

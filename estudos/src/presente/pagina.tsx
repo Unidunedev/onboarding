@@ -43,6 +43,31 @@ export function PaginaPresente() {
   const [retratoFalhou, setRetratoFalhou] = useState(false);
   const [baixando, setBaixando] = useState(false);
   const tituloRef = useRef<HTMLHeadingElement>(null);
+  const [pedindoLogin, setPedindoLogin] = useState(false);
+  const [entrando, setEntrando] = useState(false);
+  const [erroLogin, setErroLogin] = useState("");
+  // Quem não entrou é convidado a entrar antes de abrir: é o login que libera o retrato.
+  const podeEntrar = !logado && loginConfigurado && conta.fase !== "carregando";
+
+  function abrirCaixa() {
+    if (podeEntrar && !pedindoLogin) {
+      setPedindoLogin(true);
+      return;
+    }
+    setEtapa("carta");
+  }
+
+  async function entrar() {
+    setErroLogin("");
+    setEntrando(true);
+    try {
+      await entrarComGithub();
+    } catch {
+      setEntrando(false);
+      setErroLogin("Não deu para falar com o GitHub agora. Tente de novo em instantes.");
+    }
+  }
+
   const idDaConta = () => idDoPresente(conta.fase === "dentro" ? conta.conta.github : null);
 
   // O que o servidor reservou para esta pessoa.
@@ -168,20 +193,52 @@ export function PaginaPresente() {
           <button
             type="button"
             className="pr-abrir"
-            onClick={() => setEtapa("carta")}
+            onClick={abrirCaixa}
             disabled={etapa === "abrindo" || !aberto}
             aria-label="Abrir o presente"
           >
             <CaixaDePresente abrindo={etapa === "abrindo"} />
           </button>
-          {etapa === "caixa" && !logado && loginConfigurado && conta.fase !== "carregando" && (
+          {etapa === "caixa" && podeEntrar && !pedindoLogin && (
             <p className="pr-convite">
               Tem conta no GitHub?{" "}
-              <button type="button" className="pr-link" onClick={() => void entrarComGithub()}>
+              <button type="button" className="pr-link" onClick={() => void entrar()}>
                 <Github size={14} aria-hidden="true" /> Entre
               </button>{" "}
               e veja se tem algo com o seu nome.
             </p>
+          )}
+          {etapa === "caixa" && podeEntrar && pedindoLogin && (
+            <div className="pr-login" role="group" aria-labelledby="pr-login-titulo">
+              <p id="pr-login-titulo" className="pr-login-titulo">
+                Entre com o seu GitHub antes de abrir
+              </p>
+              <p className="pr-login-texto">
+                Assim a gente descobre se tem um retrato com o seu nome aqui dentro. Sem senha
+                nenhuma: quem confirma que é você é o GitHub.
+              </p>
+              <div className="pr-login-botoes">
+                <button
+                  type="button"
+                  className="pr-botao"
+                  onClick={() => void entrar()}
+                  disabled={entrando}
+                >
+                  <Github size={18} aria-hidden="true" />
+                  {entrando ? "Indo pro GitHub…" : "Entrar com GitHub"}
+                </button>
+                <button
+                  type="button"
+                  className="pr-botao pr-botao--claro"
+                  onClick={() => setEtapa("carta")}
+                >
+                  Abrir sem entrar
+                </button>
+              </div>
+              <p className="pr-login-erro" aria-live="polite">
+                {erroLogin}
+              </p>
+            </div>
           )}
         </section>
       )}
@@ -271,11 +328,7 @@ export function PaginaPresente() {
                   <Download size={16} aria-hidden="true" /> Baixar a ilustração
                 </a>
               )}
-              <button
-                type="button"
-                className="pr-botao pr-botao--claro"
-                onClick={() => setEtapa("carta")}
-              >
+              <button type="button" className="pr-botao pr-botao--claro" onClick={abrirCaixa}>
                 <RotateCcw size={16} aria-hidden="true" /> Ler a carta de novo
               </button>
             </div>
