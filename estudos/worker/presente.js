@@ -122,12 +122,12 @@ export const VINCULOS = {
     frase:
       '"Perai, já vejo" é como tudo começa: alguém que para, olha e tenta. Em 2027, dê a você o mesmo tempo que você dá aos outros. Ninguém precisa resolver tudo agora.',
   },
-  // Prováveis: o GitHub existe no mural, mas falta você confirmar que é a pessoa do retrato.
+  // Confirmados depois pelo Cledilson (eram prováveis).
   fernandalimatech: {
     nome: "Fernanda",
     arquivo: "fernanda.jpg",
     desde: "2026-11-15",
-    ativo: false,
+    ativo: true,
     frase:
       "Lutar não significa lutar sozinha. Em 2027, a luta continua, mas com a comunidade do seu lado e com cada pequena vitória contando.",
   },
@@ -135,7 +135,7 @@ export const VINCULOS = {
     nome: "Bruna",
     arquivo: "bruna.jpg",
     desde: "2026-11-14",
-    ativo: false,
+    ativo: true,
     frase:
       "Querer conhecer tudo é sinal de uma curiosidade enorme. Em 2027, escolha um caminho de cada vez, sem medo de trocar: nada do que você aprende se perde.",
   },
@@ -143,7 +143,7 @@ export const VINCULOS = {
     nome: "Natália",
     arquivo: "natalia.jpg",
     desde: "2026-11-14",
-    ativo: false,
+    ativo: true,
     frase:
       "Um cappuccino de cada vez, uma descoberta de cada vez. Em 2027, não ter a resposta ainda é só um convite para continuar provando sabores, linguagens e caminhos.",
   },

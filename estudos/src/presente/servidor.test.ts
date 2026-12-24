@@ -50,12 +50,13 @@ describe("presente de fim de ano: período", () => {
 });
 
 describe("presente de fim de ano: vínculos", () => {
-  it("só os 13 vínculos de cadastro estão ativos; os prováveis ficam pendentes", () => {
+  it("os 16 vínculos confirmados estão ativos, incluindo os 3 que eram prováveis", () => {
     const ativos = Object.keys(VINCULOS).filter((g) => VINCULOS[g]?.ativo);
-    expect(ativos).toHaveLength(13);
-    expect(vinculoAtivo("fernandalimatech")).toBeNull();
-    expect(vinculoAtivo("brunnalimadev")).toBeNull();
-    expect(vinculoAtivo("codingwithnath")).toBeNull();
+    expect(ativos).toHaveLength(16);
+    expect(vinculoAtivo("fernandalimatech")?.arquivo).toBe("fernanda.jpg");
+    expect(vinculoAtivo("brunnalimadev")?.arquivo).toBe("bruna.jpg");
+    expect(vinculoAtivo("codingwithnath")?.arquivo).toBe("natalia.jpg");
+    expect(vinculoAtivo("ciprianoadones")).toBeNull();
     expect(vinculoAtivo("clehdev")?.arquivo).toBe("cleidson.jpg");
     expect(vinculoAtivo("constructor")).toBeNull();
   });
@@ -124,13 +125,13 @@ describe("presente de fim de ano: servidor", () => {
     expect(meu.status).toBe(200);
     expect(pedidos).toEqual(["retratos-2026/cleidson.jpg"]);
 
-    const pendente = await responderPresente(
-      pedido("/api/presente/retrato", "brunnalimadev"),
+    const semRetrato = await responderPresente(
+      pedido("/api/presente/retrato", "ciprianoadones"),
       env,
       "/api/presente/retrato",
       agora,
     );
-    expect(pendente.status).toBe(404);
+    expect(semRetrato.status).toBe(404);
     expect(pedidos).toHaveLength(1);
 
     const dados = await (
