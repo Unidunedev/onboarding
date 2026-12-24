@@ -50,9 +50,10 @@ describe("presente de fim de ano: período", () => {
 });
 
 describe("presente de fim de ano: vínculos", () => {
-  it("os 16 vínculos confirmados estão ativos, incluindo os 3 que eram prováveis", () => {
+  it("os 17 vínculos confirmados estão ativos, incluindo o da Íve", () => {
     const ativos = Object.keys(VINCULOS).filter((g) => VINCULOS[g]?.ativo);
-    expect(ativos).toHaveLength(16);
+    expect(ativos).toHaveLength(17);
+    expect(vinculoAtivo("ivella01")?.arquivo).toBe("ivela.jpg");
     expect(vinculoAtivo("fernandalimatech")?.arquivo).toBe("fernanda.jpg");
     expect(vinculoAtivo("brunnalimadev")?.arquivo).toBe("bruna.jpg");
     expect(vinculoAtivo("codingwithnath")?.arquivo).toBe("natalia.jpg");
@@ -61,11 +62,11 @@ describe("presente de fim de ano: vínculos", () => {
     expect(vinculoAtivo("constructor")).toBeNull();
   });
 
-  it("os 22 retratos têm arquivo e frase exclusiva, sem repetir", () => {
+  it("os 23 retratos têm arquivo e frase exclusiva, sem repetir", () => {
     const todos = [...Object.values(VINCULOS), ...Object.values(SEM_GITHUB)];
-    expect(todos).toHaveLength(22);
-    expect(new Set(todos.map((v) => v.arquivo)).size).toBe(22);
-    expect(new Set(todos.map((v) => v.frase)).size).toBe(22);
+    expect(todos).toHaveLength(23);
+    expect(new Set(todos.map((v) => v.arquivo)).size).toBe(23);
+    expect(new Set(todos.map((v) => v.frase)).size).toBe(23);
     for (const v of todos) expect(v.frase).toContain("2027");
   });
 

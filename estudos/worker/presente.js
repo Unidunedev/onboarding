@@ -147,6 +147,14 @@ export const VINCULOS = {
     frase:
       "Um cappuccino de cada vez, uma descoberta de cada vez. Em 2027, não ter a resposta ainda é só um convite para continuar provando sabores, linguagens e caminhos.",
   },
+  ivella01: {
+    nome: "Íve",
+    arquivo: "ivela.jpg",
+    desde: "2026-11-14",
+    ativo: true,
+    frase:
+      "Primeiro, um café. Depois, aquela consulta que você jurava que nunca ia entender. Que em 2027 você tenha tempo para aprender no seu ritmo e gente boa pra celebrar cada descoberta com você.",
+  },
 };
 
 /**
