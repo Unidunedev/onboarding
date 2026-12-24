@@ -17,7 +17,7 @@ import { baixarArquivo, emoldurarRetrato, nomeDeArquivo } from "./moldura";
 
 type Etapa = "caixa" | "carta" | "abrindo" | "revelado";
 
-const ILUSTRACAO = "/presente/cafeteria-2026.jpg";
+const ILUSTRACAO = "/presente/comunidade-2026.jpg";
 const FRASE_RESERVA =
   "Dias ruins passam. Bugs se resolvem. Você continua. Em 2027, que a gente caminhe sem medo, porque ninguém aqui caminha sozinho.";
 
@@ -222,10 +222,13 @@ export function PaginaPresente() {
                 <span className="pr-polaroid-carregando">Revelando o seu retrato…</span>
               )
             ) : (
-              <img src={ILUSTRACAO} alt="A turma da Unidunedev reunida na cafeteria, em anime" />
+              <img
+                src={ILUSTRACAO}
+                alt="A turma da Unidunedev reunida em anime, com café e luzes de Natal"
+              />
             )}
             <figcaption>
-              <strong>{comRetrato ? nome : "A nossa cafeteria"}</strong>
+              <strong>{comRetrato ? nome : "A nossa comunidade"}</strong>
               <span>Unidunedev · 2026</span>
             </figcaption>
           </figure>
@@ -238,7 +241,7 @@ export function PaginaPresente() {
             <p className="pr-texto">
               {comRetrato
                 ? "Esse retrato é seu. Baixe e mande no grupo da Unidunedev: a gente quer ver todo mundo junto. 💛"
-                : "Essa cafeteria é de todo mundo que passou por aqui neste ano, inclusive de você. Baixe e guarde de lembrança. 💛"}
+                : "Essa mesa é de todo mundo que passou por aqui neste ano, inclusive de você. Baixe e guarde de lembrança. 💛"}
             </p>
             <div className="pr-acoes">
               {comRetrato ? (
@@ -252,7 +255,7 @@ export function PaginaPresente() {
                   {baixando ? "Preparando…" : "Baixar meu retrato"}
                 </button>
               ) : (
-                <a className="pr-botao" href={ILUSTRACAO} download="unidunedev-cafeteria-2026.jpg">
+                <a className="pr-botao" href={ILUSTRACAO} download="unidunedev-comunidade-2026.jpg">
                   <Download size={16} aria-hidden="true" /> Baixar a ilustração
                 </a>
               )}

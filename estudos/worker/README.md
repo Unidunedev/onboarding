@@ -84,7 +84,7 @@ A página `/presente` do Café entrega um retrato em anime para cada pessoa vinc
 - **Retratos:** ficam privados no bucket `unidunedev-musicas`, na pasta `retratos-2026/` (`cleidson.jpg`, `kedma.jpg`…). Não vão para `public/`: o Worker só entrega o arquivo para a conta do GitHub vinculada a ele.
 - **Quem é quem:** a lista `VINCULOS` em `estudos/worker/presente.js`. Só entra quem está com `ativo: true`. Para liberar um perfil pendente, troque para `true`. Para quem ainda não tem GitHub, a entrada fica em `SEM_GITHUB` e o retrato é enviado à mão.
 - **Login:** o Worker confere o token no Supabase (`/auth/v1/user`) e lê o usuário do GitHub em `identities`, que a pessoa não consegue editar.
-- **Quem não tem retrato:** vê a carta, uma frase para 2027 e a ilustração da cafeteria (`estudos/public/presente/cafeteria-2026.jpg`).
+- **Quem não tem retrato:** vê a carta, uma frase para 2027 e a ilustração da comunidade (`estudos/public/presente/comunidade-2026.jpg`).
 
 Para subir os retratos (na pasta onde estão os JPGs):
 
