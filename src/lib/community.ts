@@ -121,7 +121,16 @@ export type Member = z.infer<typeof profileSchema> & {
   ajudo?: Tema[] | undefined;
   aprendendo?: Tema[] | undefined;
 };
-const temas = z.array(z.enum(TEMAS)).max(5).optional();
+// Um tema fora da lista não esconde o card inteiro: só ele fica de fora.
+const temas = z.preprocess(
+  (valor) =>
+    Array.isArray(valor)
+      ? valor
+          .filter((tema): tema is Tema => (TEMAS as readonly unknown[]).includes(tema))
+          .slice(0, 5)
+      : valor,
+  z.array(z.enum(TEMAS)).max(5).optional(),
+);
 const memberSchema = profileSchema.extend({
   entrouEm: z.string(),
   estilo: z.enum(ESTILOS).optional(),

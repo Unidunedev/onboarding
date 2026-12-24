@@ -51,7 +51,7 @@ O projeto já utiliza:
 - Build: `npm run build:estudos`
 - Deploy: `npx wrangler deploy -c wrangler.estudos.jsonc`
 
-O Worker continua servindo os arquivos estáticos da SPA normalmente e executa o código personalizado somente para `/audio/*`.
+O Worker continua servindo os arquivos estáticos da SPA normalmente e executa o código personalizado somente para `/audio/*` e `/api/*`.
 
 ## Músicas por ambiente
 
@@ -76,3 +76,20 @@ Regras do player:
 - Se um ambiente ainda não tem nenhuma das suas músicas no bucket, toca a lista do café.
 
 Para acrescentar uma música nova num tema: faça upload para `musics/` com o próximo número (`toquio3.mp3`, por exemplo). Não é necessário alterar o repositório nem fazer novo build. Para reaproveitar uma música que já existe, acrescente o nome (ou o começo do nome) dela em `reaproveita` no `temas.ts`.
+
+## Presente de fim de ano (2026)
+
+A página `/presente` do Café entrega um retrato em anime para cada pessoa vinculada. Ela some sozinha à meia-noite de 01/01/2027 (horário de Brasília): o cartão sai dos dois cantinhos e a API responde `410`.
+
+- **Retratos:** ficam privados no bucket `unidunedev-musicas`, na pasta `retratos-2026/` (`cleidson.jpg`, `kedma.jpg`…). Não vão para `public/`: o Worker só entrega o arquivo para a conta do GitHub vinculada a ele.
+- **Quem é quem:** a lista `VINCULOS` em `estudos/worker/presente.js`. Só entra quem está com `ativo: true`. Para liberar um perfil pendente, troque para `true`. Para quem ainda não tem GitHub, a entrada fica em `SEM_GITHUB` e o retrato é enviado à mão.
+- **Login:** o Worker confere o token no Supabase (`/auth/v1/user`) e lê o usuário do GitHub em `identities`, que a pessoa não consegue editar.
+- **Quem não tem retrato:** vê a carta, uma frase para 2027 e a ilustração da cafeteria (`estudos/public/presente/cafeteria-2026.jpg`).
+
+Para subir os retratos (na pasta onde estão os JPGs):
+
+```bash
+for f in *.jpg; do npx wrangler r2 object put "unidunedev-musicas/retratos-2026/$f" --file="$f" --content-type=image/jpeg --remote; done
+```
+
+Depois de 2026, dá para apagar a pasta `retratos-2026/` do bucket e a pasta `estudos/src/presente/`.

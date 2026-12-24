@@ -1,3 +1,5 @@
+import { responderPresente } from "./presente.js";
+
 // Áudios do Café de Estudos: arquivos no bucket R2 privado unidunedev-musicas/musics/.
 // O Worker expõe apenas GET/HEAD e serve os MP3s por streaming (sem carregar em memória).
 const PREFIXO = "musics/";
@@ -163,6 +165,14 @@ async function musica(request, bucket, caminho) {
 export default {
   async fetch(request, env) {
     const caminho = new URL(request.url).pathname;
+    if (caminho === "/api/presente" || caminho === "/api/presente/retrato") {
+      try {
+        return await responderPresente(request, env, caminho);
+      } catch (error) {
+        console.error("Falha no presente de fim de ano", error);
+        return new Response("Não foi possível abrir o presente agora", { status: 503 });
+      }
+    }
     if (!caminho.startsWith("/audio/")) {
       return env.ASSETS.fetch(request);
     }

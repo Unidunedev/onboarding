@@ -13,6 +13,7 @@ import {
 } from "@/components/cantinho";
 import { EntradaGitHub } from "@/components/entrada-github";
 import { EncomendaNaComunidade } from "@/components/fermento/encomenda-comunidade";
+import { PresenteNaComunidade } from "@/components/presente-comunidade";
 import { aulasDaMissao } from "@/lib/aulas-missoes";
 import { carimbosDo, diasNaComunidade, numeroDoMembro, pulsoDa, saudacao } from "@/lib/cantinho";
 import { loadMembers, pageHead } from "@/lib/community";
@@ -88,6 +89,8 @@ function Cantinho() {
         </div>
         <Passaporte membro={membro} numero={numero} total={pulso.total} dias={dias} />
       </section>
+
+      <PresenteNaComunidade nome={primeiroNome ?? membro.nome} />
 
       <EncomendaNaComunidade github={membro.github} estilo={membro.estilo} />
 

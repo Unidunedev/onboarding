@@ -18,6 +18,7 @@ import { PaginaEncomenda } from "./pages/encomenda";
 import { PoteFlutuante } from "./encomenda/fermento-vivo";
 import { EfeitosDoTema } from "./especiais/efeitos";
 import { FaixaDeFimDeAno } from "./fim-de-ano/faixa";
+import { PaginaPresente } from "./presente/pagina";
 import { buscarTrilha } from "./catalogo";
 import { registrarRecuperacaoDeModulo } from "./recuperar-modulo";
 import "./estudos.css";
@@ -32,6 +33,7 @@ import "./encomenda/encomenda.css";
 import "./especiais/especiais.css";
 import "./cantinho/seletor.css";
 import "./fim-de-ano/faixa.css";
+import "./presente/presente.css";
 
 registrarRecuperacaoDeModulo();
 
@@ -52,6 +54,12 @@ const raiz = createRootRoute({
 });
 
 const rotaInicio = createRoute({ getParentRoute: () => raiz, path: "/", component: Inicio });
+
+const rotaPresente = createRoute({
+  getParentRoute: () => raiz,
+  path: "presente",
+  component: PaginaPresente,
+});
 
 const rotaEncomenda = createRoute({
   getParentRoute: () => raiz,
@@ -78,7 +86,7 @@ const rotaAula = createRoute({
 });
 
 const router = createRouter({
-  routeTree: raiz.addChildren([rotaInicio, rotaEncomenda, rotaTrilha, rotaAula]),
+  routeTree: raiz.addChildren([rotaInicio, rotaPresente, rotaEncomenda, rotaTrilha, rotaAula]),
   scrollRestoration: true,
   defaultNotFoundComponent: NaoEncontrada,
 });

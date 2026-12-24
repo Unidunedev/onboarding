@@ -9,6 +9,12 @@
   "preview_urls": true,
   "previews": {},
   "main": "./estudos/worker/index.js",
+  // Valores públicos (os mesmos que já vão no site). O Worker usa para conferir
+  // a sessão de quem pede o retrato do presente de fim de ano.
+  "vars": {
+    "SUPABASE_URL": "https://odjmklslukwcqqdghijz.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_PNHpI4R-JGmaRoSBnU4P9Q_NR1O0zLy",
+  },
   "r2_buckets": [
     {
       "binding": "MUSICAS",
@@ -19,7 +25,7 @@
   "assets": {
     "directory": "./dist-estudos",
     "binding": "ASSETS",
-    "run_worker_first": ["/audio/*"],
+    "run_worker_first": ["/audio/*", "/api/*"],
     "not_found_handling": "single-page-application",
   },
 }

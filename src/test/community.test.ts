@@ -76,6 +76,11 @@ describe("Community rules", () => {
       estilo: "clean",
     });
   });
+  it("keeps every real card in the mural, including the founder's", () => {
+    const githubs = loadMembers().map((m) => m.github);
+    expect(githubs).toContain("clehdev");
+    expect(githubs).toContain("kedmafonseca");
+  });
   it("does not include underscore example files in member list", () => {
     expect(loadMembers().some((m) => m.github === "seu-username")).toBe(false);
   });

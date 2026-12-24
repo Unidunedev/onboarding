@@ -13,6 +13,7 @@ import {
 import { ONBOARDING_URL } from "../catalogo";
 import { sair, useConta } from "../conta/conta";
 import { BotaoEntrarGithub, PainelDaEncomenda } from "../encomenda/painel";
+import { CartaoDoPresente } from "../presente/cartao";
 import { useAoPedirSeletor } from "./pedir-seletor";
 import {
   avatarDoPerfil,
@@ -293,6 +294,7 @@ export function CantinhoEstudos({
 
   return (
     <section className="cantinho-area" id="meu-cantinho" aria-label="Seu cantinho de estudos">
+      <CartaoDoPresente />
       <div className="cantinho-faixa">
         {perfil ? (
           <div className="cantinho-perfil">
