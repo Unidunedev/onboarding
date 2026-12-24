@@ -1,6 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { ArrowUpRight, Github, Heart, Languages } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { LuzesDeNatal } from "@/components/luzes-de-natal";
 import { MiniPlayer } from "./mini-player";
 import { Pomodoro } from "./pomodoro";
 import { CRIADOR, INGLES_URL } from "@/config";
@@ -33,6 +34,7 @@ export function Cabecalho() {
           Comunidade <ArrowUpRight size={13} />
         </a>
       </nav>
+      <LuzesDeNatal />
     </header>
   );
 }

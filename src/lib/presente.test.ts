@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   CHAVE_PRESENTE_ABERTO,
   idDoPresente,
+  luzesNoAr,
   marcarPresenteAberto,
   presenteJaAberto,
 } from "./presente";
@@ -25,5 +26,13 @@ describe("presente já aberto", () => {
     expect(presenteJaAberto("visitante")).toBe(false);
     marcarPresenteAberto("visitante");
     expect(presenteJaAberto("visitante")).toBe(true);
+  });
+});
+
+describe("luzes de Natal", () => {
+  it("ficam acesas até o Dia de Reis e somem à meia-noite de 07/01/2027", () => {
+    expect(luzesNoAr(Date.parse("2026-12-24T13:00:00-03:00"))).toBe(true);
+    expect(luzesNoAr(Date.parse("2027-01-06T23:59:00-03:00"))).toBe(true);
+    expect(luzesNoAr(Date.parse("2027-01-07T00:00:00-03:00"))).toBe(false);
   });
 });

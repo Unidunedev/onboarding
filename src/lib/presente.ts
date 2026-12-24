@@ -9,6 +9,13 @@ export function presenteNoAr(agora: number = Date.now()): boolean {
   return agora < FIM_DO_PRESENTE;
 }
 
+/** As luzes de Natal dos cabeçalhos ficam até o Dia de Reis: somem em 07/01/2027, 00:00 em Brasília. */
+export const FIM_DAS_LUZES = Date.UTC(2027, 0, 7, 3, 0, 0);
+
+export function luzesNoAr(agora: number = Date.now()): boolean {
+  return agora < FIM_DAS_LUZES;
+}
+
 /** Onde o presente abre: no Café, que tem o login com o GitHub. */
 export const CAMINHO_DO_PRESENTE = "/presente";
 

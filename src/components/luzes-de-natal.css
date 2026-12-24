@@ -1,0 +1,79 @@
+/* Cordão de luzes de Natal (Café e comunidade). Fica por cima de tudo e não pega cliques. */
+.luzes-natal {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 46px;
+  margin-top: -4px;
+  pointer-events: none;
+  z-index: 30;
+  overflow: visible;
+}
+.luzes-natal svg {
+  display: block;
+  overflow: visible;
+}
+.luzes-natal-fio {
+  fill: none;
+  stroke: #2b3a2a;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.18));
+}
+.luzes-natal-bocal {
+  fill: #2f4a33;
+  stroke: #1d2c1f;
+  stroke-width: 0.6;
+}
+.luzes-natal-vidro {
+  fill: currentColor;
+  stroke: rgba(0, 0, 0, 0.25);
+  stroke-width: 0.5;
+}
+.luzes-natal-reflexo {
+  fill: rgba(255, 255, 255, 0.7);
+}
+.luzes-natal-halo {
+  mix-blend-mode: screen;
+}
+.luzes-natal-lampada {
+  animation: luzes-natal-piscar 2.6s ease-in-out infinite;
+}
+.luzes-natal-lampada .luzes-natal-halo {
+  animation: luzes-natal-halo 2.6s ease-in-out infinite;
+  animation-delay: inherit;
+}
+@keyframes luzes-natal-piscar {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes luzes-natal-halo {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .luzes-natal-lampada,
+  .luzes-natal-lampada .luzes-natal-halo {
+    animation: none;
+  }
+}
+/* Na comunidade o cabeçalho fica dentro de uma coluna: o cordão vai de ponta a ponta da tela. */
+.luzes-natal--comunidade {
+  top: 88px;
+}
+@media (max-width: 760px) {
+  .luzes-natal--comunidade {
+    top: 73px;
+  }
+}
