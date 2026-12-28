@@ -8,7 +8,6 @@ import {
 } from "@tanstack/react-router";
 
 import { Footer, Header } from "@/components/community-ui";
-import { LuzesDeNatal } from "@/components/luzes-de-natal";
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -21,7 +20,6 @@ function RootComponent() {
     <>
       {/* Atualiza <title> e <meta> com o head() de cada rota */}
       <HeadContent />
-      <LuzesDeNatal className="luzes-natal--comunidade" />
       <div className="shell">
         <Header />
         <Outlet />

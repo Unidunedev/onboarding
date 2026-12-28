@@ -6,6 +6,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  redirect,
 } from "@tanstack/react-router";
 
 import { Cabecalho, Rodape } from "./components/layout";
@@ -18,7 +19,6 @@ import { PaginaEncomenda } from "./pages/encomenda";
 import { PoteFlutuante } from "./encomenda/fermento-vivo";
 import { EfeitosDoTema } from "./especiais/efeitos";
 import { FaixaDeFimDeAno } from "./fim-de-ano/faixa";
-import { PaginaPresente } from "./presente/pagina";
 import { buscarTrilha } from "./catalogo";
 import { registrarRecuperacaoDeModulo } from "./recuperar-modulo";
 import "./estudos.css";
@@ -33,7 +33,6 @@ import "./encomenda/encomenda.css";
 import "./especiais/especiais.css";
 import "./cantinho/seletor.css";
 import "./fim-de-ano/faixa.css";
-import "./presente/presente.css";
 
 registrarRecuperacaoDeModulo();
 
@@ -55,10 +54,13 @@ const raiz = createRootRoute({
 
 const rotaInicio = createRoute({ getParentRoute: () => raiz, path: "/", component: Inicio });
 
+// O presente de fim de ano de 2026 acabou: links antigos para /presente voltam para o início.
 const rotaPresente = createRoute({
   getParentRoute: () => raiz,
   path: "presente",
-  component: PaginaPresente,
+  beforeLoad: () => {
+    throw redirect({ to: "/" });
+  },
 });
 
 const rotaEncomenda = createRoute({
