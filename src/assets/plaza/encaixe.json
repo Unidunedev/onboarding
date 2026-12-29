@@ -1,0 +1,34 @@
+{
+  "rig": "humano-v1",
+  "frame": { "width": 512, "height": 768 },
+  "anchors": {
+    "gola": { "x": 256, "y": 336 },
+    "fimDoPescoco": { "x": 256, "y": 366 },
+    "chao": { "x": 256, "y": 767 },
+    "cracha": { "x": 292, "y": 426 }
+  },
+  "heads": [
+    { "id": "ive-demo", "name": "Íve", "path": "cabecas/ive-demo.png", "skinBase": "#e8a673" },
+    { "id": "cleidson-demo", "name": "Cleidson", "path": "cabecas/cleidson-demo.png", "skinBase": "#b5764c" }
+  ],
+  "outfits": [
+    {
+      "id": "uniforme-neutro",
+      "name": "Uniforme neutro",
+      "clothes": "roupas/uniforme-neutro.png",
+      "skinMask": "mascaras-pele/uniforme-neutro.png"
+    },
+    {
+      "id": "vestido-gala",
+      "name": "Vestido de gala",
+      "clothes": "roupas/vestido-gala.png",
+      "skinMask": "mascaras-pele/vestido-gala.png"
+    },
+    {
+      "id": "verao-brasileiro",
+      "name": "Verão brasileiro",
+      "clothes": "roupas/verao-brasileiro.png",
+      "skinMask": "mascaras-pele/verao-brasileiro.png"
+    }
+  ]
+}

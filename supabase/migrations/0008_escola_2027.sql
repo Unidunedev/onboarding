@@ -16,8 +16,12 @@
 create table public.escola_alunos (
   usuario uuid primary key references auth.users (id) on delete cascade,
   github text not null,
-  -- Um dos avatarzinhos de public/avatarzinhos (ex.: feminino-07).
-  avatarzinho text check (avatarzinho ~ '^[a-z]+-[0-9]{2}$'),
+  -- O avatarzinho da Praça: o rosto pronto (o mesmo ID da matrícula, ex.: feminino-07)
+  -- ou 'custom' para o montado peça por peça. A roupa é uma escolha separada.
+  avatarzinho text check (char_length(avatarzinho) <= 40 and avatarzinho ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  roupa text check (char_length(roupa) <= 40 and roupa ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  -- Só para o customizado: cabelo, cor, pele, roupa e detalhe (números e nomes curtos).
+  avatar_custom jsonb check (avatar_custom is null or pg_column_size(avatar_custom) <= 400),
   carta_aberta_em timestamptz,
   casa text check (casa in ('deploy', 'pair', 'forca', 'recursao')),
   -- O que a xícara leu (números e respostas), para mostrar de volta.
@@ -76,7 +80,11 @@ begin
 end;
 $$;
 
-create or replace function public.escola_salvar_avatarzinho(p_avatarzinho text)
+create or replace function public.escola_salvar_avatarzinho(
+  p_avatarzinho text,
+  p_roupa text default null,
+  p_custom jsonb default null
+)
 returns public.escola_alunos
 language plpgsql
 security definer
@@ -84,10 +92,28 @@ set search_path = public
 as $$
 declare
   v_ficha public.escola_alunos;
+  v_chave text;
 begin
+  if p_avatarzinho = 'custom' then
+    if p_custom is null or jsonb_typeof(p_custom) <> 'object' then
+      raise exception 'O avatarzinho customizado precisa das peças.';
+    end if;
+    for v_chave in select jsonb_object_keys(p_custom) loop
+      if v_chave not in ('cabelo', 'cor', 'pele', 'roupa', 'detalhe') then
+        raise exception 'Peça desconhecida no avatarzinho: %', v_chave;
+      end if;
+      if jsonb_typeof(p_custom -> v_chave) not in ('string', 'number')
+         or char_length(p_custom ->> v_chave) > 20 then
+        raise exception 'Peça estranha no avatarzinho: %', v_chave;
+      end if;
+    end loop;
+  end if;
   perform public.escola_minha_ficha();
   update public.escola_alunos
-     set avatarzinho = p_avatarzinho, atualizado_em = now()
+     set avatarzinho = p_avatarzinho,
+         roupa = case when p_avatarzinho = 'custom' then null else p_roupa end,
+         avatar_custom = case when p_avatarzinho = 'custom' then p_custom end,
+         atualizado_em = now()
    where usuario = auth.uid()
   returning * into v_ficha;
   return v_ficha;
@@ -295,6 +321,8 @@ as $$
   select coalesce(jsonb_agg(jsonb_build_object(
            'github', github,
            'avatarzinho', avatarzinho,
+           'roupa', roupa,
+           'avatar_custom', avatar_custom,
            'carta_aberta', carta_aberta_em is not null,
            'casa', casa,
            'trilha', case when juramento_publico then trilha end,
@@ -397,7 +425,7 @@ grant select, insert on public.escola_mensagens to authenticated;
 
 revoke execute on function public.escola_github_atual() from public;
 grant execute on function public.escola_minha_ficha() to authenticated;
-grant execute on function public.escola_salvar_avatarzinho(text) to authenticated;
+grant execute on function public.escola_salvar_avatarzinho(text, text, jsonb) to authenticated;
 grant execute on function public.escola_abrir_carta() to authenticated;
 grant execute on function public.escola_ler_borra() to authenticated;
 grant execute on function public.escola_pontos_da_leitura(jsonb, text[]) to anon, authenticated;

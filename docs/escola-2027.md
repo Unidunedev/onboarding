@@ -14,18 +14,31 @@ O caminho de quem chega pela comunidade:
 ## O que precisa no Supabase
 
 1. Rodar a migration `supabase/migrations/0008_escola_2027.sql` (tabelas `escola_alunos` e `escola_mensagens` + funções `escola_*`).
-2. **Authentication → URL Configuration**: adicionar o endereço da comunidade nas *Redirect URLs* (ex.: `https://onboarding.unidunedev.workers.dev/**`). O Café já estava lá.
-3. **Database → Replication / Realtime**: conferir que `escola_mensagens` está na publicação `supabase_realtime` (a migration já tenta adicionar). A Praça usa *Presence*, que não precisa de tabela.
+2. **Authentication → URL Configuration**: adicionar o endereço da comunidade nas _Redirect URLs_ (ex.: `https://onboarding.unidunedev.workers.dev/**`). O Café já estava lá.
+3. **Database → Replication / Realtime**: conferir que `escola_mensagens` está na publicação `supabase_realtime` (a migration já tenta adicionar). A Praça usa _Presence_, que não precisa de tabela.
 4. Na Cloudflare, a comunidade precisa das mesmas variáveis do Café: `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
 Testes do banco: `supabase/testes/escola.sql` (mesmo jeito do `fermento.sql`, ver o README dessa pasta).
 
 ## Os avatarzinhos
 
-Coloque os PNGs em `src/assets/avatarzinhos/` com o nome do avatar da matrícula:
-`feminino-07.png`, `masculino-12.png`, `fofinhos-05.png`, `robos-03.png`, `anime-12.png`…
-(PNG transparente, 512 × 768, pés na borda de baixo). Eles aparecem sozinhos na escolha.
-Sem a imagem, aparece o provisório com o rosto do avatar da matrícula.
+Na escolha (`/avatarzinho`) a pessoa tem duas abas:
+
+- **Prontos**: rosto + roupa do vestuário (`src/assets/plaza/`). O rosto inicial é o do mesmo
+  ID da matrícula (`/avatares/feminino/07.svg` → `feminino-07`, `seed=Robôs3` → `robos-03`).
+  A roupa é salva à parte.
+- **Customizado**: o boneco montado peça por peça (cabelo, cores, pele, roupa, detalhe).
+
+Na ficha ficam `avatarzinho` (o ID do rosto ou `custom`), `roupa` e `avatar_custom`.
+
+Para um **rosto novo**: `src/assets/plaza/cabecas/<id>.png` e uma linha em `heads` do
+`encaixe.json` com o tom-base da pele (`skinBase`). Para uma **roupa nova**: `roupas/<id>.png`,
+`mascaras-pele/<id>.png` e uma linha em `outfits`. Tudo PNG transparente de 512 × 768, com a
+mesma origem (gola em 256,336, fim do pescoço em 256,366, chão em 256,767).
+
+O corpo é montado no navegador: a máscara de pele tingida no tom do rosto e a roupa por cima
+(`src/escola/vestuario.ts`, mesma conta da prévia do vestuário). Uma textura por combinação,
+reaproveitada. Em cima vão a cabeça, o anel da casa no chão e o brasão no crachá (292,426).
 
 ## As casas
 

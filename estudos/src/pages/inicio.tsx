@@ -10,6 +10,7 @@ import { CenaViva } from "../especiais/cena";
 import { temCenaViva } from "../especiais/fabricas";
 import { alternarMovimento, useMovimentoPausado } from "../especiais/movimento";
 import { MiniPlayer } from "../components/mini-player";
+import { ConviteDaCarta } from "../escola/escola";
 import { HoraDeRevisar } from "../components/hora-de-revisar";
 import { CRIADOR } from "@/config";
 import {
@@ -172,7 +173,10 @@ export function Inicio() {
         ) : (
           !ehEspecial(tema) && <ParticulasDoAmbiente tema={tema} />
         )}
-        <MiniPlayer />
+        <div className="home-hero-lateral">
+          <MiniPlayer />
+          <ConviteDaCarta />
+        </div>
         <div className="home-hero-texto">
           <p className="kicker">☕ CAFÉ DE ESTUDOS DA UNIDUNEDEV</p>
           <h1>

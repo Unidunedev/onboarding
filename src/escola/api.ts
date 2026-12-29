@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { cliente, useConta } from "@/lib/conta/conta";
-import type { Database, EscolaCasa, EscolaFicha, EscolaNumeros } from "@/lib/database.types";
+import type {
+  Database,
+  EscolaCasa,
+  EscolaFicha,
+  EscolaNumeros,
+  EscolaAvatarCustom,
+} from "@/lib/database.types";
 
 /**
  * Tudo que a Escola guarda no banco passa por aqui (funções do 0008_escola_2027.sql).
@@ -26,8 +32,16 @@ async function rpc<T>(nome: string, args: Record<string, unknown> = {}): Promise
 
 export const escola = {
   minhaFicha: () => rpc<EscolaFicha>("escola_minha_ficha"),
-  salvarAvatarzinho: (id: string) =>
-    rpc<EscolaFicha>("escola_salvar_avatarzinho", { p_avatarzinho: id }),
+  salvarAvatarzinho: (
+    avatarzinho: string,
+    roupa: string | null,
+    custom: EscolaAvatarCustom | null,
+  ) =>
+    rpc<EscolaFicha>("escola_salvar_avatarzinho", {
+      p_avatarzinho: avatarzinho,
+      p_roupa: roupa,
+      p_custom: custom,
+    }),
   abrirCarta: () => rpc<EscolaFicha>("escola_abrir_carta"),
   lerBorra: () => rpc<EscolaNumeros>("escola_ler_borra"),
   escolherCasa: (respostas: EscolaCasa[], sussurro: EscolaCasa | null) =>

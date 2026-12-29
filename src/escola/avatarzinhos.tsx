@@ -1,48 +1,19 @@
 import type { CSSProperties } from "react";
 
+import type { EscolaCasa } from "@/lib/database.types";
+import { BonecoCustom } from "./boneco-custom";
+import { Brasao } from "./brasao";
+import { CASAS } from "./casas";
+import { ENCAIXE, QUADRO, buscarCabeca, useCorpo, type Aparencia } from "./vestuario";
+
 /**
- * Os avatarzinhos de corpo inteiro da Praça e do lado de fora do castelo.
+ * O avatarzinho de corpo inteiro da Praça e do lado de fora do castelo.
  *
- * As imagens moram em src/assets/avatarzinhos/<categoria>-<número>.png
- * (PNG transparente, 512 × 768, pés na borda de baixo). Basta colocar o arquivo
- * na pasta: ele aparece sozinho na escolha do avatarzinho. O nome do arquivo é o
- * mesmo do avatar do onboarding que ele representa (feminino-07 ↔ /avatares/feminino/07.svg),
- * então a pessoa já chega com o avatarzinho certo sugerido.
- *
- * Enquanto a imagem de um avatar não chega, aparece o provisório: a silhueta com o
- * rosto do próprio avatar do onboarding.
+ * Camadas, de baixo para cima (src/assets/plaza/encaixe.json):
+ * anel da casa no chão → corpo vestido → cabeça → brasão da casa no crachá.
+ * "Pronto" é rosto + roupa do vestuário; "Customizado" é o boneco montado peça
+ * por peça. Sem nada escolhido, aparece o provisório com o rosto da matrícula.
  */
-const ARQUIVOS = import.meta.glob<string>("../assets/avatarzinhos/*.png", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
-
-export const PADRAO_AVATARZINHO = /^[a-z]+-[0-9]{2}$/;
-
-/** id → endereço da imagem, só dos que já existem. */
-export const AVATARZINHOS: Record<string, string> = Object.fromEntries(
-  Object.entries(ARQUIVOS).flatMap(([caminho, url]) => {
-    const id =
-      caminho
-        .split("/")
-        .pop()
-        ?.replace(/\.png$/, "") ?? "";
-    return PADRAO_AVATARZINHO.test(id) ? [[id, url]] : [];
-  }),
-);
-
-export const CATEGORIAS_DO_AVATARZINHO: { id: string; nome: string }[] = [
-  { id: "feminino", nome: "Feminino" },
-  { id: "masculino", nome: "Masculino" },
-  { id: "fofinhos", nome: "Fofinhos" },
-  { id: "anime", nome: "Anime" },
-  { id: "robos", nome: "Robôs" },
-  { id: "serios", nome: "Sérios" },
-  { id: "pixel", nome: "Pixel" },
-  { id: "emoji", nome: "Emoji" },
-];
-
 const ESTILO_DICEBEAR: Record<string, string> = {
   "bottts-neutral": "robos",
   lorelei: "anime",
@@ -51,7 +22,7 @@ const ESTILO_DICEBEAR: Record<string, string> = {
   "fun-emoji": "emoji",
 };
 
-/** O avatarzinho que combina com o avatar escolhido no onboarding (ou null). */
+/** O ID da matrícula a partir do avatar escolhido no onboarding (ou null). */
 export function avatarzinhoDoAvatar(avatar: string | undefined | null): string | null {
   if (!avatar) return null;
   const local = /^\/avatares\/([a-z]+)\/(\d{2})\.svg$/.exec(avatar);
@@ -69,35 +40,31 @@ export function avatarzinhoDoAvatar(avatar: string | undefined | null): string |
   }
 }
 
-export function categoriaDoAvatarzinho(id: string): string {
-  return id.split("-")[0] ?? "";
-}
+const pct = (v: number, total: number) => `${(v / total) * 100}%`;
 
-/**
- * Desenha o avatarzinho. Sem imagem pronta, mostra o provisório com o rosto
- * (o avatar do onboarding ou a foto do GitHub).
- */
 export function Avatarzinho({
-  id,
+  aparencia,
   rosto,
   altura = 120,
-  corDaCasa,
+  casa,
   rotulo,
   className,
   style,
 }: {
-  id: string | null | undefined;
+  aparencia: Aparencia | null;
+  /** Para o provisório: o avatar da matrícula ou a foto do GitHub. */
   rosto?: string | null;
   altura?: number;
-  /** Anel no chão na cor da casa (sem casa: dourado neutro). */
-  corDaCasa?: string | null;
+  casa?: EscolaCasa | null;
   rotulo?: string;
   className?: string;
   style?: CSSProperties;
 }) {
-  const largura = Math.round((altura * 2) / 3);
-  const imagem = id ? AVATARZINHOS[id] : undefined;
-  const anel = corDaCasa ?? "rgba(232, 194, 106, 0.55)";
+  const largura = Math.round((altura * QUADRO.width) / QUADRO.height);
+  const c = casa ? CASAS[casa] : null;
+  const pronto = aparencia?.tipo === "pronto" ? aparencia : null;
+  const cabeca = pronto ? buscarCabeca(pronto.cabeca) : null;
+  const corpo = useCorpo(pronto?.cabeca ?? null, pronto?.roupa ?? null);
   return (
     <span
       className={`avatarzinho ${className ?? ""}`}
@@ -106,46 +73,75 @@ export function Avatarzinho({
       aria-label={rotulo}
       aria-hidden={rotulo ? undefined : true}
     >
-      <span className="avatarzinho-anel" style={{ background: anel }} />
-      {imagem ? (
-        <img src={imagem} alt="" width={largura} height={altura} draggable={false} />
-      ) : (
-        <svg
-          viewBox="0 0 120 180"
-          width={largura}
-          height={altura}
-          className="avatarzinho-provisorio"
-        >
-          <defs>
-            <clipPath id={`rosto-${id ?? "sem"}-${altura}`}>
-              <circle cx={60} cy={52} r={34} />
-            </clipPath>
-          </defs>
-          <path
-            d="M30 176 V128 C30 104 44 92 60 92 C76 92 90 104 90 128 V176 Z"
-            fill="#3b4270"
-            stroke="#2b2418"
-            strokeWidth={2.4}
+      <span
+        className="avatarzinho-anel"
+        style={{ background: c?.cor ?? "rgba(232, 194, 106, 0.55)" }}
+      />
+      {pronto && cabeca ? (
+        <>
+          {corpo ? (
+            <img className="avatarzinho-camada" src={corpo} alt="" draggable={false} />
+          ) : null}
+          <img className="avatarzinho-camada" src={cabeca.imagem} alt="" draggable={false} />
+        </>
+      ) : aparencia?.tipo === "custom" ? (
+        <span className="avatarzinho-camada avatarzinho-custom">
+          <BonecoCustom
+            pecas={aparencia.pecas}
+            corDaCasa={c?.cor ?? null}
+            escuroDaCasa={c?.escuro ?? null}
           />
-          <path d="M44 100 Q60 112 76 100" fill="none" stroke="#e8c26a" strokeWidth={5} />
-          <circle cx={60} cy={52} r={36} fill="#f3e6c8" stroke="#2b2418" strokeWidth={2.4} />
-          {rosto ? (
-            <image
-              href={rosto}
-              x={26}
-              y={18}
-              width={68}
-              height={68}
-              clipPath={`url(#rosto-${id ?? "sem"}-${altura})`}
-              preserveAspectRatio="xMidYMid slice"
-            />
-          ) : (
-            <text x={60} y={62} textAnchor="middle" fontSize={26} fill="#6e2422">
-              ?
-            </text>
-          )}
-        </svg>
+        </span>
+      ) : (
+        <Provisorio rosto={rosto ?? null} altura={altura} />
+      )}
+      {casa && (
+        <span
+          className="avatarzinho-brasao"
+          style={{
+            left: pct(ENCAIXE.cracha.x, QUADRO.width),
+            top: pct(aparencia?.tipo === "custom" ? 478 : ENCAIXE.cracha.y, QUADRO.height),
+          }}
+        >
+          <Brasao casa={casa} largura={Math.max(10, Math.round(largura * 0.13))} />
+        </span>
       )}
     </span>
+  );
+}
+
+function Provisorio({ rosto, altura }: { rosto?: string | null; altura: number }) {
+  const clip = `rosto-provisorio-${altura}`;
+  return (
+    <svg viewBox="0 0 120 180" className="avatarzinho-camada avatarzinho-provisorio">
+      <defs>
+        <clipPath id={clip}>
+          <circle cx={60} cy={52} r={34} />
+        </clipPath>
+      </defs>
+      <path
+        d="M30 176 V128 C30 104 44 92 60 92 C76 92 90 104 90 128 V176 Z"
+        fill="#3b4270"
+        stroke="#2b2418"
+        strokeWidth={2.4}
+      />
+      <path d="M44 100 Q60 112 76 100" fill="none" stroke="#e8c26a" strokeWidth={5} />
+      <circle cx={60} cy={52} r={36} fill="#f3e6c8" stroke="#2b2418" strokeWidth={2.4} />
+      {rosto ? (
+        <image
+          href={rosto}
+          x={26}
+          y={18}
+          width={68}
+          height={68}
+          clipPath={`url(#${clip})`}
+          preserveAspectRatio="xMidYMid slice"
+        />
+      ) : (
+        <text x={60} y={62} textAnchor="middle" fontSize={26} fill="#6e2422">
+          ?
+        </text>
+      )}
+    </svg>
   );
 }

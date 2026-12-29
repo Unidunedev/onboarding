@@ -8,6 +8,7 @@ import { Avatarzinho } from "@/escola/avatarzinhos";
 import { Brasao } from "@/escola/brasao";
 import { CASAS, ORDEM_DAS_CASAS, ehCasa } from "@/escola/casas";
 import { PassaroDePapel } from "@/escola/cenario";
+import { aparenciaDe, type Aparencia } from "@/escola/vestuario";
 import { AvisoDeErro, Carregando, Palco, PrecisaEntrar, nomeDe, rostoDe } from "@/escola/comum";
 import { Conversa } from "@/escola/conversa";
 import { ESTUDOS_URL } from "@/config";
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/praca")({
 /** O que cada aluno conta para a Praça enquanto está nela (Supabase Realtime Presence). */
 type Presente = {
   github: string;
-  avatarzinho: string | null;
+  aparencia: Aparencia | null;
   casa: EscolaCasa;
   c: number;
   r: number;
@@ -121,7 +122,7 @@ function Praca({ ficha }: { ficha: EscolaFicha & { casa: EscolaCasa } }) {
   const canal = useRef<RealtimeChannel | null>(null);
   const meuEstado = useRef<Presente>({
     github: ficha.github,
-    avatarzinho: ficha.avatarzinho,
+    aparencia: aparenciaDe(ficha),
     casa: ficha.casa,
     c: eu[0],
     r: eu[1],
@@ -422,10 +423,10 @@ function Praca({ ficha }: { ficha: EscolaFicha & { casa: EscolaCasa } }) {
                   {souEu ? `${nomeDe(p.github)} (você)` : nomeDe(p.github)}
                 </span>
                 <Avatarzinho
-                  id={p.avatarzinho}
+                  aparencia={p.aparencia}
                   rosto={rostoDe(p.github)}
-                  altura={78}
-                  corDaCasa={casa.cor}
+                  altura={96}
+                  casa={p.casa}
                 />
               </button>
             );

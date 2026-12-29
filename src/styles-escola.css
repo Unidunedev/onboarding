@@ -662,14 +662,25 @@ h2,
   display: inline-block;
   flex: none;
 }
-.avatarzinho img,
-.avatarzinho svg {
-  position: relative;
+.avatarzinho-camada {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
   object-position: bottom center;
+}
+.avatarzinho-custom svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.avatarzinho-brasao {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  line-height: 0;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4));
 }
 .avatarzinho-anel {
   position: absolute;
@@ -1974,4 +1985,48 @@ h2,
   .site-header .nav-curto {
     display: inline;
   }
+}
+
+/* O vestuário: rostos, roupas e o customizado. */
+.avz-grupo {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--ouro);
+}
+.avz-grade--rostos {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+.avz-rosto img {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 6%;
+  background: radial-gradient(circle, #2b3264, #161b3d);
+}
+.avz-rotulo {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lavanda);
+}
+.avz-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.avz-cor {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+}
+.avz-cor--ativa {
+  border-color: var(--ouro-claro);
+  box-shadow: 0 0 0 3px rgba(246, 220, 154, 0.35);
+}
+.avz-custom {
+  margin-bottom: 18px;
 }

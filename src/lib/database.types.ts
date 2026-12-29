@@ -155,7 +155,14 @@ export type Database = {
         } | null;
       };
       escola_minha_ficha: { Args: Record<string, never>; Returns: EscolaFicha };
-      escola_salvar_avatarzinho: { Args: { p_avatarzinho: string }; Returns: EscolaFicha };
+      escola_salvar_avatarzinho: {
+        Args: {
+          p_avatarzinho: string;
+          p_roupa?: string | null;
+          p_custom?: EscolaAvatarCustom | null;
+        };
+        Returns: EscolaFicha;
+      };
       escola_abrir_carta: { Args: Record<string, never>; Returns: EscolaFicha };
       escola_ler_borra: { Args: Record<string, never>; Returns: EscolaNumeros };
       escola_pontos_da_leitura: {
@@ -175,6 +182,8 @@ export type Database = {
         Returns: {
           github: string;
           avatarzinho: string | null;
+          roupa: string | null;
+          avatar_custom: EscolaAvatarCustom | null;
           carta_aberta: boolean;
           casa: EscolaCasa | null;
           trilha: string | null;
@@ -214,6 +223,8 @@ export type EscolaFicha = {
   usuario: string;
   github: string;
   avatarzinho: string | null;
+  roupa: string | null;
+  avatar_custom: EscolaAvatarCustom | null;
   carta_aberta_em: string | null;
   casa: EscolaCasa | null;
   leitura: {
@@ -229,4 +240,13 @@ export type EscolaFicha = {
   juramento_em: string | null;
   criado_em: string;
   atualizado_em: string;
+};
+
+/** As peças do avatarzinho montado à mão (a opção "Customizado"). */
+export type EscolaAvatarCustom = {
+  cabelo: string;
+  cor: number;
+  pele: number;
+  roupa: number;
+  detalhe: string;
 };

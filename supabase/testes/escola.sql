@@ -18,12 +18,18 @@ select casa from public.escola_escolher_casa(array['deploy']);
 \echo '3. ERRO ESPERADO: jurar antes de ter casa'
 select juramento from public.escola_jurar('vou estudar', 'back', true);
 
-\echo '4. Avatarzinho e carta aberta'
-select avatarzinho from public.escola_salvar_avatarzinho('feminino-07');
+\echo '4. Avatarzinho pronto (rosto + roupa) e carta aberta'
+select avatarzinho, roupa from public.escola_salvar_avatarzinho('feminino-07', 'vestido-gala');
 select carta_aberta_em is not null as abriu from public.escola_abrir_carta();
 
 \echo '5. ERRO ESPERADO: avatarzinho com nome estranho'
 select avatarzinho from public.escola_salvar_avatarzinho('../../etc');
+
+\echo '5b. ERRO ESPERADO: customizado com peça desconhecida'
+select avatarzinho from public.escola_salvar_avatarzinho('custom', null, '{"cabelo": "curto", "script": "x"}');
+
+\echo '5c. O customizado guarda as peças e esquece a roupa pronta'
+select avatarzinho, roupa, avatar_custom from public.escola_salvar_avatarzinho('custom', 'vestido-gala', '{"cabelo": "cachos", "cor": 2, "pele": 1, "roupa": 3, "detalhe": "oculos"}');
 
 \echo '6. Sem dados de estudo, as respostas decidem (pair)'
 select casa from public.escola_escolher_casa(array['pair', 'pair', 'recursao']);

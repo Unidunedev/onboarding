@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { useFicha, useTurma, type Turma } from "@/escola/api";
 import { Avatarzinho } from "@/escola/avatarzinhos";
+import { aparenciaDe } from "@/escola/vestuario";
 import { CASAS } from "@/escola/casas";
 import { PassaroDePapel } from "@/escola/cenario";
 import { AvisoDeErro, Carregando, Palco, PrecisaEntrar, nomeDe, rostoDe } from "@/escola/comum";
@@ -63,7 +64,10 @@ function LadoDeFora() {
     .filter((a): a is Turma[number] & { casa: NonNullable<Turma[number]["casa"]> } => !!a.casa)
     .slice(0, 3)
     .map((a) => `${nomeDe(a.github)} abriu a carta e entrou para a ${CASAS[a.casa].nome}.`);
-  const pessoas = [...aquiFora, { github: ficha.github, avatarzinho: ficha.avatarzinho, eu: true }];
+  const pessoas = [
+    ...aquiFora.map((a) => ({ github: a.github, aparencia: aparenciaDe(a), eu: false })),
+    { github: ficha.github, aparencia: aparenciaDe(ficha), eu: true },
+  ];
 
   return (
     <Palco className="escola-palco--fora" rotulo="Do lado de fora do castelo">
@@ -183,7 +187,7 @@ function LadoDeFora() {
 
           {pessoas.map((p, i) => {
             const [x, y] = LUGARES[i] ?? [40 + (i % 5) * 6, 80];
-            const eu = "eu" in p;
+            const eu = p.eu;
             const lugar: [number, number] = eu ? (jaEntrou ? [74, 82] : [49, 95]) : [x, y];
             return (
               <div
@@ -195,7 +199,7 @@ function LadoDeFora() {
                   {eu ? `${nomeDe(p.github)} (você)` : nomeDe(p.github)}
                 </span>
                 <Avatarzinho
-                  id={p.avatarzinho}
+                  aparencia={p.aparencia}
                   rosto={rostoDe(p.github)}
                   altura={eu ? 150 : 128}
                   className={eu ? "" : "escola-respira"}

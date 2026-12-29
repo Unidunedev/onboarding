@@ -67,6 +67,8 @@ describe("o caminho da escola", () => {
     usuario: "u",
     github: "cleh",
     avatarzinho: null,
+    roupa: null,
+    avatar_custom: null,
     carta_aberta_em: null,
     casa: null,
     leitura: null,
