@@ -122,10 +122,14 @@ export function BonecoCustom({
   return (
     <svg viewBox="0 -24 120 204" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <path d={c.atras} fill={cabelo} {...s} />
-      <rect x={45} y={140} width={12} height={27} rx={5} fill="#3b3f5c" {...s} />
-      <rect x={63} y={140} width={12} height={27} rx={5} fill="#3b3f5c" {...s} />
-      <ellipse cx={49} cy={168} rx={9} ry={5} fill={TRACO} />
-      <ellipse cx={71} cy={168} rx={9} ry={5} fill={TRACO} />
+      <g className="avatarzinho-perna">
+        <rect x={45} y={140} width={12} height={27} rx={5} fill="#3b3f5c" {...s} />
+        <ellipse cx={49} cy={168} rx={9} ry={5} fill={TRACO} />
+      </g>
+      <g className="avatarzinho-perna avatarzinho-perna--oposta">
+        <rect x={63} y={140} width={12} height={27} rx={5} fill="#3b3f5c" {...s} />
+        <ellipse cx={71} cy={168} rx={9} ry={5} fill={TRACO} />
+      </g>
       {["M38 112 C28 120 25 132 28 142", "M82 112 C92 120 95 132 92 142"].map((d) => (
         <g key={d}>
           <path d={d} fill="none" stroke={TRACO} strokeWidth={15} strokeLinecap="round" />

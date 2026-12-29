@@ -70,25 +70,24 @@ export function usePassos(destino: Piso, ocupado: (c: number, r: number) => bool
   const [dc, dr] = destino;
   useEffect(() => {
     const caminho = caminhoNaGrade(atual.current, [dc, dr], ocupadoRef.current);
-    if (!caminho.length) return;
     let i = 0;
     let relogio = 0;
-    setAndando(true);
     const passo = () => {
-      const proximo = caminho[i]!;
+      const proximo = caminho[i];
+      if (!proximo) {
+        setAndando(false);
+        return;
+      }
+      setAndando(true);
       const virar = ladoNaTela(atual.current, proximo);
       if (virar) setLado(virar);
       atual.current = proximo;
       setAgora(proximo);
       i += 1;
-      if (i >= caminho.length) {
-        window.clearInterval(relogio);
-        window.setTimeout(() => setAndando(false), PASSO_MS);
-      }
+      relogio = window.setTimeout(passo, PASSO_MS);
     };
-    relogio = window.setInterval(passo, PASSO_MS);
     passo();
-    return () => window.clearInterval(relogio);
+    return () => window.clearTimeout(relogio);
   }, [dc, dr]);
   return { agora, lado, andando };
 }

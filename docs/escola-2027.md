@@ -40,6 +40,14 @@ O corpo é montado no navegador: a máscara de pele tingida no tom do rosto e a 
 (`src/escola/vestuario.ts`, mesma conta da prévia do vestuário). Uma textura por combinação,
 reaproveitada. Em cima vão a cabeça, o anel da casa no chão e o brasão no crachá (292,426).
 
+**Pescoço e gola.** Nas roupas de gola fechada, o pescoço abaixo da gola vai para baixo da
+roupa e só aparece dentro da boca da gola (`neckOpening` no `encaixe.json`, uma elipse).
+Assim um pescoço mais grosso que a gola não cobre o colarinho. A máscara do pescoço de cada
+rosto fica em `pescocos/<id>.png`. Depois de um rosto ou uma roupa nova, rode
+`python3 scripts/plaza-pescocos.py src/assets/plaza` (precisa de `numpy` e `pillow`) e confira:
+roupa sem `neckOpening` é gola aberta (o rosto fica inteiro por cima, como antes), e rosto sem
+máscara também fica inteiro por cima. Os números da elipse podem ser ajustados à mão.
+
 ## As casas
 
 Cores, lemas e as perguntas da xícara: `src/escola/casas.ts`. Brasões: `src/escola/brasao.tsx`.

@@ -22,7 +22,7 @@ import {
   nomeDe,
   rostoDe,
 } from "@/escola/comum";
-import { CABECAS, ROUPAS, aparenciaDe, type Aparencia } from "@/escola/vestuario";
+import { CABECAS, ROUPAS, aparenciaDe, sugestaoDeCabeca, type Aparencia } from "@/escola/vestuario";
 import { useConta } from "@/lib/conta/conta";
 import { pageHead } from "@/lib/community";
 import type { EscolaAvatarCustom, EscolaFicha } from "@/lib/database.types";
@@ -67,7 +67,7 @@ function Escolha({ ficha }: { ficha: EscolaFicha }) {
   const conta = useConta();
   const navigate = useNavigate();
   const avatarDaMatricula = avatarDoOnboarding(ficha.github);
-  const sugerido = avatarzinhoDoAvatar(avatarDaMatricula);
+  const sugerido = sugestaoDeCabeca(ficha.github, avatarzinhoDoAvatar(avatarDaMatricula));
   const nome = nomeDe(ficha.github, conta.fase === "dentro" ? conta.conta.nome : undefined);
   const [aparencia, setAparencia] = useState<Aparencia>(() => aparenciaInicial(ficha, sugerido));
   // O que a pessoa montou em cada aba fica guardado ao trocar de aba.

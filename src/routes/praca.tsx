@@ -3,12 +3,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { X } from "lucide-react";
 
+import claustro from "@/assets/escola/claustro-da-praca.jpg";
+import texturaDoPatio from "@/assets/escola/pedra-do-patio.jpg";
 import { CAMINHO_DO_PASSO, proximoPasso, useFicha, usePlacar, useTurma } from "@/escola/api";
 import { Avatarzinho } from "@/escola/avatarzinhos";
 import { Brasao } from "@/escola/brasao";
 import { CASAS, ORDEM_DAS_CASAS, ehCasa } from "@/escola/casas";
 import { PassaroDePapel } from "@/escola/cenario";
-import { useEhCelular, usePassos } from "@/escola/movimento";
+import { LADO, useEhCelular, usePassos } from "@/escola/movimento";
 import { aparenciaDe, type Aparencia } from "@/escola/vestuario";
 import { AvisoDeErro, Carregando, Palco, PrecisaEntrar, nomeDe, rostoDe } from "@/escola/comum";
 import { Conversa } from "@/escola/conversa";
@@ -40,19 +42,19 @@ type Presente = {
 const OX = 450;
 const OY = 150;
 const P = (c: number, r: number): [number, number] => [OX + (c - r) * 32, OY + (c + r) * 16];
-const ZONA = (c: number, r: number): EscolaCasa | null => {
-  if (c >= 2 && c <= 4 && r >= 1 && r <= 2) return "deploy";
-  if (c >= 8 && c <= 10 && r >= 1 && r <= 2) return "pair";
-  if (r >= 2 && r <= 4 && c >= 1 && c <= 2) return "recursao";
-  if (r >= 8 && r <= 10 && c >= 1 && c <= 2) return "forca";
-  return null;
-};
-const TAPETE: Record<EscolaCasa, string> = {
-  deploy: "#4a2d36",
-  pair: "#4a4330",
-  forca: "#33452f",
-  recursao: "#26365f",
-};
+const TAPETES = [
+  { c: 2, r: 1, w: 3, h: 2, cor: "#673b49", borda: "#d99a77" },
+  { c: 8, r: 1, w: 3, h: 2, cor: "#5b4d2f", borda: "#d8b872" },
+  { c: 1, r: 3.5, w: 2, h: 3, cor: "#304b6a", borda: "#9ab6dc" },
+  { c: 1, r: 8, w: 2, h: 3, cor: "#3e553c", borda: "#b6cb81" },
+];
+const retanguloNoPiso = (c: number, r: number, w: number, h: number) =>
+  [P(c, r), P(c + w, r), P(c + w, r + h), P(c, r + h)].map((p) => p.join(",")).join(" ");
+const PISOS = Array.from({ length: LADO * LADO }, (_, indice) => {
+  const c = indice % LADO;
+  const r = Math.floor(indice / LADO);
+  return { c, r, pontos: retanguloNoPiso(c, r, 1, 1) };
+});
 const OCUPADO = (c: number, r: number) => c >= 5 && c <= 6 && r >= 5 && r <= 6;
 const BANDEIRAS: [EscolaCasa, number, number][] = [
   ["deploy", 2.5, 0],
@@ -241,23 +243,6 @@ function Praca({ ficha }: { ficha: EscolaFicha & { casa: EscolaCasa } }) {
     return [{ ...meuEstado.current, c: eu[0], r: eu[1], discreto }, ...outros];
   }, [presentes, ficha.github, eu, discreto]);
 
-  const pisos = useMemo(() => {
-    const lista: { c: number; r: number; pontos: string; cor: string }[] = [];
-    for (let r = 0; r < 12; r++)
-      for (let c = 0; c < 12; c++) {
-        const z = ZONA(c, r);
-        lista.push({
-          c,
-          r,
-          pontos: [P(c, r), P(c + 1, r), P(c + 1, r + 1), P(c, r + 1)]
-            .map((p) => p.join(","))
-            .join(" "),
-          cor: z ? TAPETE[z] : (c + r) % 2 ? "#262b4e" : "#2b3157",
-        });
-      }
-    return lista;
-  }, []);
-
   const dados = (github: string) => turma?.find((a) => a.github === github);
   const sel = selecionado ? todos.find((p) => p.github === selecionado) : null;
   const selTurma = selecionado ? dados(selecionado) : null;
@@ -268,6 +253,7 @@ function Praca({ ficha }: { ficha: EscolaFicha & { casa: EscolaCasa } }) {
       <div className="praca">
         <div className="praca-rolagem" ref={rolagem}>
           <section className="praca-cena" aria-label="A Praça, vista de cima">
+            <img className="praca-claustro" src={claustro} alt="" draggable={false} />
             <svg
               className="praca-chao"
               viewBox="0 0 900 640"
@@ -275,16 +261,101 @@ function Praca({ ficha }: { ficha: EscolaFicha & { casa: EscolaCasa } }) {
               role="group"
               aria-label="Chão da Praça: toque num piso para andar"
             >
-              <polygon points={`66,342 450,534 450,578 66,386`} fill="#1a1f3e" />
-              <polygon points={`450,534 834,342 834,386 450,578`} fill="#151935" />
-              {pisos.map((t) => (
+              <defs>
+                <pattern
+                  id="praca-lajedo"
+                  width="512"
+                  height="512"
+                  patternUnits="userSpaceOnUse"
+                  patternTransform="matrix(.8 .4 -.8 .4 450 150)"
+                >
+                  <image id="praca-pedra" href={texturaDoPatio} width="256" height="256" />
+                  <use href="#praca-pedra" transform="translate(512 0) scale(-1 1)" />
+                  <use href="#praca-pedra" transform="translate(0 512) scale(1 -1)" />
+                  <use href="#praca-pedra" transform="translate(512 512) scale(-1 -1)" />
+                </pattern>
+                <linearGradient id="praca-mureta" x2="0%" y2="100%">
+                  <stop stopColor="#353744" />
+                  <stop offset="1" stopColor="#151a2b" />
+                </linearGradient>
+                <linearGradient id="praca-sombra-do-piso" x2="0%" y2="100%">
+                  <stop stopColor="#182039" stopOpacity=".08" />
+                  <stop offset="1" stopColor="#151e34" stopOpacity=".53" />
+                </linearGradient>
+                <radialGradient id="praca-luz-do-patio">
+                  <stop stopColor="#f6bb72" stopOpacity=".31" />
+                  <stop offset="1" stopColor="#f6bb72" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <g pointerEvents="none" aria-hidden="true">
+                <path d="M66 342 450 534 834 342v17L450 551 66 359Z" fill="url(#praca-mureta)" />
+                <path
+                  d="M66 349 450 541 834 349"
+                  fill="none"
+                  stroke="#b19e82"
+                  strokeOpacity=".24"
+                />
+                <polygon points="450,150 834,342 450,534 66,342" fill="#404659" />
+                <polygon
+                  points="450,150 834,342 450,534 66,342"
+                  fill="url(#praca-lajedo)"
+                  opacity=".82"
+                />
+                <polygon
+                  points="450,150 834,342 450,534 66,342"
+                  fill="url(#praca-sombra-do-piso)"
+                  stroke="#bbb09a"
+                  strokeOpacity=".5"
+                  strokeWidth="2"
+                />
+                <ellipse cx="450" cy="228" rx="190" ry="75" fill="url(#praca-luz-do-patio)" />
+                {TAPETES.map(({ c, r, w, h, cor, borda }) => (
+                  <g key={cor}>
+                    <polygon
+                      points={retanguloNoPiso(c, r, w, h)}
+                      fill={cor}
+                      fillOpacity=".82"
+                      stroke="#111822"
+                      strokeOpacity=".65"
+                      strokeWidth="3"
+                    />
+                    <polygon
+                      points={retanguloNoPiso(c + 0.15, r + 0.15, w - 0.3, h - 0.3)}
+                      fill="none"
+                      stroke={borda}
+                      strokeOpacity=".64"
+                      strokeWidth="1.5"
+                    />
+                  </g>
+                ))}
+                <ellipse
+                  cx="450"
+                  cy="360"
+                  rx="115"
+                  ry="51"
+                  fill="#222d3a"
+                  fillOpacity=".48"
+                  stroke="#c1ab82"
+                  strokeOpacity=".69"
+                  strokeWidth="2"
+                />
+                <ellipse
+                  cx="450"
+                  cy="360"
+                  rx="104"
+                  ry="44"
+                  fill="none"
+                  stroke="#d6bd90"
+                  strokeOpacity=".4"
+                  strokeDasharray="6 5"
+                />
+              </g>
+              {PISOS.map((t) => (
                 <polygon
                   key={`${t.c}-${t.r}`}
                   className="praca-piso"
                   points={t.pontos}
-                  fill={t.cor}
-                  stroke="#1b2044"
-                  strokeWidth={1}
+                  fill="transparent"
                   onClick={() => {
                     if (OCUPADO(t.c, t.r)) setAviso("Ali é a Xícara Seletora. Dá a volta nela.");
                     else setEu([t.c, t.r]);
@@ -709,7 +780,7 @@ function AlunoNaPraca({
   return (
     <button
       type="button"
-      className={`praca-aluno ${souEu ? "praca-aluno--eu" : ""} ${andando ? "praca-aluno--andando" : ""}`}
+      className={`praca-aluno ${souEu ? "praca-aluno--eu" : ""}`}
       style={{
         left: `${(x / 900) * 100}%`,
         top: `${(y / 640) * 100}%`,
@@ -724,9 +795,13 @@ function AlunoNaPraca({
         <span className="praca-online" />
         {souEu ? `${nomeDe(p.github)} (você)` : nomeDe(p.github)}
       </span>
-      <span className={`praca-corpo ${lado === "esquerda" ? "praca-corpo--esquerda" : ""}`}>
-        <Avatarzinho aparencia={p.aparencia} rosto={rostoDe(p.github)} altura={96} casa={p.casa} />
-      </span>
+      <Avatarzinho
+        aparencia={p.aparencia}
+        rosto={rostoDe(p.github)}
+        altura={96}
+        casa={p.casa}
+        movimento={{ lado, andando }}
+      />
     </button>
   );
 }

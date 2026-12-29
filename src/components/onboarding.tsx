@@ -22,7 +22,8 @@ import {
   sair as sairDaConta,
   useConta,
 } from "@/lib/conta/conta";
-import { CeuEstrelado, Castelo, PassaroDePapel } from "@/escola/cenario";
+import portaoFechado from "@/assets/escola/portao-fechado.jpg";
+import { PassaroDePapel } from "@/escola/cenario";
 import { marcarMatricula } from "@/escola/api";
 import { lerIntencao, guardarIntencao } from "@/escola/intencao";
 import { buscarMembro, entrarComo } from "@/lib/identidade";
@@ -92,9 +93,13 @@ function Portao({ onStart }: { onStart: (github?: string) => void }) {
   };
   return (
     <section className="portao" aria-labelledby="portao-titulo">
-      <CeuEstrelado />
-      <div className="portao-lua" aria-hidden="true" />
-      <Castelo className="portao-castelo" />
+      <img
+        className="portao-arte"
+        src={portaoFechado}
+        alt=""
+        fetchPriority="high"
+        draggable={false}
+      />
       <span className="portao-passaro portao-passaro--1" aria-hidden="true">
         <PassaroDePapel comCarta />
       </span>

@@ -548,31 +548,38 @@ h2,
   );
   color: #e9e4f5;
 }
+/* A arte do castelo de portão fechado; à esquerda escurece para o texto ler bem. */
+.portao-arte {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 100%;
+  user-select: none;
+  pointer-events: none;
+}
+.portao::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgba(11, 15, 38, 0.94) 0%,
+    rgba(11, 15, 38, 0.82) 30%,
+    rgba(11, 15, 38, 0.28) 58%,
+    rgba(11, 15, 38, 0) 75%
+  );
+}
 .portao::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
   height: 22%;
   z-index: -1;
-  background: linear-gradient(180deg, transparent, #0b0f26 60%);
-}
-.portao-lua {
-  position: absolute;
-  right: 12%;
-  top: 9%;
-  z-index: -1;
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  background: var(--pergaminho);
-  box-shadow: 0 0 0 70px rgba(243, 230, 200, 0.05);
-}
-.portao-castelo {
-  position: absolute;
-  right: 4%;
-  bottom: 0;
-  z-index: -1;
-  width: min(48vw, 640px);
+  background: linear-gradient(180deg, transparent, #0b0f26 92%);
 }
 .portao-passaro {
   position: absolute;
@@ -637,10 +644,16 @@ h2,
   color: var(--foreground);
 }
 @media (max-width: 900px) {
-  .portao-castelo {
-    opacity: 0.35;
-    width: 90vw;
-    right: -10vw;
+  .portao-arte {
+    object-position: 76% 100%;
+  }
+  .portao::before {
+    background: linear-gradient(
+      180deg,
+      rgba(11, 15, 38, 0.9) 0%,
+      rgba(11, 15, 38, 0.78) 60%,
+      rgba(11, 15, 38, 0.55) 100%
+    );
   }
 }
 .final-escola {
@@ -691,6 +704,71 @@ h2,
   border-radius: 50%;
   opacity: 0.7;
   filter: blur(1px);
+}
+
+.avatarzinho-atlas {
+  visibility: hidden;
+  background-repeat: no-repeat;
+  background-size: 500% 200%;
+  background-position-y: 0%;
+}
+.avatarzinho[data-esquerda] .avatarzinho-atlas {
+  background-position-y: 100%;
+}
+.avatarzinho[data-esquerda]
+  :is(.avatarzinho-corpo, .avatarzinho-rosto, .avatarzinho-provisorio, .avatarzinho-custom) {
+  scale: -1 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .avatarzinho[data-atlas] .avatarzinho-corpo {
+    visibility: hidden;
+  }
+  .avatarzinho[data-atlas] .avatarzinho-atlas {
+    visibility: visible;
+    animation: avz-passos 440ms steps(1, end) infinite;
+  }
+  .avatarzinho[data-atlas] :is(.avatarzinho-rosto, .avatarzinho-brasao) {
+    animation: avz-passo-tronco 440ms steps(1, end) infinite;
+  }
+  .avatarzinho[data-andando] .avatarzinho-perna {
+    animation: avz-passo-perna 440ms ease-in-out infinite;
+  }
+  .avatarzinho[data-andando] .avatarzinho-perna--oposta {
+    animation-delay: -220ms;
+  }
+}
+@keyframes avz-passos {
+  0% {
+    background-position-x: 25%;
+  }
+  25% {
+    background-position-x: 50%;
+  }
+  50% {
+    background-position-x: 75%;
+  }
+  75% {
+    background-position-x: 100%;
+  }
+}
+@keyframes avz-passo-tronco {
+  0%,
+  50% {
+    translate: 0;
+  }
+  25%,
+  75% {
+    translate: 0 -1%;
+  }
+}
+@keyframes avz-passo-perna {
+  0%,
+  100% {
+    translate: -3px 0;
+  }
+  50% {
+    translate: 3px -4px;
+  }
 }
 
 .avz {
@@ -920,9 +998,9 @@ h2,
 }
 .fora {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 330px;
-  gap: 20px;
-  max-width: 1400px;
+  grid-template-columns: minmax(0, 1fr) clamp(255px, 23vw, 320px);
+  gap: clamp(14px, 1.6vw, 24px);
+  max-width: 1560px;
   margin: 0 auto;
 }
 .fora-cena {
@@ -930,48 +1008,55 @@ h2,
   aspect-ratio: 16 / 9;
   border-radius: 24px;
   overflow: hidden;
-  background: linear-gradient(180deg, #151a3a, #10142c);
-  border: 1px solid #2c3361;
+  background: #131c33;
+  box-shadow:
+    inset 0 0 0 1px #7f7b9b44,
+    0 18px 44px #06091557;
 }
+.fora-arte,
 .fora-fundo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  pointer-events: none;
 }
-.fora-porta {
-  transition: transform 1.4s ease 0.4s;
-  transform-box: view-box;
+.fora-arte {
+  display: block;
 }
-.fora-porta--aberta-e {
-  transform-origin: 864px 590px;
-  transform: scaleX(0.12);
+.fora-arte--fechada {
+  transition: opacity 700ms ease;
 }
-.fora-porta--aberta-d {
-  transform-origin: 1036px 590px;
-  transform: scaleX(0.12);
+.fora-cena[data-portao-aberto="true"] .fora-arte--fechada {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fora-arte--fechada {
+    transition: none;
+  }
 }
 .fora-carta {
   position: absolute;
-  left: 70.5%;
-  top: 30%;
-  z-index: 50;
+  top: 54%;
+  z-index: 100;
   display: grid;
   justify-items: center;
-  gap: 2px;
+  gap: 4px;
+  translate: -50% -50%;
   text-decoration: none;
 }
 .fora-carta--aberta {
-  top: 60%;
-  left: 66%;
+  top: 57%;
 }
 .fora-carta-rotulo {
-  padding: 2px 8px;
+  padding: 4px 10px;
+  border: 1px solid #d8af6670;
   border-radius: 999px;
   background: rgba(11, 15, 34, 0.8);
   font-size: 12.5px;
   font-weight: 700;
   color: var(--ouro-claro);
+  white-space: nowrap;
 }
 .fora-pessoa {
   position: absolute;
@@ -1011,6 +1096,9 @@ h2,
   font-size: clamp(16px, 1.8vw, 24px);
   line-height: 1.3;
   color: var(--pergaminho);
+  text-shadow:
+    0 1px 8px #071020,
+    0 2px 20px #071020;
 }
 @media (max-width: 980px) {
   .fora {
@@ -1547,26 +1635,38 @@ h2,
 }
 .praca {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 24px;
-  max-width: 1400px;
+  grid-template-columns: minmax(0, 1fr) clamp(255px, 23vw, 320px);
+  gap: clamp(14px, 1.6vw, 24px);
+  max-width: 1560px;
   margin: 0 auto;
 }
 .praca-cena {
   position: relative;
   aspect-ratio: 900 / 640;
+  border-radius: 24px;
 }
+.praca-claustro,
 .praca-chao {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
+.praca-claustro {
+  display: block;
+  object-fit: cover;
+  border-radius: inherit;
+  pointer-events: none;
+  filter: saturate(0.78) brightness(0.82);
+  mask-image: linear-gradient(#000 75%, transparent 100%);
+}
 .praca-piso {
   cursor: pointer;
 }
-.praca-piso:hover {
-  fill: #3a4176;
+@media (hover: hover) {
+  .praca-piso:hover {
+    fill: #ffe0a728;
+  }
 }
 .praca-passaro {
   position: absolute;
@@ -1666,8 +1766,8 @@ h2,
   background: none;
   transform: translate(-50%, -96%);
   transition:
-    left 1.1s linear,
-    top 1.1s linear,
+    left 230ms linear,
+    top 230ms linear,
     opacity 0.3s;
   cursor: pointer;
 }
@@ -2031,38 +2131,6 @@ h2,
   margin-bottom: 18px;
 }
 
-/* ------------------------------------------------------------ andar na Praça */
-.praca-aluno {
-  transition:
-    left 230ms linear,
-    top 230ms linear,
-    opacity 0.3s !important;
-}
-.praca-corpo {
-  display: block;
-  transition: transform 0.15s ease;
-}
-.praca-corpo--esquerda {
-  transform: scaleX(-1);
-}
-.praca-aluno--andando .praca-corpo > .avatarzinho {
-  animation: praca-passo 230ms ease-in-out infinite;
-}
-@keyframes praca-passo {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .praca-aluno--andando .praca-corpo > .avatarzinho {
-    animation: none;
-  }
-}
-
 /* ------------------------------------------------- a conversa minimizada */
 .conversa-bolinha {
   position: fixed;
@@ -2154,7 +2222,12 @@ h2,
     min-width: 680px;
   }
   .fora-cena {
-    min-width: 760px;
+    /* mais alto no celular: a arte do castelo ocupa a tela e rola para os lados */
+    min-width: 960px;
+  }
+  .portao-passaro--1,
+  .portao-passaro--2 {
+    display: none;
   }
   .praca-dica {
     display: none;

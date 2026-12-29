@@ -1,14 +1,77 @@
 import { describe, expect, it } from "vitest";
 
-import { CABECAS, ROUPAS, aparenciaDe, fatorDaPele, tingirPele } from "./vestuario";
+import {
+  CABECAS,
+  ROUPAS,
+  aparenciaDe,
+  fatorDaPele,
+  separarPescoco,
+  sugestaoDeCabeca,
+  tingirPele,
+} from "./vestuario";
 import { pecasValidas } from "./boneco-custom";
 
 describe("o vestuário da Praça", () => {
   it("lê os rostos e as roupas do encaixe.json", () => {
     expect(CABECAS.map((c) => c.id)).toEqual(expect.arrayContaining(["ive-demo", "cleidson-demo"]));
     expect(ROUPAS.map((r) => r.id)).toEqual(
-      expect.arrayContaining(["uniforme-neutro", "vestido-gala", "verao-brasileiro"]),
+      expect.arrayContaining([
+        "uniforme-neutro",
+        "vestido-gala",
+        "verao-brasileiro",
+        "vestido-rubi",
+        "vestido-aurora",
+        "vestido-luar",
+        "vestido-flor-de-cha",
+        "casa-verde-preto",
+        "casa-vermelho-preto",
+        "casa-azul-preto",
+        "casa-dourado-preto",
+      ]),
     );
+    expect(CABECAS).toHaveLength(23);
+    expect(ROUPAS.every((r) => r.caminhada)).toBe(true);
+    expect(ROUPAS.find((r) => r.id === "vestido-rubi")?.caminhada?.mascara).toBeTruthy();
+  });
+
+  it("sabe quais golas são fechadas e quais rostos têm o pescoço separado", () => {
+    const abertas = ROUPAS.filter((r) => !r.boca).map((r) => r.id);
+    expect(abertas).toEqual(["uniforme-neutro", "vestido-gala", "verao-brasileiro"]);
+    expect(CABECAS.filter((c) => !c.pescoco).map((c) => c.id)).toEqual(["bruna"]);
+  });
+
+  it("põe o pescoço por baixo da roupa, menos dentro da boca da gola", () => {
+    // 5 × 4 pixels; a gola começa na linha 1 e a boca é o pixel do meio da linha 2.
+    const largura = 5;
+    const rosto = new Uint8ClampedArray(5 * 4 * 4).fill(200);
+    const mascara = new Uint8ClampedArray(5 * 4 * 4);
+    for (const [x, y] of [
+      [2, 0], // acima da gola: fica no rosto
+      [1, 1],
+      [2, 2], // dentro da boca: fica no rosto
+      [3, 3],
+    ] as const)
+      mascara[(y * largura + x) * 4 + 3] = 255;
+    const baixo = separarPescoco(rosto, mascara, largura, { cx: 2, cy: 2, rx: 0.5, ry: 0.5 }, 1);
+    const opaco = (px: Uint8ClampedArray, x: number, y: number) => px[(y * largura + x) * 4 + 3]!;
+    expect([
+      opaco(rosto, 2, 0),
+      opaco(rosto, 2, 2),
+      opaco(rosto, 1, 1),
+      opaco(rosto, 3, 3),
+    ]).toEqual([200, 200, 0, 0]);
+    expect([
+      opaco(baixo, 1, 1),
+      opaco(baixo, 3, 3),
+      opaco(baixo, 2, 2),
+      opaco(baixo, 0, 0),
+    ]).toEqual([200, 200, 0, 0]);
+  });
+
+  it("sugere rostos pessoais distintos para duas pessoas com o mesmo avatar da matrícula", () => {
+    expect(sugestaoDeCabeca("LEALEMANUELLE752-CRYPTO", "feminino-01")).toBe("emanuelle");
+    expect(sugestaoDeCabeca("raynaracabral", "feminino-01")).toBe("raynara");
+    expect(sugestaoDeCabeca("outra-pessoa", "feminino-01")).toBe("feminino-01");
   });
 
   it("tinge a pele com a mesma conta da prévia", () => {

@@ -1,34 +1,370 @@
 {
   "rig": "humano-v1",
-  "frame": { "width": 512, "height": 768 },
+  "frame": {
+    "width": 512,
+    "height": 768
+  },
   "anchors": {
-    "gola": { "x": 256, "y": 336 },
-    "fimDoPescoco": { "x": 256, "y": 366 },
-    "chao": { "x": 256, "y": 767 },
-    "cracha": { "x": 292, "y": 426 }
+    "gola": {
+      "x": 256,
+      "y": 336
+    },
+    "fimDoPescoco": {
+      "x": 256,
+      "y": 366
+    },
+    "chao": {
+      "x": 256,
+      "y": 767
+    },
+    "cracha": {
+      "x": 292,
+      "y": 426
+    }
   },
   "heads": [
-    { "id": "ive-demo", "name": "Íve", "path": "cabecas/ive-demo.png", "skinBase": "#e8a673" },
-    { "id": "cleidson-demo", "name": "Cleidson", "path": "cabecas/cleidson-demo.png", "skinBase": "#b5764c" }
+    {
+      "id": "ive-demo",
+      "name": "Íve",
+      "path": "cabecas/ive-demo.png",
+      "skinBase": "#e8a673",
+      "github": "ivella01"
+    },
+    {
+      "id": "cleidson-demo",
+      "name": "Cleidson",
+      "path": "cabecas/cleidson-demo.png",
+      "skinBase": "#b5764c",
+      "github": "clehdev"
+    },
+    {
+      "id": "emanuelle",
+      "name": "Emanuelle",
+      "path": "cabecas/emanuelle.png",
+      "skinBase": "#edaa80",
+      "github": "lealemanuelle752-crypto"
+    },
+    {
+      "id": "kedma",
+      "name": "Kedma",
+      "path": "cabecas/kedma.png",
+      "skinBase": "#e2a879",
+      "github": "kedmafonseca"
+    },
+    {
+      "id": "joy",
+      "name": "Joy",
+      "path": "cabecas/joy.png",
+      "skinBase": "#d69971",
+      "github": "joynealex-create"
+    },
+    {
+      "id": "leedev",
+      "name": "LeeDev",
+      "path": "cabecas/leedev.png",
+      "skinBase": "#dfa779",
+      "github": "leegzmesdev"
+    },
+    {
+      "id": "yasmim",
+      "name": "Yasmim",
+      "path": "cabecas/yasmim.png",
+      "skinBase": "#d49870"
+    },
+    {
+      "id": "pablo",
+      "name": "Pablo",
+      "path": "cabecas/pablo.png",
+      "skinBase": "#d69c77"
+    },
+    {
+      "id": "katherine",
+      "name": "Katherine",
+      "path": "cabecas/katherine.png",
+      "skinBase": "#e5b38a"
+    },
+    {
+      "id": "aline",
+      "name": "Aline",
+      "path": "cabecas/aline.png",
+      "skinBase": "#edba92"
+    },
+    {
+      "id": "raynara",
+      "name": "Raynara",
+      "path": "cabecas/raynara.png",
+      "skinBase": "#e5ab83",
+      "github": "raynaracabral"
+    },
+    {
+      "id": "jusy",
+      "name": "Jusy",
+      "path": "cabecas/jusy.png",
+      "skinBase": "#d49e76"
+    },
+    {
+      "id": "nagoya",
+      "name": "Nagoya",
+      "path": "cabecas/nagoya.png",
+      "skinBase": "#e2a17c"
+    },
+    {
+      "id": "analia",
+      "name": "Anália",
+      "path": "cabecas/analia.png",
+      "skinBase": "#c99269",
+      "github": "nyxcode-01"
+    },
+    {
+      "id": "mandhynha",
+      "name": "Mandhynha",
+      "path": "cabecas/mandhynha.png",
+      "skinBase": "#d89971",
+      "github": "amandaassis88"
+    },
+    {
+      "id": "sabrina",
+      "name": "Sabrina",
+      "path": "cabecas/sabrina.png",
+      "skinBase": "#cf926e",
+      "github": "sabrina-lima"
+    },
+    {
+      "id": "mario",
+      "name": "Mário",
+      "path": "cabecas/mario.png",
+      "skinBase": "#e9ab7e",
+      "github": "mariosgj"
+    },
+    {
+      "id": "fernanda",
+      "name": "Fernanda",
+      "path": "cabecas/fernanda.png",
+      "skinBase": "#e5ab81",
+      "github": "fernandalimatech"
+    },
+    {
+      "id": "bruna",
+      "name": "Bruna",
+      "path": "cabecas/bruna.png",
+      "skinBase": "#ce966d",
+      "github": "brunnalimadev"
+    },
+    {
+      "id": "jorge",
+      "name": "Jorge",
+      "path": "cabecas/jorge.png",
+      "skinBase": "#c7956e",
+      "github": "jorgeduardobit"
+    },
+    {
+      "id": "natalia",
+      "name": "Natália",
+      "path": "cabecas/natalia.png",
+      "skinBase": "#d59a74",
+      "github": "codingwithnath"
+    },
+    {
+      "id": "micael",
+      "name": "Micael",
+      "path": "cabecas/micael.png",
+      "skinBase": "#d09971",
+      "github": "micaellucca"
+    },
+    {
+      "id": "kaka-lopes",
+      "name": "Kaka Lopes",
+      "path": "cabecas/kaka-lopes.png",
+      "skinBase": "#d6a27a",
+      "github": "kakalpdev"
+    }
   ],
   "outfits": [
     {
       "id": "uniforme-neutro",
       "name": "Uniforme neutro",
       "clothes": "roupas/uniforme-neutro.png",
-      "skinMask": "mascaras-pele/uniforme-neutro.png"
+      "skinMask": "mascaras-pele/uniforme-neutro.png",
+      "walk": {
+        "clothes": "caminhada/uniforme-neutro.png",
+        "skinMask": "caminhada/uniforme-neutro-pele.png"
+      }
     },
     {
       "id": "vestido-gala",
       "name": "Vestido de gala",
       "clothes": "roupas/vestido-gala.png",
-      "skinMask": "mascaras-pele/vestido-gala.png"
+      "skinMask": "mascaras-pele/vestido-gala.png",
+      "walk": {
+        "clothes": "caminhada/vestido-gala.png",
+        "skinMask": "caminhada/vestido-gala-pele.png"
+      }
     },
     {
       "id": "verao-brasileiro",
       "name": "Verão brasileiro",
       "clothes": "roupas/verao-brasileiro.png",
-      "skinMask": "mascaras-pele/verao-brasileiro.png"
+      "skinMask": "mascaras-pele/verao-brasileiro.png",
+      "walk": {
+        "clothes": "caminhada/verao-brasileiro.png",
+        "skinMask": "caminhada/verao-brasileiro-pele.png"
+      }
+    },
+    {
+      "id": "vestido-aurora",
+      "name": "Vestido Aurora",
+      "clothes": "roupas/vestido-aurora.png",
+      "walk": {
+        "clothes": "caminhada/vestido-aurora.png"
+      },
+      "neckOpening": {
+        "cx": 256,
+        "cy": 341.0,
+        "rx": 19.5,
+        "ry": 5.0
+      }
+    },
+    {
+      "id": "vestido-luar",
+      "name": "Vestido Luar",
+      "clothes": "roupas/vestido-luar.png",
+      "walk": {
+        "clothes": "caminhada/vestido-luar.png"
+      },
+      "neckOpening": {
+        "cx": 256,
+        "cy": 339.5,
+        "rx": 21.0,
+        "ry": 4.5
+      }
+    },
+    {
+      "id": "vestido-flor-de-cha",
+      "name": "Vestido Flor de Chá",
+      "clothes": "roupas/vestido-flor-de-cha.png",
+      "walk": {
+        "clothes": "caminhada/vestido-flor-de-cha.png"
+      },
+      "neckOpening": {
+        "cx": 256,
+        "cy": 342.0,
+        "rx": 20.0,
+        "ry": 7.0
+      }
+    },
+    {
+      "id": "vestido-baile-encantado",
+      "name": "Vestido do baile encantado",
+      "clothes": "roupas/vestido-baile-encantado.png",
+      "walk": {
+        "clothes": "caminhada/vestido-baile-encantado.png"
+      },
+      "neckOpening": {
+        "cx": 256,
+        "cy": 341.0,
+        "rx": 21.5,
+        "ry": 6.0
+      }
+    },
+    {
+      "id": "casaco-biblioteca",
+      "name": "Casaco da biblioteca",
+      "clothes": "roupas/casaco-biblioteca.png",
+      "walk": {
+        "clothes": "caminhada/casaco-biblioteca.png"
+      },
+      "neckOpening": {
+        "cx": 256,
+        "cy": 342.5,
+        "rx": 26.0,
+        "ry": 7.5
+      }
+    },
+    {
+      "id": "avental-de-pocoes",
+      "name": "Avental de poções",
+      "clothes": "roupas/avental-de-pocoes.png",
+      "walk": {
+        "clothes": "caminhada/avental-de-pocoes.png"
+      },
+      "neckOpening": {
+        "cx": 256,
+        "cy": 342.0,
+        "rx": 26.0,
+        "ry": 7.0
+      }
+    },
+    {
+      "id": "casa-verde-preto",
+      "name": "Casa verde e preta",
+      "clothes": "roupas/casa-verde-preto.png",
+      "walk": {
+        "clothes": "caminhada/casa-verde-preto.png"
+      },
+      "neckOpening": {
+        "cx": 256,
+        "cy": 342.0,
+        "rx": 25.0,
+        "ry": 7.0
+      }
+    },
+    {
+      "id": "casa-vermelho-preto",
+      "name": "Casa vermelha e preta",
+      "clothes": "roupas/casa-vermelho-preto.png",
+      "walk": {
+        "clothes": "caminhada/casa-vermelho-preto.png"
+      },
+      "neckOpening": {
+        "cx": 256,
+        "cy": 342.5,
+        "rx": 25.5,
+        "ry": 7.5
+      }
+    },
+    {
+      "id": "casa-azul-preto",
+      "name": "Casa azul e preta",
+      "clothes": "roupas/casa-azul-preto.png",
+      "walk": {
+        "clothes": "caminhada/casa-azul-preto.png"
+      },
+      "neckOpening": {
+        "cx": 256,
+        "cy": 341.0,
+        "rx": 20.5,
+        "ry": 6.0
+      }
+    },
+    {
+      "id": "casa-dourado-preto",
+      "name": "Casa dourada e preta",
+      "clothes": "roupas/casa-dourado-preto.png",
+      "walk": {
+        "clothes": "caminhada/casa-dourado-preto.png"
+      },
+      "neckOpening": {
+        "cx": 256,
+        "cy": 342.5,
+        "rx": 23.5,
+        "ry": 7.5
+      }
+    },
+    {
+      "id": "vestido-rubi",
+      "name": "Vestido Rubi",
+      "clothes": "roupas/vestido-rubi.png",
+      "skinMask": "mascaras-pele/vestido-rubi.png",
+      "walk": {
+        "clothes": "caminhada/vestido-rubi.png",
+        "skinMask": "caminhada/vestido-rubi-pele.png"
+      },
+      "neckOpening": {
+        "cx": 256,
+        "cy": 340.5,
+        "rx": 22.0,
+        "ry": 5.5
+      }
     }
   ]
 }
