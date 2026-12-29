@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Check, LoaderCircle } from "lucide-react";
 
-import { escola, useFicha } from "@/escola/api";
+import { CAMINHO_DO_PASSO, escola, proximoPasso, useFicha } from "@/escola/api";
 import { Avatarzinho, avatarzinhoDoAvatar } from "@/escola/avatarzinhos";
 import {
   CABELOS,
@@ -82,6 +82,9 @@ function Escolha({ ficha }: { ficha: EscolaFicha }) {
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
   const temProntos = CABECAS.length > 0 && ROUPAS.length > 0;
+  // Quem já está no castelo veio só trocar o avatarzinho: volta para onde estava.
+  const trocando = !!ficha.avatarzinho && !!ficha.carta_aberta_em;
+  const destino = CAMINHO_DO_PASSO[proximoPasso({ ...ficha, avatarzinho: "salvo" }, true)];
 
   const escolherPronto = (mudanca: Partial<{ cabeca: string; roupa: string }>) => {
     const base = ultimoPronto.tipo === "pronto" ? ultimoPronto : null;
@@ -110,7 +113,7 @@ function Escolha({ ficha }: { ficha: EscolaFicha }) {
       if (aparencia.tipo === "custom")
         await escola.salvarAvatarzinho("custom", null, aparencia.pecas);
       else await escola.salvarAvatarzinho(aparencia.cabeca, aparencia.roupa, null);
-      void navigate({ to: "/la-fora" });
+      void navigate({ to: destino });
     } catch {
       setErro("Não deu para guardar agora. Tente de novo em um instante.");
       setSalvando(false);
@@ -280,7 +283,8 @@ function Escolha({ ficha }: { ficha: EscolaFicha }) {
         >
           <span className="portao-botao-titulo">
             {salvando && <LoaderCircle className="animate-spin" size={18} aria-hidden="true" />}{" "}
-            Pronto, ir até o castelo <ArrowRight size={18} aria-hidden="true" />
+            {trocando ? "Guardar e voltar" : "Pronto, ir até o castelo"}{" "}
+            <ArrowRight size={18} aria-hidden="true" />
           </span>
         </button>
       </section>

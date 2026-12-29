@@ -729,6 +729,9 @@ function Praca({ ficha }: { ficha: EscolaFicha & { casa: EscolaCasa } }) {
                   </small>
                 </span>
               </button>
+              <Link to="/avatarzinho" className="praca-trocar-avatar">
+                Trocar o meu avatarzinho
+              </Link>
             </>
           ) : (
             <Conversa

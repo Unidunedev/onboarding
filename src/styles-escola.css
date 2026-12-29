@@ -1505,6 +1505,16 @@ h2,
   font-size: 13px;
   color: var(--lavanda-2);
 }
+.praca-trocar-avatar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  color: var(--ouro-claro);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .juramento-chave {
   display: flex;
   align-items: center;
