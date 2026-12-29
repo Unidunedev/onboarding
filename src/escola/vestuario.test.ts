@@ -37,7 +37,8 @@ describe("o vestuário da Praça", () => {
   it("sabe quais golas são fechadas e quais rostos têm o pescoço separado", () => {
     const abertas = ROUPAS.filter((r) => !r.boca).map((r) => r.id);
     expect(abertas).toEqual(["uniforme-neutro", "vestido-gala", "verao-brasileiro"]);
-    expect(CABECAS.filter((c) => !c.pescoco).map((c) => c.id)).toEqual(["bruna"]);
+    // Bruna e Natália: o pescoço quase não aparece, o rosto fica inteiro por cima.
+    expect(CABECAS.filter((c) => !c.pescoco).map((c) => c.id)).toEqual(["bruna", "natalia"]);
   });
 
   it("põe o pescoço por baixo da roupa, menos dentro da boca da gola", () => {
