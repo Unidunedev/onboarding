@@ -2548,6 +2548,9 @@ h2,
   border-top-color: var(--fala-borda, var(--pergaminho));
   border-bottom: 0;
 }
+.escola-fala-nome {
+  font-weight: 700;
+}
 /* cresce com o texto até 3 linhas; o resto se lê na conversa */
 .escola-fala-texto {
   display: -webkit-box;

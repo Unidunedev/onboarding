@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 
 import type { Mensagem } from "./api";
+import { nomeDe } from "./comum";
 
 /** Quanto tempo a fala fica em cima da cabeça: mais para texto longo, com limite. */
 export function tempoDaFala(texto: string): number {
@@ -45,16 +46,16 @@ export function useFalas(mensagens: Mensagem[], carregou: boolean): Record<strin
  * conversa usa a mesma cor. Sai do GitHub, então é igual em todas as telas.
  */
 const TONS = [
-  { fundo: "#fbe3e1", borda: "#e58f87", nome: "#f3a49c" }, // rosa
-  { fundo: "#fcecd2", borda: "#e3a24a", nome: "#f0bd6e" }, // âmbar
-  { fundo: "#e2f3e4", borda: "#6fbf7d", nome: "#8fd59b" }, // menta
-  { fundo: "#e0edfb", borda: "#6f9fe0", nome: "#93b9f0" }, // céu
-  { fundo: "#ece4fa", borda: "#9e83dc", nome: "#b9a2ee" }, // lilás
-  { fundo: "#fde6d6", borda: "#ec9561", nome: "#f6ae82" }, // pêssego
-  { fundo: "#dcf2f0", borda: "#4fb3aa", nome: "#7fd0c7" }, // água
-  { fundo: "#eef4d6", borda: "#a5bf4a", nome: "#c2d872" }, // lima
-  { fundo: "#f9e0ee", borda: "#d77fb0", nome: "#ec9fca" }, // framboesa
-  { fundo: "#f1ebdf", borda: "#b59c76", nome: "#d5bf98" }, // areia
+  { fundo: "#fbe3e1", borda: "#e58f87", nome: "#f3a49c", escuro: "#a8413a" }, // rosa
+  { fundo: "#fcecd2", borda: "#e3a24a", nome: "#f0bd6e", escuro: "#8f5a12" }, // âmbar
+  { fundo: "#e2f3e4", borda: "#6fbf7d", nome: "#8fd59b", escuro: "#2f7a3d" }, // menta
+  { fundo: "#e0edfb", borda: "#6f9fe0", nome: "#93b9f0", escuro: "#2d5fa6" }, // céu
+  { fundo: "#ece4fa", borda: "#9e83dc", nome: "#b9a2ee", escuro: "#5f43a3" }, // lilás
+  { fundo: "#fde6d6", borda: "#ec9561", nome: "#f6ae82", escuro: "#a0501f" }, // pêssego
+  { fundo: "#dcf2f0", borda: "#4fb3aa", nome: "#7fd0c7", escuro: "#1f7068" }, // água
+  { fundo: "#eef4d6", borda: "#a5bf4a", nome: "#c2d872", escuro: "#5c7414" }, // lima
+  { fundo: "#f9e0ee", borda: "#d77fb0", nome: "#ec9fca", escuro: "#9a3570" }, // framboesa
+  { fundo: "#f1ebdf", borda: "#b59c76", nome: "#d5bf98", escuro: "#6e5a3a" }, // areia
 ] as const;
 
 export function tomDe(github: string) {
@@ -65,11 +66,18 @@ export function tomDe(github: string) {
 
 /** O balão em cima da cabeça: cresce com o texto até um limite; o resto fica na conversa. */
 export function Fala({ texto, github }: { texto: string; github: string }) {
+  // só o primeiro nome, como numa conversa: "Cleh: bora estudar?"
+  const nome = nomeDe(github).split(" ")[0];
   const tom = tomDe(github);
   const estilo = { "--fala-fundo": tom.fundo, "--fala-borda": tom.borda } as CSSProperties;
   return (
     <span className="escola-fala" role="status" style={estilo}>
-      <span className="escola-fala-texto">{texto}</span>
+      <span className="escola-fala-texto">
+        <b className="escola-fala-nome" style={{ color: tom.escuro }}>
+          {nome}:
+        </b>{" "}
+        {texto}
+      </span>
     </span>
   );
 }
