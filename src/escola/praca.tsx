@@ -7,13 +7,14 @@ import patio from "@/assets/escola/patio-da-praca.jpg";
 import { ESTUDOS_URL } from "@/config";
 import { cliente } from "@/lib/conta/conta";
 import type { EscolaCasa, EscolaFicha } from "@/lib/database.types";
-import { usePlacar, useTurma, type Turma } from "./api";
+import { useConversa, usePlacar, useTurma, type Turma } from "./api";
 import { Avatarzinho } from "./avatarzinhos";
 import { Brasao } from "./brasao";
 import { CASAS, ORDEM_DAS_CASAS, ehCasa } from "./casas";
 import { PassaroDePapel } from "./cenario";
 import { nomeDe, rostoDe } from "./comum";
 import { Conversa } from "./conversa";
+import { Fala, useFalas } from "./falas";
 import { useEhCelular, usePassos, type Piso } from "./movimento";
 import { CENA, LADO, centroDoPiso, elipseNoChao, pisoNaTela, retanguloNoChao } from "./patio";
 import { aparenciaDe, type Aparencia } from "./vestuario";
@@ -115,6 +116,9 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
   const celular = useEhCelular();
   const rolagem = useRef<HTMLDivElement>(null);
   const [cena, largura] = useLargura();
+  // A conversa da Praça fica aberta aqui: cada mensagem nova vira um balão em cima da cabeça.
+  const conversa = useConversa("praca", true);
+  const falas = useFalas(conversa.mensagens, conversa.carregou);
   const fator = largura / CENA.largura;
 
   // No celular a cena é maior que a tela: ela rola de lado e acompanha você.
@@ -486,6 +490,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
               apagado={!!filtro && filtro !== p.casa}
               discreto={p.github === ficha.github && discreto}
               recado={acenos[p.github]}
+              fala={falas[p.github]}
               onAbrir={() => setSelecionado(p.github)}
               onPosicao={p.github === ficha.github ? centralizar : undefined}
             />
@@ -732,6 +737,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
             titulo="Conversa da Praça"
             subtitulo="Só quem já está no castelo."
             meuGithub={ficha.github}
+            conversa={conversa}
           />
         )}
       </aside>
@@ -741,6 +747,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
           titulo="Conversa da Praça"
           subtitulo="Só quem já está no castelo."
           meuGithub={ficha.github}
+          conversa={conversa}
           minimizavel
         />
       )}
@@ -756,6 +763,7 @@ function AlunoNaPraca({
   apagado,
   discreto,
   recado,
+  fala,
   onAbrir,
   onPosicao,
 }: {
@@ -765,6 +773,7 @@ function AlunoNaPraca({
   apagado: boolean;
   discreto: boolean;
   recado: string | undefined;
+  fala: string | undefined;
   onAbrir: () => void;
   onPosicao: ((xPorcento: number) => void) | undefined;
 }) {
@@ -782,13 +791,14 @@ function AlunoNaPraca({
       style={{
         left: `${(x / CENA.largura) * 100}%`,
         top: `${(y / CENA.altura) * 100}%`,
-        zIndex: Math.round(y) + (souEu ? 1 : 0),
+        // quem está falando fica por cima, para o balão não ficar atrás de ninguém
+        zIndex: Math.round(y) + (souEu ? 1 : 0) + (fala ? 1000 : 0),
         opacity: apagado ? 0.22 : discreto ? 0.45 : undefined,
       }}
       onClick={onAbrir}
       aria-label={`${nomeDe(p.github)}, ${casa.nome}${p.online ? "" : ", fora da Praça agora"}`}
     >
-      {recado && <span className="praca-bolha">{recado}</span>}
+      {fala ? <Fala texto={fala} /> : recado && <span className="praca-bolha">{recado}</span>}
       <span
         className={`praca-nome ${p.online ? "" : "praca-nome--oculto"}`}
         style={{ borderColor: casa.cor }}

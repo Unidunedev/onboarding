@@ -16,6 +16,7 @@ export function Conversa({
   meuGithub,
   avisos = [],
   minimizavel = false,
+  conversa: deFora,
 }: {
   sala: "portao" | "praca";
   titulo: string;
@@ -24,8 +25,11 @@ export function Conversa({
   /** Linhas do castelo no meio da conversa (ex.: "Bia entrou para a Casa Pair"). */
   avisos?: string[];
   minimizavel?: boolean;
+  /** A conversa já aberta por quem desenha a cena (para as falas em cima das cabeças). */
+  conversa?: ReturnType<typeof useConversa>;
 }) {
-  const conversa = useConversa(sala, !!meuGithub);
+  const propria = useConversa(sala, !!meuGithub && !deFora);
+  const conversa = deFora ?? propria;
   const [aberta, setAberta] = useState(false);
   // O que já estava na conversa quando a pessoa chegou não conta como novidade.
   const [vistas, setVistas] = useState<number | null>(null);

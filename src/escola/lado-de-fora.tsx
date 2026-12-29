@@ -4,12 +4,13 @@ import { Link } from "@tanstack/react-router";
 import portaoAberto from "@/assets/escola/portao-do-castelo.jpg";
 import portaoFechado from "@/assets/escola/portao-fechado.jpg";
 import type { EscolaFicha } from "@/lib/database.types";
-import { useTurma, type Turma } from "./api";
+import { useConversa, useTurma, type Turma } from "./api";
 import { Avatarzinho } from "./avatarzinhos";
 import { CASAS } from "./casas";
 import { PassaroDePapel } from "./cenario";
 import { nomeDe, rostoDe } from "./comum";
 import { Conversa } from "./conversa";
+import { Fala, useFalas } from "./falas";
 import { useEhCelular } from "./movimento";
 import { aparenciaDe } from "./vestuario";
 
@@ -33,6 +34,9 @@ export function LadoDeFora({ ficha }: { ficha: EscolaFicha }) {
   const turma = useTurma();
   const celular = useEhCelular();
   const rolagem = useRef<HTMLDivElement>(null);
+  // Cada mensagem nova do portão vira um balão em cima da cabeça de quem falou.
+  const conversa = useConversa("portao", true);
+  const falas = useFalas(conversa.mensagens, conversa.carregou);
   // No celular a cena rola de lado: começa mostrando você e a porta do castelo.
   useEffect(() => {
     const el = rolagem.current;
@@ -139,9 +143,10 @@ export function LadoDeFora({ ficha }: { ficha: EscolaFicha }) {
                 style={{
                   left: `${lugar[0]}%`,
                   top: `${lugar[1]}%`,
-                  zIndex: Math.round(lugar[1]),
+                  zIndex: Math.round(lugar[1]) + (falas[p.github] ? 100 : 0),
                 }}
               >
+                {falas[p.github] && <Fala texto={falas[p.github]!} />}
                 <span className="fora-nome">
                   {eu ? `${nomeDe(p.github)} (você)` : nomeDe(p.github)}
                 </span>
@@ -169,6 +174,7 @@ export function LadoDeFora({ ficha }: { ficha: EscolaFicha }) {
         titulo="Conversa do portão"
         subtitulo={`${aquiFora.length + (jaEntrou ? 0 : 1)} aqui fora, esperando a carta.`}
         meuGithub={ficha.github}
+        conversa={conversa}
         avisos={recemEntrados}
       />
     </div>
