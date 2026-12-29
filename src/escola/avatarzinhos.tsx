@@ -2,16 +2,15 @@ import { useId, type CSSProperties } from "react";
 
 import type { EscolaCasa } from "@/lib/database.types";
 import { BonecoCustom } from "./boneco-custom";
-import { Brasao } from "./brasao";
 import { CASAS } from "./casas";
-import { ENCAIXE, QUADRO, buscarCabeca, useCabeca, useCorpo, type Aparencia } from "./vestuario";
+import { QUADRO, buscarCabeca, useCabeca, useCorpo, type Aparencia } from "./vestuario";
 
 /**
  * O avatarzinho de corpo inteiro da Praça e do lado de fora do castelo.
  *
  * Camadas, de baixo para cima (src/assets/plaza/encaixe.json):
- * anel da casa no chão → pescoço (só nas golas fechadas) → corpo vestido → cabeça →
- * brasão da casa no crachá.
+ * anel da casa no chão → pescoço (só nas golas fechadas) → corpo vestido → cabeça.
+ * A casa aparece só na cor do anel; o brasão fica fora da roupa.
  * "Pronto" é rosto + roupa do vestuário; "Customizado" é o boneco montado peça
  * por peça. Sem nada escolhido, aparece o provisório com o rosto da matrícula.
  */
@@ -40,8 +39,6 @@ export function avatarzinhoDoAvatar(avatar: string | undefined | null): string |
     return null;
   }
 }
-
-const pct = (v: number, total: number) => `${(v / total) * 100}%`;
 
 export function Avatarzinho({
   aparencia,
@@ -133,17 +130,6 @@ export function Avatarzinho({
         </span>
       ) : (
         <Provisorio rosto={rosto ?? null} />
-      )}
-      {casa && (
-        <span
-          className="avatarzinho-brasao"
-          style={{
-            left: pct(esquerda ? QUADRO.width - ENCAIXE.cracha.x : ENCAIXE.cracha.x, QUADRO.width),
-            top: pct(aparencia?.tipo === "custom" ? 478 : ENCAIXE.cracha.y, QUADRO.height),
-          }}
-        >
-          <Brasao casa={casa} largura={Math.max(10, Math.round(largura * 0.13))} />
-        </span>
       )}
     </span>
   );
