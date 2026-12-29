@@ -9,6 +9,7 @@ import {
   BookOpen,
   Flag,
   Languages,
+  Castle,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -17,15 +18,31 @@ import { voltarAoInicio } from "@/lib/draft";
 import { ORG_URL, COMECE_POR_AQUI_URL, ESTUDOS_URL, INGLES_URL, CRIADOR } from "@/config";
 import { type Member, avatarUrl, NOME_DO_ESTILO } from "@/lib/community";
 import { useMembroAtual } from "@/lib/identidade";
+import { useConta } from "@/lib/conta/conta";
 
 export function Header() {
   const membro = useMembroAtual();
+  const conta = useConta();
+  const aluno = conta.fase === "dentro" ? conta.conta : null;
   return (
     <header className="site-header">
-      <Link to="/" className="brand" aria-label="Unidunedev, início" onClick={voltarAoInicio}>
+      <Link
+        to="/"
+        className="brand"
+        aria-label="Escola UniduneDev, o portão"
+        onClick={voltarAoInicio}
+      >
         <Logo size={44} />
+        <span className="brand-escola">
+          <span className="brand-escola-nome">Escola UniduneDev</span>
+          <span className="brand-escola-sub">de Código e Encantamentos</span>
+        </span>
       </Link>
       <nav className="navigation">
+        <Link to="/praca" className="nav-praca">
+          <Castle size={14} /> <span className="nav-longo">A Praça</span>
+          <span className="nav-curto">Praça</span>
+        </Link>
         <Link to="/mural">
           <Users size={14} /> <span className="nav-longo">Mural da galera</span>
           <span className="nav-curto">Mural</span>
@@ -37,7 +54,7 @@ export function Header() {
         {/* Os dois sites irmãos, lado a lado: estudar e praticar inglês. */}
         <span className="nav-apps">
           <a className="nav-app nav-estudos" href={ESTUDOS_URL} target="_blank" rel="noreferrer">
-            <BookOpen size={15} /> Estudos
+            <BookOpen size={15} /> Café de Estudos
           </a>
           <a className="nav-app nav-ingles" href={INGLES_URL} target="_blank" rel="noreferrer">
             <Languages size={15} /> Inglês
@@ -46,9 +63,13 @@ export function Header() {
         <a className="nav-github" href={ORG_URL} target="_blank" rel="noreferrer">
           <Github size={16} /> GitHub
         </a>
-        {membro && (
-          <Link to="/jornada" className="nav-eu" aria-label={`Meu cantinho (@${membro.github})`}>
-            <img src={membro.avatar} alt="" width={30} height={30} />
+        {(membro || aluno) && (
+          <Link
+            to="/jornada"
+            className="nav-eu"
+            aria-label={`Meu cantinho (@${membro?.github ?? aluno?.github})`}
+          >
+            <img src={membro?.avatar ?? aluno?.avatar} alt="" width={30} height={30} />
             <span className="nav-longo">Meu cantinho</span>
           </Link>
         )}

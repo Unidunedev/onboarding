@@ -1,0 +1,80 @@
+/* A Escola UniduneDev no Café: a faixa da carta e o brasão no cantinho. */
+.carta-da-escola {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px auto 0;
+  max-width: 1180px;
+  padding: 10px 44px 10px 14px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #111632, #0b0f22);
+  border: 1px solid rgba(232, 194, 106, 0.45);
+  color: #e9e4f5;
+}
+.carta-da-escola-link {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+.carta-da-escola-link strong {
+  font-family: "Fraunces", Georgia, serif;
+  color: #f6dc9a;
+}
+.carta-da-escola-acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #e8c26a;
+  color: #1b1838;
+  font-weight: 700;
+  font-size: 13.5px;
+}
+.carta-da-escola-fechar {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 50%;
+  background: rgba(243, 230, 200, 0.12);
+  color: #e9e4f5;
+  cursor: pointer;
+}
+.casa-da-escola {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  border: 1.5px solid;
+  background: rgba(11, 15, 34, 0.06);
+  color: inherit;
+  font-size: 13px;
+  text-decoration: none;
+}
+.casa-da-escola--sem {
+  padding-left: 12px;
+  border-style: dashed;
+  border-color: currentColor;
+  opacity: 0.85;
+}
+.casa-da-escola-juramento {
+  font-style: italic;
+  opacity: 0.85;
+}

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { ONBOARDING_URL } from "../catalogo";
 import { sair, useConta } from "../conta/conta";
+import { CasaDaEscola } from "../escola/escola";
 import { BotaoEntrarGithub, PainelDaEncomenda } from "../encomenda/painel";
 import { useAoPedirSeletor } from "./pedir-seletor";
 import {
@@ -322,6 +323,7 @@ export function CantinhoEstudos({
               >
                 <Github size={14} /> @{perfil.github} <ArrowRight size={12} />
               </a>
+              {conta.fase === "dentro" && <CasaDaEscola />}
               <div className="cantinho-areas" aria-label="Áreas de interesse">
                 {perfil.areas.map((area) => (
                   <span key={area}>{area}</span>
@@ -354,6 +356,7 @@ export function CantinhoEstudos({
               >
                 <Github size={14} /> @{conta.conta.github} <ArrowRight size={12} />
               </a>
+              <CasaDaEscola />
               <p className="cantinho-ajuda">
                 Seu card ainda não está no mural.{" "}
                 <a href={ONBOARDING_URL} target="_blank" rel="noreferrer">

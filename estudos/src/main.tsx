@@ -19,6 +19,7 @@ import { PaginaEncomenda } from "./pages/encomenda";
 import { PoteFlutuante } from "./encomenda/fermento-vivo";
 import { EfeitosDoTema } from "./especiais/efeitos";
 import { FaixaDeFimDeAno } from "./fim-de-ano/faixa";
+import { CartaDaEscola } from "./escola/escola";
 import { buscarTrilha } from "./catalogo";
 import { registrarRecuperacaoDeModulo } from "./recuperar-modulo";
 import "./estudos.css";
@@ -33,6 +34,7 @@ import "./encomenda/encomenda.css";
 import "./especiais/especiais.css";
 import "./cantinho/seletor.css";
 import "./fim-de-ano/faixa.css";
+import "./escola/escola.css";
 
 registrarRecuperacaoDeModulo();
 
@@ -42,6 +44,7 @@ const raiz = createRootRoute({
       <FaixaDeFimDeAno />
       <div className="casca">
         <Cabecalho />
+        <CartaDaEscola />
         <Outlet />
         <Rodape />
         <PoteFlutuante />

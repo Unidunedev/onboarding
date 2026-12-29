@@ -10,9 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AvatarzinhoRouteImport } from './routes/avatarzinho'
+import { Route as CartaRouteImport } from './routes/carta'
 import { Route as DesafioPrRouteImport } from './routes/desafio-pr'
+import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as JornadaRouteImport } from './routes/jornada'
+import { Route as LaForaRouteImport } from './routes/la-fora'
 import { Route as MuralRouteImport } from './routes/mural'
+import { Route as PracaRouteImport } from './routes/praca'
 import { Route as MissoesIndexRouteImport } from './routes/missoes/index'
 import { Route as MissoesSlugRouteImport } from './routes/missoes/$slug'
 
@@ -21,9 +26,24 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AvatarzinhoRoute = AvatarzinhoRouteImport.update({
+  id: '/avatarzinho',
+  path: '/avatarzinho',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CartaRoute = CartaRouteImport.update({
+  id: '/carta',
+  path: '/carta',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DesafioPrRoute = DesafioPrRouteImport.update({
   id: '/desafio-pr',
   path: '/desafio-pr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntrarRoute = EntrarRouteImport.update({
+  id: '/entrar',
+  path: '/entrar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JornadaRoute = JornadaRouteImport.update({
@@ -31,9 +51,19 @@ const JornadaRoute = JornadaRouteImport.update({
   path: '/jornada',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LaForaRoute = LaForaRouteImport.update({
+  id: '/la-fora',
+  path: '/la-fora',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MuralRoute = MuralRouteImport.update({
   id: '/mural',
   path: '/mural',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PracaRoute = PracaRouteImport.update({
+  id: '/praca',
+  path: '/praca',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MissoesIndexRoute = MissoesIndexRouteImport.update({
@@ -49,51 +79,96 @@ const MissoesSlugRoute = MissoesSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/avatarzinho': typeof AvatarzinhoRoute
+  '/carta': typeof CartaRoute
   '/desafio-pr': typeof DesafioPrRoute
+  '/entrar': typeof EntrarRoute
   '/jornada': typeof JornadaRoute
+  '/la-fora': typeof LaForaRoute
   '/mural': typeof MuralRoute
+  '/praca': typeof PracaRoute
   '/missoes/$slug': typeof MissoesSlugRoute
   '/missoes/': typeof MissoesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/avatarzinho': typeof AvatarzinhoRoute
+  '/carta': typeof CartaRoute
   '/desafio-pr': typeof DesafioPrRoute
+  '/entrar': typeof EntrarRoute
   '/jornada': typeof JornadaRoute
+  '/la-fora': typeof LaForaRoute
   '/mural': typeof MuralRoute
+  '/praca': typeof PracaRoute
   '/missoes/$slug': typeof MissoesSlugRoute
   '/missoes': typeof MissoesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/avatarzinho': typeof AvatarzinhoRoute
+  '/carta': typeof CartaRoute
   '/desafio-pr': typeof DesafioPrRoute
+  '/entrar': typeof EntrarRoute
   '/jornada': typeof JornadaRoute
+  '/la-fora': typeof LaForaRoute
   '/mural': typeof MuralRoute
+  '/praca': typeof PracaRoute
   '/missoes/$slug': typeof MissoesSlugRoute
   '/missoes/': typeof MissoesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/desafio-pr' | '/jornada' | '/mural' | '/missoes/$slug' | '/missoes/'
+    | '/'
+    | '/avatarzinho'
+    | '/carta'
+    | '/desafio-pr'
+    | '/entrar'
+    | '/jornada'
+    | '/la-fora'
+    | '/mural'
+    | '/praca'
+    | '/missoes/$slug'
+    | '/missoes/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/desafio-pr' | '/jornada' | '/mural' | '/missoes/$slug' | '/missoes'
+    | '/'
+    | '/avatarzinho'
+    | '/carta'
+    | '/desafio-pr'
+    | '/entrar'
+    | '/jornada'
+    | '/la-fora'
+    | '/mural'
+    | '/praca'
+    | '/missoes/$slug'
+    | '/missoes'
   id:
     | '__root__'
     | '/'
+    | '/avatarzinho'
+    | '/carta'
     | '/desafio-pr'
+    | '/entrar'
     | '/jornada'
+    | '/la-fora'
     | '/mural'
+    | '/praca'
     | '/missoes/$slug'
     | '/missoes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AvatarzinhoRoute: typeof AvatarzinhoRoute
+  CartaRoute: typeof CartaRoute
   DesafioPrRoute: typeof DesafioPrRoute
+  EntrarRoute: typeof EntrarRoute
   JornadaRoute: typeof JornadaRoute
+  LaForaRoute: typeof LaForaRoute
   MuralRoute: typeof MuralRoute
+  PracaRoute: typeof PracaRoute
   MissoesSlugRoute: typeof MissoesSlugRoute
   MissoesIndexRoute: typeof MissoesIndexRoute
 }
@@ -107,11 +182,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/avatarzinho': {
+      id: '/avatarzinho'
+      path: '/avatarzinho'
+      fullPath: '/avatarzinho'
+      preLoaderRoute: typeof AvatarzinhoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/carta': {
+      id: '/carta'
+      path: '/carta'
+      fullPath: '/carta'
+      preLoaderRoute: typeof CartaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/desafio-pr': {
       id: '/desafio-pr'
       path: '/desafio-pr'
       fullPath: '/desafio-pr'
       preLoaderRoute: typeof DesafioPrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entrar': {
+      id: '/entrar'
+      path: '/entrar'
+      fullPath: '/entrar'
+      preLoaderRoute: typeof EntrarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jornada': {
@@ -121,11 +217,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JornadaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/la-fora': {
+      id: '/la-fora'
+      path: '/la-fora'
+      fullPath: '/la-fora'
+      preLoaderRoute: typeof LaForaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mural': {
       id: '/mural'
       path: '/mural'
       fullPath: '/mural'
       preLoaderRoute: typeof MuralRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/praca': {
+      id: '/praca'
+      path: '/praca'
+      fullPath: '/praca'
+      preLoaderRoute: typeof PracaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/missoes/': {
@@ -147,9 +257,14 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AvatarzinhoRoute: AvatarzinhoRoute,
+  CartaRoute: CartaRoute,
   DesafioPrRoute: DesafioPrRoute,
+  EntrarRoute: EntrarRoute,
   JornadaRoute: JornadaRoute,
+  LaForaRoute: LaForaRoute,
   MuralRoute: MuralRoute,
+  PracaRoute: PracaRoute,
   MissoesSlugRoute: MissoesSlugRoute,
   MissoesIndexRoute: MissoesIndexRoute,
 }

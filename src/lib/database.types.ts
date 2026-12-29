@@ -91,6 +91,25 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      escola_alunos: {
+        Row: EscolaFicha;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      escola_mensagens: {
+        Row: {
+          id: number;
+          sala: "portao" | "praca";
+          usuario: string;
+          github: string;
+          texto: string;
+          criada_em: string;
+        };
+        Insert: { sala: "portao" | "praca"; texto: string };
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -135,8 +154,79 @@ export type Database = {
           dias: { dia: string; segundos: number; meta_segundos: number }[];
         } | null;
       };
+      escola_minha_ficha: { Args: Record<string, never>; Returns: EscolaFicha };
+      escola_salvar_avatarzinho: { Args: { p_avatarzinho: string }; Returns: EscolaFicha };
+      escola_abrir_carta: { Args: Record<string, never>; Returns: EscolaFicha };
+      escola_ler_borra: { Args: Record<string, never>; Returns: EscolaNumeros };
+      escola_pontos_da_leitura: {
+        Args: { p_numeros: EscolaNumeros; p_respostas: string[] };
+        Returns: Record<EscolaCasa, number>;
+      };
+      escola_escolher_casa: {
+        Args: { p_respostas: string[]; p_sussurro?: EscolaCasa | null };
+        Returns: EscolaFicha;
+      };
+      escola_jurar: {
+        Args: { p_juramento: string; p_trilha: string; p_publico: boolean };
+        Returns: EscolaFicha;
+      };
+      escola_turma: {
+        Args: Record<string, never>;
+        Returns: {
+          github: string;
+          avatarzinho: string | null;
+          carta_aberta: boolean;
+          casa: EscolaCasa | null;
+          trilha: string | null;
+          juramento: string | null;
+        }[];
+      };
+      escola_placar: {
+        Args: Record<string, never>;
+        Returns: {
+          alunos: number;
+          com_casa: number;
+          juramentos: number;
+          casas: Record<EscolaCasa, number>;
+        };
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
+};
+
+export type EscolaCasa = "deploy" | "pair" | "forca" | "recursao";
+
+/** O que a xícara lê dos estudos do próprio aluno. */
+export type EscolaNumeros = {
+  dias: number;
+  dias_completos: number;
+  aulas: number;
+  trilhas: number;
+  noite: number;
+  bolos: number;
+  comecou_do_zero: boolean;
+};
+
+/** A ficha do aluno na Escola (supabase/migrations/0008_escola_2027.sql). */
+export type EscolaFicha = {
+  usuario: string;
+  github: string;
+  avatarzinho: string | null;
+  carta_aberta_em: string | null;
+  casa: EscolaCasa | null;
+  leitura: {
+    numeros: EscolaNumeros;
+    pontos: Record<EscolaCasa, number>;
+    respostas: string[];
+    sussurro: EscolaCasa | null;
+  } | null;
+  casa_em: string | null;
+  juramento: string | null;
+  trilha: string | null;
+  juramento_publico: boolean;
+  juramento_em: string | null;
+  criado_em: string;
+  atualizado_em: string;
 };
