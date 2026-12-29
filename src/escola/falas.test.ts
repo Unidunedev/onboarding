@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
 
 import type { Mensagem } from "./api";
-import { tempoDaFala, useFalas } from "./falas";
+import { tempoDaFala, tomDe, useFalas } from "./falas";
 
 const msg = (id: number, github: string, texto: string): Mensagem => ({
   id,
@@ -57,5 +57,17 @@ describe("o balão de fala", () => {
       vi.useRealTimers();
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe("o tom de cada pessoa", () => {
+  it("é sempre o mesmo para o mesmo GitHub, e varia entre pessoas", () => {
+    expect(tomDe("clehdev")).toEqual(tomDe("ClehDev"));
+    const tons = new Set(
+      ["clehdev", "brunnalimadev", "ivella01", "leegzmesdev", "kakalpdev", "amandaassis88"].map(
+        (g) => tomDe(g).fundo,
+      ),
+    );
+    expect(tons.size).toBeGreaterThan(3);
   });
 });

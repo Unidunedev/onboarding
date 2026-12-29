@@ -14,7 +14,7 @@ import { CASAS, ORDEM_DAS_CASAS, ehCasa } from "./casas";
 import { PassaroDePapel } from "./cenario";
 import { nomeDe, rostoDe } from "./comum";
 import { Conversa } from "./conversa";
-import { Fala, useFalas } from "./falas";
+import { Fala, useBaloesSemSobrepor, useFalas } from "./falas";
 import { useEhCelular, usePassos, type Piso } from "./movimento";
 import { CENA, LADO, centroDoPiso, elipseNoChao, pisoNaTela, retanguloNoChao } from "./patio";
 import { aparenciaDe, type Aparencia } from "./vestuario";
@@ -119,6 +119,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
   // A conversa da Praça fica aberta aqui: cada mensagem nova vira um balão em cima da cabeça.
   const conversa = useConversa("praca", true);
   const falas = useFalas(conversa.mensagens, conversa.carregou);
+  useBaloesSemSobrepor(cena, Object.keys(falas).length > 0);
   const fator = largura / CENA.largura;
 
   // No celular a cena é maior que a tela: ela rola de lado e acompanha você.
@@ -798,7 +799,11 @@ function AlunoNaPraca({
       onClick={onAbrir}
       aria-label={`${nomeDe(p.github)}, ${casa.nome}${p.online ? "" : ", fora da Praça agora"}`}
     >
-      {fala ? <Fala texto={fala} /> : recado && <span className="praca-bolha">{recado}</span>}
+      {fala ? (
+        <Fala texto={fala} github={p.github} />
+      ) : (
+        recado && <span className="praca-bolha">{recado}</span>
+      )}
       <span
         className={`praca-nome ${p.online ? "" : "praca-nome--oculto"}`}
         style={{ borderColor: casa.cor }}

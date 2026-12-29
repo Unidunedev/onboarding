@@ -10,7 +10,7 @@ import { CASAS } from "./casas";
 import { PassaroDePapel } from "./cenario";
 import { nomeDe, rostoDe } from "./comum";
 import { Conversa } from "./conversa";
-import { Fala, useFalas } from "./falas";
+import { Fala, useBaloesSemSobrepor, useFalas } from "./falas";
 import { useEhCelular } from "./movimento";
 import { aparenciaDe } from "./vestuario";
 
@@ -37,6 +37,8 @@ export function LadoDeFora({ ficha }: { ficha: EscolaFicha }) {
   // Cada mensagem nova do portão vira um balão em cima da cabeça de quem falou.
   const conversa = useConversa("portao", true);
   const falas = useFalas(conversa.mensagens, conversa.carregou);
+  const cena = useRef<HTMLDivElement>(null);
+  useBaloesSemSobrepor(cena, Object.keys(falas).length > 0);
   // No celular a cena rola de lado: começa mostrando você e a porta do castelo.
   useEffect(() => {
     const el = rolagem.current;
@@ -59,7 +61,7 @@ export function LadoDeFora({ ficha }: { ficha: EscolaFicha }) {
   return (
     <div className="fora">
       <div className="fora-rolagem" ref={rolagem}>
-        <div className="fora-cena" data-portao-aberto={jaEntrou}>
+        <div className="fora-cena" ref={cena} data-portao-aberto={jaEntrou}>
           <img
             className="fora-arte"
             src={portaoAberto}
@@ -146,7 +148,7 @@ export function LadoDeFora({ ficha }: { ficha: EscolaFicha }) {
                   zIndex: Math.round(lugar[1]) + (falas[p.github] ? 100 : 0),
                 }}
               >
-                {falas[p.github] && <Fala texto={falas[p.github]!} />}
+                {falas[p.github] && <Fala texto={falas[p.github]!} github={p.github} />}
                 <span className="fora-nome">
                   {eu ? `${nomeDe(p.github)} (você)` : nomeDe(p.github)}
                 </span>

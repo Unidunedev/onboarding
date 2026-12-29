@@ -3,6 +3,7 @@ import { MessageCircle, Minus } from "lucide-react";
 
 import { useConversa } from "./api";
 import { nomeDe } from "./comum";
+import { tomDe } from "./falas";
 
 /**
  * A conversa ao vivo de uma sala (o portão ou a Praça).
@@ -129,7 +130,7 @@ function Painel({
             key={m.id}
             className={`conversa-msg ${m.github === meuGithub ? "conversa-msg--minha" : ""}`}
           >
-            <b>{nomeDe(m.github)}</b> {m.texto}
+            <b style={{ color: tomDe(m.github).nome }}>{nomeDe(m.github)}</b> {m.texto}
           </p>
         ))}
       </div>
