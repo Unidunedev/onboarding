@@ -12,8 +12,8 @@ import {
 } from "lucide-react";
 import { ONBOARDING_URL } from "../catalogo";
 import { sair, useConta } from "../conta/conta";
+import { CasaDaEscola, EfeitoDaCasa, SeloDaCasa } from "../escola/escola";
 import { BotaoEntrarGithub, PainelDaEncomenda } from "../encomenda/painel";
-import { CartaoDoPresente } from "../presente/cartao";
 import { useAoPedirSeletor } from "./pedir-seletor";
 import {
   avatarDoPerfil,
@@ -294,10 +294,10 @@ export function CantinhoEstudos({
 
   return (
     <section className="cantinho-area" id="meu-cantinho" aria-label="Seu cantinho de estudos">
-      <CartaoDoPresente />
       <div className="cantinho-faixa">
         {perfil ? (
           <div className="cantinho-perfil">
+            <EfeitoDaCasa />
             <div className="cantinho-avatar">
               <img
                 src={avatarDoPerfil(perfil)}
@@ -324,6 +324,7 @@ export function CantinhoEstudos({
               >
                 <Github size={14} /> @{perfil.github} <ArrowRight size={12} />
               </a>
+              {conta.fase === "dentro" && <CasaDaEscola />}
               <div className="cantinho-areas" aria-label="Áreas de interesse">
                 {perfil.areas.map((area) => (
                   <span key={area}>{area}</span>
@@ -333,9 +334,11 @@ export function CantinhoEstudos({
                 {conta.fase === "dentro" ? "Sair" : "Não é você? Trocar perfil"}
               </button>
             </div>
+            <SeloDaCasa />
           </div>
         ) : conta.fase === "dentro" ? (
           <div className="cantinho-perfil">
+            <EfeitoDaCasa />
             <div className="cantinho-avatar">
               <img
                 src={conta.conta.avatar}
@@ -356,6 +359,7 @@ export function CantinhoEstudos({
               >
                 <Github size={14} /> @{conta.conta.github} <ArrowRight size={12} />
               </a>
+              <CasaDaEscola />
               <p className="cantinho-ajuda">
                 Seu card ainda não está no mural.{" "}
                 <a href={ONBOARDING_URL} target="_blank" rel="noreferrer">
@@ -366,6 +370,7 @@ export function CantinhoEstudos({
                 Sair
               </button>
             </div>
+            <SeloDaCasa />
           </div>
         ) : comLogin ? (
           <div className="cantinho-convite">

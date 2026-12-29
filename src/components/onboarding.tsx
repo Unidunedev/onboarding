@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
@@ -16,6 +16,16 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import { EntradaGitHub } from "@/components/entrada-github";
+import {
+  entrarComGithub,
+  loginConfigurado,
+  sair as sairDaConta,
+  useConta,
+} from "@/lib/conta/conta";
+import portaoFechado from "@/assets/escola/portao-fechado.jpg";
+import { PassaroDePapel } from "@/escola/cenario";
+import { marcarMatricula } from "@/escola/api";
+import { lerIntencao, guardarIntencao } from "@/escola/intencao";
 import { buscarMembro, entrarComo } from "@/lib/identidade";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,7 +59,6 @@ import { supabase, supabaseConfigured } from "@/lib/supabase";
 import { useResumoInscricoes } from "@/lib/resumo";
 import { EVENTO_INICIO, clearDraft, readDraft, saveDraft } from "@/lib/draft";
 import { COMECE_POR_AQUI_URL, ORG_URL, REPO_URL } from "@/config";
-import welcome from "@/assets/coffee-welcome.jpg";
 const steps = ["Boas-vindas", "Seu perfil", "A ideia", "O estilo", "Revisão"];
 const initial: Registration = {
   nome: "",
@@ -64,55 +73,106 @@ const initial: Registration = {
   estilo_artistico: "clean",
 };
 
+/**
+ * O portão da Escola: a primeira tela da comunidade.
+ * Matricular e entrar passam pelo GitHub (sem senha); sem o login configurado,
+ * volta o jeito antigo (procurar pelo username do mural).
+ */
+function Portao({ onStart }: { onStart: (github?: string) => void }) {
+  const conta = useConta();
+  const navigate = useNavigate();
+  const [erro, setErro] = useState("");
+  const entrar = async (intencao: "matricula" | "entrar") => {
+    setErro("");
+    guardarIntencao(intencao);
+    try {
+      await entrarComGithub(intencao === "entrar" ? "/entrar" : "/");
+    } catch {
+      setErro("O GitHub não respondeu agora. Tente de novo em um instante.");
+    }
+  };
+  return (
+    <section className="portao" aria-labelledby="portao-titulo">
+      <img
+        className="portao-arte"
+        src={portaoFechado}
+        alt=""
+        fetchPriority="high"
+        draggable={false}
+      />
+      <span className="portao-passaro portao-passaro--1" aria-hidden="true">
+        <PassaroDePapel comCarta />
+      </span>
+      <span className="portao-passaro portao-passaro--2" aria-hidden="true">
+        <PassaroDePapel comCarta largura={46} />
+      </span>
+      <span className="portao-passaro portao-passaro--3" aria-hidden="true">
+        <PassaroDePapel comCarta largura={40} />
+      </span>
+      <div className="portao-conteudo">
+        <p className="portao-kicker">TURMA DE 2027 · MATRÍCULAS ABERTAS</p>
+        <h1 id="portao-titulo">Escola UniduneDev de Código e Encantamentos</h1>
+        <p className="portao-texto">
+          Um castelo para quem está aprendendo a programar. Você estuda no Café, encontra a sua
+          turma na Praça e ganha uma casa para disputar os desafios do ano.
+        </p>
+        {conta.fase === "dentro" ? (
+          <div className="portao-acoes">
+            <button
+              type="button"
+              className="portao-botao"
+              onClick={() => void navigate({ to: "/entrar" })}
+            >
+              <span className="portao-botao-titulo">Continuar a minha jornada</span>
+              <span className="portao-botao-sub">
+                Que bom te ver, {conta.conta.nome.split(" ")[0]} (@{conta.conta.github})
+              </span>
+            </button>
+            <button type="button" className="portao-link" onClick={() => void sairDaConta()}>
+              Não é você? Sair
+            </button>
+          </div>
+        ) : loginConfigurado ? (
+          <div className="portao-acoes">
+            <button type="button" className="portao-botao" onClick={() => void entrar("matricula")}>
+              <span className="portao-botao-titulo">Quero me matricular</span>
+              <span className="portao-botao-sub">
+                Leva uns minutinhos, com a sua conta do GitHub
+              </span>
+            </button>
+            <button
+              type="button"
+              className="portao-botao portao-botao--contorno"
+              onClick={() => void entrar("entrar")}
+            >
+              <Github size={20} aria-hidden="true" /> Já sou aluno · entrar com GitHub
+            </button>
+            {erro && (
+              <p className="portao-erro" role="alert">
+                {erro}
+              </p>
+            )}
+          </div>
+        ) : (
+          <EntradaGitHub onInscrever={onStart} />
+        )}
+        <p className="portao-nota">
+          <MiniAvatars /> <span>Tem um lugar na turma esperando por você.</span>
+        </p>
+        <Button asChild variant="outline" className="portao-missoes">
+          <Link to="/missoes">
+            Explorar as missões <Sparkles size={16} />
+          </Link>
+        </Button>
+      </div>
+    </section>
+  );
+}
+
 function Welcome({ onStart }: { onStart: (github?: string) => void }) {
   return (
     <>
-      <section className="hero">
-        <img
-          className="hero-image"
-          src={welcome}
-          alt="Xícara de café, laptop e livros em uma mesa acolhedora"
-          width={1920}
-          height={1024}
-          fetchPriority="high"
-        />
-        <div className="hero-code" aria-hidden="true">
-          const futuro = {"{"}
-          <br />
-          &nbsp; café: true,
-          <br />
-          &nbsp; aprender: juntos
-          <br />
-          {"}"};<span className="terminal-cursor">▍</span>
-        </div>
-        <div className="hero-content">
-          <span className="eyebrow">
-            <span className="status-dot" /> COMUNIDADE UNIVERSITÁRIA · DEVS INICIANTES
-          </span>
-          <h1>
-            Seu primeiro commit.
-            <br />
-            Seu próximo <em>café.</em>
-          </h1>
-          <p className="hero-description">
-            Um projeto real. Uma galera para aprender junto.
-            <br />
-            Aqui, ninguém precisa saber tudo — só ter vontade
-            <br className="hidden sm:block" /> de começar.
-          </p>
-          <EntradaGitHub onInscrever={onStart} />
-          <div className="hero-actions hero-actions--secundarias">
-            <Button asChild variant="outline" className="mis-home-hero-cta">
-              <Link to="/missoes">
-                Explorar missões <Sparkles size={16} />
-              </Link>
-            </Button>
-          </div>
-          <p className="small-note">
-            <Clock size={12} /> Inscrição em uns 5 minutinhos. O café ainda vai estar quente.
-          </p>
-        </div>
-      </section>
+      <Portao onStart={onStart} />
       <section className="intro-band">
         <p className="section-kicker">MENOS PRESSÃO. MAIS CONEXÃO.</p>
         <h2 className="section-heading">Aqui, a gente aprende fazendo. Juntos.</h2>
@@ -232,6 +292,19 @@ export function Onboarding() {
     window.scrollTo({ top: 0 });
   };
   const reduced = useReducedMotion();
+  const conta = useConta();
+  const githubDaConta = conta.fase === "dentro" ? conta.conta.github : "";
+  // Voltou do GitHub depois de "Quero me matricular": começa a matrícula com o username certo.
+  useEffect(() => {
+    if (!githubDaConta || step !== 0 || lerIntencao(true) !== "matricula") return;
+    setData((prev) => ({
+      ...prev,
+      github: prev.github || githubDaConta,
+      nome: prev.nome || (conta.fase === "dentro" ? conta.conta.nome : ""),
+    }));
+    setStep(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [githubDaConta]);
   // Escolhas da galera, ao vivo. A sua própria escolha entra na conta na hora (+1).
   const resumo = useResumoInscricoes();
   const contagem = (area: string) =>
@@ -293,12 +366,14 @@ export function Onboarding() {
       const result = await supabase.from("inscricoes").insert({ ...rest, github_username: github });
       if (result.error) {
         if (result.error.code === "23505") {
+          marcarMatricula(github);
           setDuplicate(true);
           setError("Você já se inscreveu! Quer ir direto pro Desafio do PR?");
         } else
           setError("Não conseguimos guardar sua inscrição agora. Tente novamente em um instante.");
         return;
       }
+      marcarMatricula(github);
       setPassport(makePassport(parsed.data, new Date().toISOString().slice(0, 10)));
       go(5);
     } catch {
@@ -319,7 +394,7 @@ export function Onboarding() {
     );
   return (
     <>
-      <div className="stepper" aria-label="Etapas da inscrição">
+      <div className="stepper" aria-label="Etapas da inscrição" hidden={step === 0}>
         {steps.map((name, i) => (
           <div className="flex items-center" key={name}>
             <div
@@ -647,11 +722,18 @@ export function Onboarding() {
                   </p>
                 )}
                 {duplicate && (
-                  <Button asChild variant="link">
-                    <Link to="/desafio-pr" search={{ nivel: "1" }}>
-                      Ir para o Desafio do PR <ArrowRight />
-                    </Link>
-                  </Button>
+                  <>
+                    <Button asChild className="coffee-cta">
+                      <Link to="/avatarzinho">
+                        Seguir para o meu avatarzinho <ArrowRight />
+                      </Link>
+                    </Button>
+                    <Button asChild variant="link">
+                      <Link to="/desafio-pr" search={{ nivel: "1" }}>
+                        Ir para o Desafio do PR <ArrowRight />
+                      </Link>
+                    </Button>
+                  </>
                 )}
                 <div className="form-controls">
                   <Button variant="ghost" disabled={saving} onClick={() => go(step - 1)}>
@@ -736,6 +818,17 @@ function Final({
             ? `Você já está no mural, ${cardNoMural.nome}! 🎉`
             : "Falta só 1 passo para você aparecer no mural!"}
         </h1>
+        <div className="final-escola">
+          <p>
+            A matrícula na Escola está feita. Agora monte o seu avatarzinho: é ele que vai esperar a
+            carta do lado de fora do castelo.
+          </p>
+          <Button asChild className="coffee-cta">
+            <Link to="/avatarzinho">
+              Montar o meu avatarzinho <ArrowRight />
+            </Link>
+          </Button>
+        </div>
       </section>
 
       <section className="final-preview">

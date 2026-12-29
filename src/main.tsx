@@ -10,6 +10,7 @@ import "./styles-missoes-pinturas.css";
 import "./styles-missoes-arte-inteira.css";
 import "./styles-comunidade.css";
 import "./styles-cantinho.css";
+import "./styles-escola.css";
 
 const router = createRouter({ routeTree, scrollRestoration: true });
 
