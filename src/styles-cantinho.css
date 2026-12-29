@@ -10,8 +10,10 @@
   --ct-tinta-4: var(--caramel);
   --ct-papel: oklch(0.985 0.012 82);
   --ct-linha: oklch(0.88 0.03 70);
-  max-width: 1120px;
-  margin: 44px auto 80px;
+  /* mesma largura da Praça: a tela toda, com uma margem nas laterais */
+  --ct-margem: clamp(12px, 1.8vw, 32px);
+  width: min(100% - 2 * var(--ct-margem), 1680px);
+  margin: 28px auto 80px;
   display: grid;
   gap: 28px;
 }
@@ -984,7 +986,7 @@
 /* turma: polaroids */
 .ct-turma {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
   gap: 18px;
   margin: 0;
   padding: 0;
@@ -1475,4 +1477,9 @@
   .ct-encomenda * {
     animation: none !important;
   }
+}
+
+/* A Praça já ocupa a largura do cantinho: não precisa sair para as laterais. */
+.cantinho .ct-escola:has(> .praca) {
+  margin-inline: 0;
 }

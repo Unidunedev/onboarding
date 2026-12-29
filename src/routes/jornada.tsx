@@ -44,6 +44,7 @@ function Cantinho() {
   if (!membro && conta.fase === "dentro") {
     return (
       <main className="cantinho">
+        <EscolaNoCantinho />
         <section className="ct-hero ct-hero--curto">
           <div className="ct-hero-texto">
             <p className="ct-kicker">
@@ -59,7 +60,6 @@ function Cantinho() {
             <p className="ct-hero-eu">@{conta.conta.github}</p>
           </div>
         </section>
-        <EscolaNoCantinho />
       </main>
     );
   }
@@ -92,6 +92,9 @@ function Cantinho() {
 
   return (
     <main className="cantinho">
+      {/* A Praça vem primeiro: é onde a turma está agora. */}
+      <EscolaNoCantinho />
+
       <section className="ct-hero">
         <div className="ct-hero-texto">
           <p className="ct-kicker">
@@ -115,8 +118,6 @@ function Cantinho() {
         </div>
         <Passaporte membro={membro} numero={numero} total={pulso.total} dias={dias} />
       </section>
-
-      <EscolaNoCantinho />
 
       <EncomendaNaComunidade github={membro.github} estilo={membro.estilo} />
 
