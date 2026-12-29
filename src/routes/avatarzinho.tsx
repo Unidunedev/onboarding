@@ -22,7 +22,15 @@ import {
   nomeDe,
   rostoDe,
 } from "@/escola/comum";
-import { CABECAS, ROUPAS, aparenciaDe, sugestaoDeCabeca, type Aparencia } from "@/escola/vestuario";
+import {
+  CABECAS,
+  ROUPAS,
+  aparenciaDe,
+  sugestaoDeCabeca,
+  useMiniaturaDaCabeca,
+  type Aparencia,
+  type Cabeca,
+} from "@/escola/vestuario";
 import { useConta } from "@/lib/conta/conta";
 import { pageHead } from "@/lib/community";
 import type { EscolaAvatarCustom, EscolaFicha } from "@/lib/database.types";
@@ -61,6 +69,11 @@ function aparenciaInicial(ficha: EscolaFicha, sugerido: string | null): Aparenci
   const roupa = ROUPAS[0];
   if (cabeca && roupa) return { tipo: "pronto", cabeca: cabeca.id, roupa: roupa.id };
   return { tipo: "custom", pecas: CUSTOM_PADRAO };
+}
+
+function MiniaturaDaCabeca({ cabeca }: { cabeca: Cabeca }) {
+  const imagem = useMiniaturaDaCabeca(cabeca);
+  return <img src={imagem ?? undefined} alt="" width={96} height={96} />;
 }
 
 function Escolha({ ficha }: { ficha: EscolaFicha }) {
@@ -181,7 +194,7 @@ function Escolha({ ficha }: { ficha: EscolaFicha }) {
                   aria-label={`Rosto: ${c.nome}${c.id === sugerido ? " (o da sua matrícula)" : ""}`}
                   onClick={() => escolherPronto({ cabeca: c.id })}
                 >
-                  <img src={c.imagem} alt="" width={96} height={96} loading="lazy" />
+                  <MiniaturaDaCabeca cabeca={c} />
                   <span className="avz-rotulo">{c.nome}</span>
                   {c.id === sugerido && <span className="avz-selo">o seu rosto</span>}
                   {pronto.cabeca === c.id && (

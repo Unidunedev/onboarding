@@ -3,13 +3,13 @@ import { useId, type CSSProperties } from "react";
 import type { EscolaCasa } from "@/lib/database.types";
 import { BonecoCustom } from "./boneco-custom";
 import { CASAS } from "./casas";
-import { QUADRO, buscarCabeca, useCabeca, useCorpo, type Aparencia } from "./vestuario";
+import { QUADRO, buscarCabeca, useSprite, type Aparencia } from "./vestuario";
 
 /**
  * O avatarzinho de corpo inteiro da Praça e do lado de fora do castelo.
  *
  * Camadas, de baixo para cima (src/assets/plaza/encaixe.json):
- * anel da casa no chão → pescoço (só nas golas fechadas) → corpo vestido → cabeça.
+ * anel da casa no chão → sprite composto com roupa, base do pescoço e rosto.
  * A casa aparece só na cor do anel; o brasão fica fora da roupa.
  * "Pronto" é rosto + roupa do vestuário; "Customizado" é o boneco montado peça
  * por peça. Sem nada escolhido, aparece o provisório com o rosto da matrícula.
@@ -64,9 +64,8 @@ export function Avatarzinho({
   const c = casa ? CASAS[casa] : null;
   const pronto = aparencia?.tipo === "pronto" ? aparencia : null;
   const cabeca = pronto ? buscarCabeca(pronto.cabeca) : null;
-  const corpo = useCorpo(pronto?.cabeca ?? null, pronto?.roupa ?? null);
-  const partes = useCabeca(pronto?.cabeca ?? null, pronto?.roupa ?? null);
-  const atlas = useCorpo(
+  const sprite = useSprite(pronto?.cabeca ?? null, pronto?.roupa ?? null);
+  const atlas = useSprite(
     movimento ? (pronto?.cabeca ?? null) : null,
     movimento ? (pronto?.roupa ?? null) : null,
     true,
@@ -91,34 +90,20 @@ export function Avatarzinho({
       />
       {pronto && cabeca ? (
         <>
-          {partes?.pescoco && (
+          {sprite && (
             <img
-              className="avatarzinho-camada avatarzinho-rosto avatarzinho-pescoco"
-              src={partes.pescoco}
+              className="avatarzinho-camada avatarzinho-corpo"
+              src={sprite}
               alt=""
               draggable={false}
             />
           )}
-          {corpo ? (
-            <img
-              className="avatarzinho-camada avatarzinho-corpo"
-              src={corpo}
-              alt=""
-              draggable={false}
-            />
-          ) : null}
           {atlas && (
             <span
               className="avatarzinho-camada avatarzinho-atlas"
               style={{ backgroundImage: `url("${atlas}")` }}
             />
           )}
-          <img
-            className="avatarzinho-camada avatarzinho-rosto"
-            src={partes?.cabeca ?? cabeca.imagem}
-            alt=""
-            draggable={false}
-          />
         </>
       ) : aparencia?.tipo === "custom" ? (
         <span className="avatarzinho-camada avatarzinho-custom">

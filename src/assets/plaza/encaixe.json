@@ -28,155 +28,270 @@
       "name": "Íve",
       "path": "cabecas/ive-demo.png",
       "skinBase": "#e8a673",
-      "github": "ivella01"
+      "github": "ivella01",
+      "jaw": {
+        "x": 268,
+        "y": 332,
+        "cut": "M244 323 Q263 332 289 336 L288 351 L295 361 L296 377 L239 377 L237 354Z"
+      }
     },
     {
       "id": "cleidson-demo",
       "name": "Cleh",
       "path": "cabecas/cleidson-demo.png",
       "skinBase": "#b5764c",
-      "github": "clehdev"
+      "github": "clehdev",
+      "jaw": {
+        "x": 255,
+        "y": 329,
+        "cut": "M216 312 Q247 334 290 341 L300 348 L299 370 L216 370Z"
+      }
     },
     {
       "id": "emanuelle",
       "name": "Emanuelle",
       "path": "cabecas/emanuelle.png",
       "skinBase": "#edaa80",
-      "github": "lealemanuelle752-crypto"
+      "github": "lealemanuelle752-crypto",
+      "jaw": {
+        "x": 258,
+        "y": 319,
+        "cut": "M232 302 Q261 323 296 329 L294 346 L304 356 L228 364Z"
+      }
     },
     {
       "id": "kedma",
       "name": "Kedma",
       "path": "cabecas/kedma.png",
       "skinBase": "#e2a879",
-      "github": "kedmafonseca"
+      "github": "kedmafonseca",
+      "jaw": {
+        "x": 251,
+        "y": 307,
+        "cut": "M215 291 Q241 308 281 313 L281 327 L294 342 L282 362 L214 361Z"
+      }
     },
     {
       "id": "joy",
       "name": "Joy",
       "path": "cabecas/joy.png",
       "skinBase": "#d69971",
-      "github": "joynealex-create"
+      "github": "joynealex-create",
+      "jaw": {
+        "x": 239,
+        "y": 334,
+        "cut": "M186 308 Q224 330 260 347 L280 350 L280 376 L201 376 L202 346 L186 332Z"
+      }
     },
     {
       "id": "leedev",
       "name": "LeeDev",
       "path": "cabecas/leedev.png",
       "skinBase": "#dfa779",
-      "github": "leegzmesdev"
+      "github": "leegzmesdev",
+      "jaw": {
+        "x": 250,
+        "y": 337,
+        "cut": "M228 323 Q247 338 277 345 L283 363 L267 371 L226 367Z"
+      }
     },
     {
       "id": "yasmim",
       "name": "Yasmim",
       "path": "cabecas/yasmim.png",
-      "skinBase": "#d49870"
+      "skinBase": "#d49870",
+      "jaw": {
+        "x": 255,
+        "y": 311,
+        "cut": "M229 300 Q263 316 285 321 L278 337 L283 354 L223 359 L232 340Z"
+      }
     },
     {
       "id": "pablo",
       "name": "Pablo",
       "path": "cabecas/pablo.png",
-      "skinBase": "#d69c77"
+      "skinBase": "#d69c77",
+      "jaw": {
+        "x": 247,
+        "y": 336,
+        "cut": "M227 327 Q257 340 287 345 L300 346 L302 376 L220 376Z"
+      }
     },
     {
       "id": "katherine",
       "name": "Katherine",
       "path": "cabecas/katherine.png",
-      "skinBase": "#e5b38a"
+      "skinBase": "#e5b38a",
+      "jaw": {
+        "x": 248,
+        "y": 332,
+        "cut": "M228 320 Q248 333 275 342 L279 366 L222 373 L218 360 L225 347Z"
+      }
     },
     {
       "id": "aline",
       "name": "Aline",
       "path": "cabecas/aline.png",
-      "skinBase": "#edba92"
+      "skinBase": "#edba92",
+      "jaw": {
+        "x": 253,
+        "y": 310,
+        "cut": "M232 294 Q252 308 276 314 L274 328 L285 345 L286 355 L222 355Z"
+      }
     },
     {
       "id": "raynara",
       "name": "Raynara",
       "path": "cabecas/raynara.png",
       "skinBase": "#e5ab83",
-      "github": "raynaracabral"
+      "github": "raynaracabral",
+      "jaw": {
+        "x": 254,
+        "y": 314,
+        "cut": "M230 305 Q249 317 274 322 L272 335 L287 352 L273 368 L225 369 L214 350 L229 338Z"
+      }
     },
     {
       "id": "jusy",
       "name": "Jusy",
       "path": "cabecas/jusy.png",
-      "skinBase": "#d49e76"
+      "skinBase": "#d49e76",
+      "jaw": {
+        "x": 263,
+        "y": 330,
+        "cut": "M248 323 Q266 328 281 330 L281 349 L292 358 L282 369 L230 368 L226 357 L243 347Z"
+      }
     },
     {
       "id": "nagoya",
       "name": "Nagoya",
       "path": "cabecas/nagoya.png",
-      "skinBase": "#e2a17c"
+      "skinBase": "#e2a17c",
+      "jaw": {
+        "x": 253,
+        "y": 334,
+        "cut": "M231 323 Q250 336 276 339 L273 347 L284 362 L283 377 L222 377 L220 359Z"
+      }
     },
     {
       "id": "analia",
       "name": "Anália",
       "path": "cabecas/analia.png",
       "skinBase": "#c99269",
-      "github": "nyxcode-01"
+      "github": "nyxcode-01",
+      "jaw": {
+        "x": 252,
+        "y": 314,
+        "cut": "M229 298 Q255 319 284 325 L282 335 L296 344 L295 369 L221 368 L209 341 L222 326Z"
+      }
     },
     {
       "id": "mandhynha",
       "name": "Mandhynha",
       "path": "cabecas/mandhynha.png",
       "skinBase": "#d89971",
-      "github": "amandaassis88"
+      "github": "amandaassis88",
+      "jaw": {
+        "x": 256,
+        "y": 333,
+        "cut": "M235 327 Q252 332 280 335 L280 345 L289 359 L281 370 L233 370Z"
+      }
     },
     {
       "id": "sabrina",
       "name": "Sabrina",
       "path": "cabecas/sabrina.png",
       "skinBase": "#cf926e",
-      "github": "sabrina-lima"
+      "github": "sabrina-lima",
+      "jaw": {
+        "x": 260,
+        "y": 329,
+        "cut": "M232 318 Q257 331 284 337 L285 355 L294 365 L224 371Z"
+      }
     },
     {
       "id": "mario",
       "name": "Mário",
       "path": "cabecas/mario.png",
       "skinBase": "#e9ab7e",
-      "github": "mariosgj"
+      "github": "mariosgj",
+      "jaw": {
+        "x": 244,
+        "y": 343,
+        "cut": "M211 331 Q246 344 284 349 L292 373 L206 378Z"
+      }
     },
     {
       "id": "fernanda",
       "name": "Fernanda",
       "path": "cabecas/fernanda.png",
       "skinBase": "#e5ab81",
-      "github": "fernandalimatech"
+      "github": "fernandalimatech",
+      "jaw": {
+        "x": 250,
+        "y": 324,
+        "cut": "M231 315 Q250 322 281 329 L275 346 L284 363 L221 369 L222 348Z"
+      }
     },
     {
       "id": "bruna",
       "name": "Bruna",
       "path": "cabecas/bruna.png",
       "skinBase": "#ce966d",
-      "github": "brunnalimadev"
+      "github": "brunnalimadev",
+      "jaw": {
+        "x": 254,
+        "y": 306,
+        "cut": "M227 297 Q249 305 281 308 L280 319 L286 332 L282 343 L221 344 L217 330 L227 316Z"
+      }
     },
     {
       "id": "jorge",
       "name": "Jorge",
       "path": "cabecas/jorge.png",
       "skinBase": "#c7956e",
-      "github": "jorgeduardobit"
+      "github": "jorgeduardobit",
+      "jaw": {
+        "x": 258,
+        "y": 332,
+        "cut": "M208 312 Q248 334 291 341 L298 355 L298 378 L206 378Z"
+      }
     },
     {
       "id": "natalia",
       "name": "Natália",
       "path": "cabecas/natalia.png",
       "skinBase": "#d59a74",
-      "github": "codingwithnath"
+      "github": "codingwithnath",
+      "jaw": {
+        "x": 258,
+        "y": 300,
+        "cut": "M235 288 Q255 299 284 303 L279 314 L284 337 L277 353 L228 352 L217 327 L232 315Z"
+      }
     },
     {
       "id": "micael",
       "name": "Micael",
       "path": "cabecas/micael.png",
       "skinBase": "#d09971",
-      "github": "micaellucca"
+      "github": "micaellucca",
+      "jaw": {
+        "x": 251,
+        "y": 335,
+        "cut": "M222 318 Q245 332 277 342 L292 343 L291 369 L220 373Z"
+      }
     },
     {
       "id": "kaka-lopes",
       "name": "Kaka Lopes",
       "path": "cabecas/kaka-lopes.png",
       "skinBase": "#d6a27a",
-      "github": "kakalpdev"
+      "github": "kakalpdev",
+      "jaw": {
+        "x": 247,
+        "y": 343,
+        "cut": "M215 319 Q244 342 278 349 L281 366 L269 371 L212 369Z"
+      }
     }
   ],
   "outfits": [
@@ -188,6 +303,11 @@
       "walk": {
         "clothes": "caminhada/uniforme-neutro.png",
         "skinMask": "caminhada/uniforme-neutro-pele.png"
+      },
+      "neck": {
+        "x": 256,
+        "y": 343,
+        "width": 40
       }
     },
     {
@@ -198,6 +318,11 @@
       "walk": {
         "clothes": "caminhada/vestido-gala.png",
         "skinMask": "caminhada/vestido-gala-pele.png"
+      },
+      "neck": {
+        "x": 256,
+        "y": 344,
+        "width": 38
       }
     },
     {
@@ -208,6 +333,11 @@
       "walk": {
         "clothes": "caminhada/verao-brasileiro.png",
         "skinMask": "caminhada/verao-brasileiro-pele.png"
+      },
+      "neck": {
+        "x": 256,
+        "y": 344,
+        "width": 36
       }
     },
     {
@@ -217,11 +347,15 @@
       "walk": {
         "clothes": "caminhada/vestido-aurora.png"
       },
-      "neckOpening": {
-        "cx": 256,
-        "cy": 341.0,
-        "rx": 19.5,
-        "ry": 5.0
+      "neck": {
+        "x": 256,
+        "y": 344.0,
+        "width": 36,
+        "opening": {
+          "cy": 341.0,
+          "rx": 19.5,
+          "ry": 5.0
+        }
       }
     },
     {
@@ -231,11 +365,15 @@
       "walk": {
         "clothes": "caminhada/vestido-luar.png"
       },
-      "neckOpening": {
-        "cx": 256,
-        "cy": 339.5,
-        "rx": 21.0,
-        "ry": 4.5
+      "neck": {
+        "x": 256,
+        "y": 342.2,
+        "width": 39,
+        "opening": {
+          "cy": 339.5,
+          "rx": 21.0,
+          "ry": 4.5
+        }
       }
     },
     {
@@ -245,11 +383,15 @@
       "walk": {
         "clothes": "caminhada/vestido-flor-de-cha.png"
       },
-      "neckOpening": {
-        "cx": 256,
-        "cy": 342.0,
-        "rx": 20.0,
-        "ry": 7.0
+      "neck": {
+        "x": 256,
+        "y": 346.2,
+        "width": 37,
+        "opening": {
+          "cy": 342.0,
+          "rx": 20.0,
+          "ry": 7.0
+        }
       }
     },
     {
@@ -259,11 +401,15 @@
       "walk": {
         "clothes": "caminhada/vestido-baile-encantado.png"
       },
-      "neckOpening": {
-        "cx": 256,
-        "cy": 341.0,
-        "rx": 21.5,
-        "ry": 6.0
+      "neck": {
+        "x": 256,
+        "y": 344.6,
+        "width": 40,
+        "opening": {
+          "cy": 341.0,
+          "rx": 21.5,
+          "ry": 6.0
+        }
       }
     },
     {
@@ -273,11 +419,15 @@
       "walk": {
         "clothes": "caminhada/casaco-biblioteca.png"
       },
-      "neckOpening": {
-        "cx": 256,
-        "cy": 342.5,
-        "rx": 26.0,
-        "ry": 7.5
+      "neck": {
+        "x": 256,
+        "y": 347.0,
+        "width": 43,
+        "opening": {
+          "cy": 342.5,
+          "rx": 26.0,
+          "ry": 7.5
+        }
       }
     },
     {
@@ -287,11 +437,15 @@
       "walk": {
         "clothes": "caminhada/avental-de-pocoes.png"
       },
-      "neckOpening": {
-        "cx": 256,
-        "cy": 342.0,
-        "rx": 26.0,
-        "ry": 7.0
+      "neck": {
+        "x": 256,
+        "y": 346.2,
+        "width": 43,
+        "opening": {
+          "cy": 342.0,
+          "rx": 26.0,
+          "ry": 7.0
+        }
       }
     },
     {
@@ -301,11 +455,15 @@
       "walk": {
         "clothes": "caminhada/casa-verde-preto.png"
       },
-      "neckOpening": {
-        "cx": 256,
-        "cy": 342.0,
-        "rx": 25.0,
-        "ry": 7.0
+      "neck": {
+        "x": 256,
+        "y": 346.2,
+        "width": 43,
+        "opening": {
+          "cy": 342.0,
+          "rx": 25.0,
+          "ry": 7.0
+        }
       }
     },
     {
@@ -315,11 +473,15 @@
       "walk": {
         "clothes": "caminhada/casa-vermelho-preto.png"
       },
-      "neckOpening": {
-        "cx": 256,
-        "cy": 342.5,
-        "rx": 25.5,
-        "ry": 7.5
+      "neck": {
+        "x": 256,
+        "y": 347.0,
+        "width": 43,
+        "opening": {
+          "cy": 342.5,
+          "rx": 25.5,
+          "ry": 7.5
+        }
       }
     },
     {
@@ -329,11 +491,15 @@
       "walk": {
         "clothes": "caminhada/casa-azul-preto.png"
       },
-      "neckOpening": {
-        "cx": 256,
-        "cy": 341.0,
-        "rx": 20.5,
-        "ry": 6.0
+      "neck": {
+        "x": 256,
+        "y": 344.6,
+        "width": 38,
+        "opening": {
+          "cy": 341.0,
+          "rx": 20.5,
+          "ry": 6.0
+        }
       }
     },
     {
@@ -343,11 +509,15 @@
       "walk": {
         "clothes": "caminhada/casa-dourado-preto.png"
       },
-      "neckOpening": {
-        "cx": 256,
-        "cy": 342.5,
-        "rx": 23.5,
-        "ry": 7.5
+      "neck": {
+        "x": 256,
+        "y": 347.0,
+        "width": 43,
+        "opening": {
+          "cy": 342.5,
+          "rx": 23.5,
+          "ry": 7.5
+        }
       }
     },
     {
@@ -359,11 +529,15 @@
         "clothes": "caminhada/vestido-rubi.png",
         "skinMask": "caminhada/vestido-rubi-pele.png"
       },
-      "neckOpening": {
-        "cx": 256,
-        "cy": 340.5,
-        "rx": 22.0,
-        "ry": 5.5
+      "neck": {
+        "x": 256,
+        "y": 343.8,
+        "width": 41,
+        "opening": {
+          "cy": 340.5,
+          "rx": 22.0,
+          "ry": 5.5
+        }
       }
     }
   ]

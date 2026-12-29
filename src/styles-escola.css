@@ -716,7 +716,7 @@ h2,
   background-position-y: 100%;
 }
 .avatarzinho[data-esquerda]
-  :is(.avatarzinho-corpo, .avatarzinho-rosto, .avatarzinho-provisorio, .avatarzinho-custom) {
+  :is(.avatarzinho-corpo, .avatarzinho-provisorio, .avatarzinho-custom) {
   scale: -1 1;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -726,9 +726,6 @@ h2,
   .avatarzinho[data-atlas] .avatarzinho-atlas {
     visibility: visible;
     animation: avz-passos 440ms steps(1, end) infinite;
-  }
-  .avatarzinho[data-atlas] :is(.avatarzinho-rosto, .avatarzinho-brasao) {
-    animation: avz-passo-tronco 440ms steps(1, end) infinite;
   }
   .avatarzinho[data-andando] .avatarzinho-perna {
     animation: avz-passo-perna 440ms ease-in-out infinite;
@@ -749,16 +746,6 @@ h2,
   }
   75% {
     background-position-x: 100%;
-  }
-}
-@keyframes avz-passo-tronco {
-  0%,
-  50% {
-    translate: 0;
-  }
-  25%,
-  75% {
-    translate: 0 -1%;
   }
 }
 @keyframes avz-passo-perna {
@@ -2322,12 +2309,13 @@ h2,
 .praca-cafe {
   cursor: pointer;
 }
-.praca-cafe path:first-child {
-  transition: filter 0.2s;
+.praca-cafe:focus-visible .praca-cafe-entrada {
+  stroke: var(--ouro-claro);
+  stroke-width: 3px;
 }
 @media (hover: hover) {
-  .praca-cafe:hover path:first-child {
-    filter: brightness(1.15);
+  .praca-cafe:hover .praca-cafe-entrada {
+    fill: #ffe0a725;
   }
 }
 .praca-estandarte {
@@ -2495,24 +2483,6 @@ h2,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-.praca-cafe-luz {
-  opacity: 0.5;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .praca-cafe-luz {
-    animation: praca-luz-do-cafe 3.2s ease-in-out infinite;
-  }
-}
-@keyframes praca-luz-do-cafe {
-  0%,
-  100% {
-    opacity: 0.42;
-  }
-  50% {
-    opacity: 0.62;
-  }
-}
-
 /* ---------------------------------------- o balão de fala em cima da cabeça */
 .praca-aluno,
 .fora-pessoa {

@@ -31,22 +31,19 @@ Na escolha (`/avatarzinho`) a pessoa tem duas abas:
 
 Na ficha ficam `avatarzinho` (o ID do rosto ou `custom`), `roupa` e `avatar_custom`.
 
-Para um **rosto novo**: `src/assets/plaza/cabecas/<id>.png` e uma linha em `heads` do
-`encaixe.json` com o tom-base da pele (`skinBase`). Para uma **roupa nova**: `roupas/<id>.png`,
-`mascaras-pele/<id>.png` e uma linha em `outfits`. Tudo PNG transparente de 512 × 768, com a
-mesma origem (gola em 256,336, fim do pescoço em 256,366, chão em 256,767).
+Para um **rosto novo**, adicione `src/assets/plaza/cabecas/<id>.png` e registre o tom
+(`skinBase`) e o ponto de encontro da mandíbula (`jaw.x`, `jaw.y`) em `heads`, no
+`encaixe.json`. `jaw.cut` é o caminho SVG que remove a pele abaixo da mandíbula,
+preservando mechas e brincos. Se o desenho já termina na mandíbula, use um caminho vazio.
 
-O corpo é montado no navegador: a máscara de pele tingida no tom do rosto e a roupa por cima
-(`src/escola/vestuario.ts`, mesma conta da prévia do vestuário). Uma textura por combinação,
-reaproveitada. Em cima vão a cabeça, o anel da casa no chão e o brasão no crachá (292,426).
+Para uma **roupa nova**, registre os PNGs de tecido, máscara de pele exposta (quando
+houver) e caminhada em `outfits`. As imagens paradas usam o quadro transparente de
+512 × 768. `neck` define o centro da junção, a largura da base e, em gola alta,
+a elipse interna (`opening`) que preserva a borda do tecido.
 
-**Pescoço e gola.** Nas roupas de gola fechada, o pescoço abaixo da gola vai para baixo da
-roupa e só aparece dentro da boca da gola (`neckOpening` no `encaixe.json`, uma elipse).
-Assim um pescoço mais grosso que a gola não cobre o colarinho. A máscara do pescoço de cada
-rosto fica em `pescocos/<id>.png`. Depois de um rosto ou uma roupa nova, rode
-`python3 scripts/plaza-pescocos.py src/assets/plaza` (precisa de `numpy` e `pillow`) e confira:
-roupa sem `neckOpening` é gola aberta (o rosto fica inteiro por cima, como antes), e rosto sem
-máscara também fica inteiro por cima. Os números da elipse podem ser ajustados à mão.
+O navegador compõe a máscara tingida, a base curta e o rosto recortado numa textura
+por combinação. Na caminhada, cada quadro junta essas camadas antes de exibir.
+O anel da casa é desenhado separadamente, junto aos pés.
 
 ## As casas
 

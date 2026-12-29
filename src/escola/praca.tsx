@@ -3,7 +3,7 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
 
-import patio from "@/assets/escola/patio-da-praca.jpg";
+import patio from "@/assets/escola/patio-ortografico.jpg";
 import { ESTUDOS_URL } from "@/config";
 import { cliente } from "@/lib/conta/conta";
 import type { EscolaCasa, EscolaFicha } from "@/lib/database.types";
@@ -32,7 +32,7 @@ type Presente = {
 /** Um aluno desenhado no pátio: quem está aqui agora ou quem é da turma e saiu. */
 type NoPatio = Presente & { online: boolean };
 
-const ALTURA_NA_FRENTE = 176; // altura do aluno mais perto de quem olha, em px da arte
+const ALTURA_DO_AVATAR = 124; // em px da arte, igual para todas as fileiras
 
 /** O tapete de cada casa no chão (de c0, r0 até c1, r1, em pisos). */
 const TAPETES: Record<
@@ -120,7 +120,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
   const conversa = useConversa("praca", true);
   const falas = useFalas(conversa.mensagens, conversa.carregou);
   useBaloesSemSobrepor(cena, Object.keys(falas).length > 0);
-  const fator = largura / CENA.largura;
+  const alturaDoAvatar = Math.max(40, Math.round((ALTURA_DO_AVATAR * largura) / CENA.largura));
 
   // No celular a cena é maior que a tela: ela rola de lado e acompanha você.
   const jaCentralizou = useRef(false);
@@ -256,7 +256,6 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
   const maxMembros = Math.max(1, ...ORDEM_DAS_CASAS.map((id) => placar?.casas[id] ?? 0));
   const laFora = turma ? turma.filter((a) => !a.casa).length : null;
   const base = elipseNoChao(0.5, 0.5, 0.11, 0.1);
-  const xicara = centroDoPiso(5.5, 5.5);
 
   return (
     <div className="praca">
@@ -275,20 +274,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
             role="group"
             aria-label="Chão da Praça: toque num piso para andar"
           >
-            <defs>
-              <linearGradient id="praca-luz-da-porta" x1="0" y1="0" x2="0" y2="1">
-                <stop stopColor="#2a1810" />
-                <stop offset=".38" stopColor="#7a3f1d" />
-                <stop offset=".78" stopColor="#e8963f" />
-                <stop offset="1" stopColor="#ffe0a0" />
-              </linearGradient>
-              <radialGradient id="praca-brilho-no-chao">
-                <stop stopColor="#f6bb72" stopOpacity=".35" />
-                <stop offset="1" stopColor="#f6bb72" stopOpacity="0" />
-              </radialGradient>
-            </defs>
             <g pointerEvents="none" aria-hidden="true">
-              <ellipse cx={711} cy={430} rx={210} ry={46} fill="url(#praca-brilho-no-chao)" />
               {ORDEM_DAS_CASAS.map((casa) => {
                 const t = TAPETES[casa];
                 return (
@@ -356,22 +342,14 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
               aria-label="Entrar no Café de Estudos"
             >
               <path
-                d="M644 398 V274 C644 240 676 220 711 208 C746 220 778 240 778 274 V398 Z"
-                fill="url(#praca-luz-da-porta)"
-                stroke="#b99866"
-                strokeWidth={5}
+                className="praca-cafe-entrada"
+                d="M620 261 V200 Q631 162 700 151 Q769 162 780 200 V261 Z"
+                fill="transparent"
               />
-              {/* o corredor iluminado lá dentro */}
-              <path
-                d="M684 398 V300 C684 284 696 274 711 268 C726 274 738 284 738 300 V398 Z"
-                className="praca-cafe-luz"
-                fill="#ffe1a8"
-              />
-
-              <rect x={631} y={176} width={160} height={28} rx={7} fill="#9b2d2a" />
+              <rect x={620} y={135} width={160} height={28} rx={7} fill="#78302a" />
               <text
-                x={711}
-                y={195}
+                x={700}
+                y={154}
                 textAnchor="middle"
                 fontSize={15}
                 fontWeight={700}
@@ -395,7 +373,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
           <button
             type="button"
             className="praca-objeto praca-mural"
-            style={{ ...pos(1122, 412, 132), zIndex: 420 }}
+            style={{ ...pos(1100, 320, 132), zIndex: 320 }}
             onClick={() => setMural(true)}
             aria-label="Abrir o Mural: a carta de 2027 e o placar"
           >
@@ -437,7 +415,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
             <div
               key={id}
               className="praca-objeto praca-estandarte"
-              style={pos(x, 348, 80)}
+              style={pos(x, 222, 80)}
               aria-hidden="true"
             >
               <Brasao casa={id} largura={60} />
@@ -450,7 +428,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
           <div
             className="praca-objeto praca-xicara"
             style={{
-              ...pos(xicara.x, base.cy + base.ry * 0.25, 250 * xicara.escala),
+              ...pos(base.cx, base.cy + base.ry * 0.25, 160),
               zIndex: Math.round(base.cy),
             }}
             aria-hidden="true"
@@ -486,7 +464,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
             <AlunoNaPraca
               key={p.github}
               presente={p}
-              fator={fator}
+              altura={alturaDoAvatar}
               souEu={p.github === ficha.github}
               apagado={!!filtro && filtro !== p.casa}
               discreto={p.github === ficha.github && discreto}
@@ -756,10 +734,10 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
   );
 }
 
-/** Um aluno no pátio: anda piso por piso e fica menor quanto mais ao fundo. */
+/** Um aluno no pátio que anda piso por piso. */
 function AlunoNaPraca({
   presente: p,
-  fator,
+  altura,
   souEu,
   apagado,
   discreto,
@@ -769,7 +747,7 @@ function AlunoNaPraca({
   onPosicao,
 }: {
   presente: NoPatio;
-  fator: number;
+  altura: number;
   souEu: boolean;
   apagado: boolean;
   discreto: boolean;
@@ -779,12 +757,11 @@ function AlunoNaPraca({
   onPosicao: ((xPorcento: number) => void) | undefined;
 }) {
   const { agora, lado, andando } = usePassos([p.c, p.r], OCUPADO);
-  const { x, y, escala } = centroDoPiso(agora[0], agora[1]);
+  const { x, y } = centroDoPiso(agora[0], agora[1]);
   const casa = CASAS[p.casa];
   useEffect(() => {
     onPosicao?.(x / CENA.largura);
   }, [x, onPosicao]);
-  const altura = Math.max(40, Math.round(ALTURA_NA_FRENTE * escala * fator));
   return (
     <button
       type="button"
@@ -822,7 +799,7 @@ function AlunoNaPraca({
   );
 }
 
-/** Posição de um objeto da cena: centro-base em px da arte (1400 × 840). */
+/** Posição de um objeto da cena: centro-base em px da arte. */
 function pos(x: number, yBase: number, largura: number) {
   return {
     left: `${((x - largura / 2) / CENA.largura) * 100}%`,

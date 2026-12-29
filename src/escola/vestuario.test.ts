@@ -5,7 +5,6 @@ import {
   ROUPAS,
   aparenciaDe,
   fatorDaPele,
-  separarPescoco,
   sugestaoDeCabeca,
   tingirPele,
 } from "./vestuario";
@@ -34,39 +33,11 @@ describe("o vestuário da Praça", () => {
     expect(ROUPAS.find((r) => r.id === "vestido-rubi")?.caminhada?.mascara).toBeTruthy();
   });
 
-  it("sabe quais golas são fechadas e quais rostos têm o pescoço separado", () => {
-    const abertas = ROUPAS.filter((r) => !r.boca).map((r) => r.id);
+  it("registra um recorte para todos os rostos e um encaixe para todas as roupas", () => {
+    expect(CABECAS.every(({ mandibula }) => mandibula.cut.startsWith("M"))).toBe(true);
+    expect(ROUPAS.every(({ gola }) => gola.width > 0 && gola.y > 336 && gola.y < 360)).toBe(true);
+    const abertas = ROUPAS.filter((r) => !r.gola.opening).map((r) => r.id);
     expect(abertas).toEqual(["uniforme-neutro", "vestido-gala", "verao-brasileiro"]);
-    // Bruna e Natália: o pescoço quase não aparece, o rosto fica inteiro por cima.
-    expect(CABECAS.filter((c) => !c.pescoco).map((c) => c.id)).toEqual(["bruna", "natalia"]);
-  });
-
-  it("põe o pescoço por baixo da roupa, menos dentro da boca da gola", () => {
-    // 5 × 4 pixels; a gola começa na linha 1 e a boca é o pixel do meio da linha 2.
-    const largura = 5;
-    const rosto = new Uint8ClampedArray(5 * 4 * 4).fill(200);
-    const mascara = new Uint8ClampedArray(5 * 4 * 4);
-    for (const [x, y] of [
-      [2, 0], // acima da gola: fica no rosto
-      [1, 1],
-      [2, 2], // dentro da boca: fica no rosto
-      [3, 3],
-    ] as const)
-      mascara[(y * largura + x) * 4 + 3] = 255;
-    const baixo = separarPescoco(rosto, mascara, largura, { cx: 2, cy: 2, rx: 0.5, ry: 0.5 }, 1);
-    const opaco = (px: Uint8ClampedArray, x: number, y: number) => px[(y * largura + x) * 4 + 3]!;
-    expect([
-      opaco(rosto, 2, 0),
-      opaco(rosto, 2, 2),
-      opaco(rosto, 1, 1),
-      opaco(rosto, 3, 3),
-    ]).toEqual([200, 200, 0, 0]);
-    expect([
-      opaco(baixo, 1, 1),
-      opaco(baixo, 3, 3),
-      opaco(baixo, 2, 2),
-      opaco(baixo, 0, 0),
-    ]).toEqual([200, 200, 0, 0]);
   });
 
   it("sugere rostos pessoais distintos para duas pessoas com o mesmo avatar da matrícula", () => {
