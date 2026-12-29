@@ -54,6 +54,19 @@ export function PrecisaEntrar({ titulo, texto }: { titulo: string; texto: string
   );
 }
 
+/** O botão de entrar com o GitHub, voltando para o Meu cantinho. */
+export function EntrarComGithub() {
+  return (
+    <button
+      type="button"
+      className="portao-botao portao-botao--contorno"
+      onClick={() => void entrarComGithub("/entrar")}
+    >
+      <Github size={20} aria-hidden="true" /> Entrar com GitHub
+    </button>
+  );
+}
+
 export function AvisoDeErro({ mensagem }: { mensagem: string }) {
   return (
     <div className="escola-aviso escola-aviso--cartao" role="alert">

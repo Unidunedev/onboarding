@@ -33,9 +33,10 @@ describe("andar na Praça", () => {
 
   it("vira para o lado em que anda na tela", () => {
     expect(ladoNaTela([3, 3], [4, 3])).toBe("direita");
-    expect(ladoNaTela([3, 3], [3, 2])).toBe("direita");
     expect(ladoNaTela([3, 3], [2, 3])).toBe("esquerda");
-    expect(ladoNaTela([3, 3], [3, 4])).toBe("esquerda");
+    // para o fundo ou para a frente, continua virado para o mesmo lado
+    expect(ladoNaTela([3, 3], [3, 2])).toBeNull();
+    expect(ladoNaTela([3, 3], [3, 4])).toBeNull();
   });
 
   it("mantém a caminhada quando o destino muda durante o último passo", () => {

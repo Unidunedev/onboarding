@@ -13,7 +13,7 @@ export const Route = createFileRoute("/entrar")({
   component: Entrar,
 });
 
-/** Depois do login: leva cada aluno para o passo em que parou. */
+/** Depois do login: quem já tem matrícula vai para o Meu cantinho; quem não tem, para a matrícula. */
 function Entrar() {
   const estado = useFicha();
   const navigate = useNavigate();
@@ -25,7 +25,11 @@ function Entrar() {
     const matriculado = !!noMural || fezMatricula(github) || readSavedPassport()?.github === github;
     const passo = proximoPasso(estado.ficha, matriculado);
     if (passo === "matricula") guardarIntencao("matricula");
-    void navigate({ to: CAMINHO_DO_PASSO[passo], replace: true });
+    // Quem já tem matrícula sempre chega no Meu cantinho; o próximo passo aparece lá.
+    void navigate({
+      to: passo === "matricula" ? CAMINHO_DO_PASSO.matricula : "/jornada",
+      replace: true,
+    });
   }, [estado, navigate]);
 
   return (

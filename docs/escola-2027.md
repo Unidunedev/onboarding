@@ -53,3 +53,17 @@ máscara também fica inteiro por cima. Os números da elipse podem ser ajustado
 Cores, lemas e as perguntas da xícara: `src/escola/casas.ts`. Brasões: `src/escola/brasao.tsx`.
 A conta da xícara existe nos dois lados e precisa ficar igual:
 `escola_pontos_da_leitura` (SQL) e `pontosDaLeitura` (TypeScript, com teste).
+
+## A Praça no Meu cantinho
+
+A Praça não tem mais página própria: ela fica no **Meu cantinho** (`/jornada`), entre o
+passaporte e a encomenda do forno (`src/components/escola-no-cantinho.tsx`). Quem ainda não
+abriu a carta vê ali o lado de fora do castelo; quem ainda não montou o avatarzinho vê o
+convite para montar. `/praca` e `/la-fora` levam para o cantinho. Depois do login, quem já
+tem matrícula vai direto para o cantinho.
+
+O pátio é visto de frente, em perspectiva: `src/escola/patio.ts` tem a grade (12 × 12 pisos,
+com ponto de fuga em 700,207 da arte) e o tamanho de cada aluno pela profundidade. A arte
+`patio-da-praca.jpg` é o claustro com o lajedo assado no chão
+(`python3 scripts/praca-patio.py src/assets/escola`). Quem é da turma e não está na Praça
+agora aparece, mais apagado, no tapete da própria casa.

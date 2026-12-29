@@ -1,21 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import {
-  Github,
-  Users,
-  ArrowUpRight,
-  Heart,
-  Copy,
-  Check,
-  BookOpen,
-  Flag,
-  Languages,
-  Castle,
-} from "lucide-react";
+import { Users, ArrowUpRight, Heart, Copy, Check, BookOpen, Languages } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
 import { voltarAoInicio } from "@/lib/draft";
-import { ORG_URL, COMECE_POR_AQUI_URL, ESTUDOS_URL, INGLES_URL, CRIADOR } from "@/config";
+import { COMECE_POR_AQUI_URL, ESTUDOS_URL, INGLES_URL, CRIADOR } from "@/config";
 import { type Member, avatarUrl, NOME_DO_ESTILO } from "@/lib/community";
 import { useMembroAtual } from "@/lib/identidade";
 import { useConta } from "@/lib/conta/conta";
@@ -32,24 +21,16 @@ export function Header() {
         aria-label="Escola UniduneDev, o portão"
         onClick={voltarAoInicio}
       >
-        <Logo size={44} />
+        <Logo variant="icone" size={44} />
         <span className="brand-escola">
           <span className="brand-escola-nome">Escola UniduneDev</span>
           <span className="brand-escola-sub">de Código e Encantamentos</span>
         </span>
       </Link>
       <nav className="navigation">
-        <Link to="/praca" className="nav-praca">
-          <Castle size={14} /> <span className="nav-longo">A Praça</span>
-          <span className="nav-curto">Praça</span>
-        </Link>
         <Link to="/mural">
           <Users size={14} /> <span className="nav-longo">Mural da galera</span>
           <span className="nav-curto">Mural</span>
-        </Link>
-        <Link to="/missoes">
-          <Flag size={14} /> <span className="nav-longo">Missões da comunidade</span>
-          <span className="nav-curto">Missões</span>
         </Link>
         {/* Os dois sites irmãos, lado a lado: estudar e praticar inglês. */}
         <span className="nav-apps">
@@ -61,9 +42,6 @@ export function Header() {
             <Languages size={15} /> Inglês
           </a>
         </span>
-        <a className="nav-github" href={ORG_URL} target="_blank" rel="noreferrer">
-          <Github size={16} /> GitHub
-        </a>
         {(membro || aluno) && (
           <Link
             to="/jornada"

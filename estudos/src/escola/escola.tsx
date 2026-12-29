@@ -60,7 +60,7 @@ export function ConviteDaCarta() {
   });
   if (leitura.fase !== "pronta" || leitura.ficha?.casa || fechada) return null;
   const nome = conta.fase === "dentro" ? conta.conta.nome.split(" ")[0] : "";
-  const caminho = leitura.ficha?.avatarzinho ? "/la-fora" : "/";
+  const caminho = leitura.ficha?.avatarzinho ? "/jornada" : "/";
   return (
     <aside className="convite-carta" aria-label="Convite da Escola UniduneDev">
       <div className="convite-cena" aria-hidden="true">
@@ -160,13 +160,13 @@ export function CasaDaEscola() {
   const casa = leitura.ficha?.casa;
   if (!casa)
     return (
-      <a className="casa-da-escola casa-da-escola--sem" href={ONBOARDING_URL + "/la-fora"}>
+      <a className="casa-da-escola casa-da-escola--sem" href={ONBOARDING_URL + "/jornada"}>
         A xícara ainda não escolheu a sua casa <ArrowRight size={12} aria-hidden="true" />
       </a>
     );
   const c = CASAS[casa];
   return (
-    <a className="casa-da-escola" href={ONBOARDING_URL + "/praca"} style={{ borderColor: c.cor }}>
+    <a className="casa-da-escola" href={ONBOARDING_URL + "/jornada"} style={{ borderColor: c.cor }}>
       <Brasao casa={casa} largura={22} />
       <span>
         <b style={{ color: c.escuro === "#2B2B2B" ? c.cor : undefined }}>{c.nome}</b> · Turma de

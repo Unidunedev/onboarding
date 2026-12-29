@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /**
- * Como os avatarzinhos andam na Praça: piso por piso pela grade 12 × 12,
+ * Como os avatarzinhos andam na Praça: piso por piso pela grade 12 × 12 do pátio,
  * desviando da Xícara Seletora, num passo a cada PASSO_MS.
  * A presença só manda o destino; cada navegador anima o caminho sozinho.
  */
@@ -53,9 +53,9 @@ export function caminhoNaGrade(
   return caminho;
 }
 
-/** Na tela isométrica, andar para c+1 ou r−1 vai para a direita. */
+/** No pátio visto de frente, andar para c+1 vai para a direita; ir para o fundo ou a frente não vira. */
 export function ladoNaTela(de: Piso, para: Piso): "esquerda" | "direita" | null {
-  const dx = para[0] - de[0] - (para[1] - de[1]);
+  const dx = para[0] - de[0];
   return dx > 0 ? "direita" : dx < 0 ? "esquerda" : null;
 }
 

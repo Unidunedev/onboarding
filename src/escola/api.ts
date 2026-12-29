@@ -209,9 +209,9 @@ export const CAMINHO_DO_PASSO = {
   portao: "/",
   matricula: "/",
   avatarzinho: "/avatarzinho",
-  "la-fora": "/la-fora",
+  "la-fora": "/jornada",
   carta: "/carta",
-  praca: "/praca",
+  praca: "/jornada",
 } as const satisfies Record<Passo, string>;
 
 /** Quem já fez a matrícula neste navegador (ou está no mural) não precisa refazer. */

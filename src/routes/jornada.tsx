@@ -12,10 +12,12 @@ import {
   Turma,
 } from "@/components/cantinho";
 import { EntradaGitHub } from "@/components/entrada-github";
+import { EscolaNoCantinho } from "@/components/escola-no-cantinho";
 import { EncomendaNaComunidade } from "@/components/fermento/encomenda-comunidade";
 import { aulasDaMissao } from "@/lib/aulas-missoes";
 import { carimbosDo, diasNaComunidade, numeroDoMembro, pulsoDa, saudacao } from "@/lib/cantinho";
 import { loadMembers, pageHead } from "@/lib/community";
+import { useConta } from "@/lib/conta/conta";
 import { sair, useMembroAtual } from "@/lib/identidade";
 import { lerMeusMedos } from "@/lib/medos";
 import { LINGUAGENS_MISSAO, lerEscolhasMissoes, procurarMissao } from "@/lib/missoes";
@@ -33,9 +35,34 @@ const MEMBROS = loadMembers();
 
 function Cantinho() {
   const membro = useMembroAtual();
+  const conta = useConta();
   const [escolhas] = useState(lerEscolhasMissoes);
   const [contouMedos, setContouMedos] = useState(() => Boolean(lerMeusMedos()));
   const pulso = useMemo(() => pulsoDa(MEMBROS), []);
+
+  // Entrou pelo GitHub mas o card ainda não chegou no mural: a Escola já é dela.
+  if (!membro && conta.fase === "dentro") {
+    return (
+      <main className="cantinho">
+        <section className="ct-hero ct-hero--curto">
+          <div className="ct-hero-texto">
+            <p className="ct-kicker">
+              <Coffee size={13} aria-hidden="true" /> Meu cantinho
+            </p>
+            <h1>
+              {saudacao(new Date().getHours())}, <em>{conta.conta.nome.split(" ")[0]}</em>.
+            </h1>
+            <p className="ct-hero-sub">
+              O seu card ainda não apareceu no mural. Assim que o seu PR entrar, o passaporte, os
+              carimbos e a sua turma aparecem aqui. A Escola já é sua.
+            </p>
+            <p className="ct-hero-eu">@{conta.conta.github}</p>
+          </div>
+        </section>
+        <EscolaNoCantinho />
+      </main>
+    );
+  }
 
   if (!membro) {
     return (
@@ -88,6 +115,8 @@ function Cantinho() {
         </div>
         <Passaporte membro={membro} numero={numero} total={pulso.total} dias={dias} />
       </section>
+
+      <EscolaNoCantinho />
 
       <EncomendaNaComunidade github={membro.github} estilo={membro.estilo} />
 

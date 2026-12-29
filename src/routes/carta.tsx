@@ -824,7 +824,7 @@ function Estrela({ ficha }: { ficha: EscolaFicha }) {
         <button
           type="button"
           className="portao-botao"
-          onClick={() => void navigate({ to: "/praca" })}
+          onClick={() => void navigate({ to: "/jornada", hash: "escola" })}
         >
           <span className="portao-botao-titulo">
             Entrar no castelo <ArrowRight size={18} aria-hidden="true" />
