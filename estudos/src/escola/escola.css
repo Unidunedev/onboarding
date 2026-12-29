@@ -233,3 +233,254 @@
   font-style: italic;
   opacity: 0.85;
 }
+
+/* ------------------------------------------- a casa no cartão do cantinho */
+.cantinho-perfil {
+  position: relative;
+  isolation: isolate;
+}
+.casa-da-escola-linha {
+  display: block;
+  line-height: 1.45;
+  color: inherit;
+  font-size: 13px;
+  text-decoration: none;
+}
+.casa-da-escola-linha .casa-da-escola-juramento {
+  display: block;
+}
+.casa-da-escola-linha:hover b {
+  text-decoration: underline;
+}
+/* a cor da casa puxada para o texto do ambiente: legível no tema claro e no escuro */
+.casa-cor {
+  color: color-mix(in srgb, var(--casa-cor) 70%, var(--ambiente-texto, currentColor));
+}
+.casa-selo {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  flex: none;
+  margin-left: auto;
+  align-self: center;
+  color: inherit;
+  text-decoration: none;
+}
+.casa-selo-brasao {
+  display: block;
+  filter: drop-shadow(0 6px 10px rgba(10, 9, 19, 0.35));
+}
+.casa-selo-nome {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .casa-selo-brasao {
+    animation: casa-selo-flutua 5s ease-in-out infinite;
+  }
+  .casa-selo:hover .casa-selo-brasao {
+    animation-duration: 1.6s;
+  }
+}
+@keyframes casa-selo-flutua {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(2deg);
+  }
+}
+
+/* o fundo da casa: só do lado direito, longe do texto */
+.casa-efeito {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 30%, #000 78%);
+  mask-image: linear-gradient(to right, transparent 30%, #000 78%);
+}
+.casa-efeito[data-casa="deploy"] {
+  --c1: #ffd27a;
+  --c2: #ff6a2b;
+  --c3: #b8241a;
+}
+.casa-efeito[data-casa="forca"] {
+  --c1: #eaffa0;
+  --c2: #7fd12f;
+  --c3: #1f5a12;
+}
+.casa-efeito[data-casa="pair"] {
+  --c1: #fff4bf;
+  --c2: #f4c430;
+  --c3: #a77b06;
+}
+.casa-efeito[data-casa="recursao"] {
+  --c1: #d6e6ff;
+  --c2: #4c86e8;
+  --c3: #1d3f8a;
+}
+.casa-efeito::before {
+  content: "";
+  position: absolute;
+  inset: 20% -10% -35% 35%;
+  background: radial-gradient(
+    ellipse at 75% 100%,
+    color-mix(in srgb, var(--c2) 42%, transparent),
+    transparent 70%
+  );
+}
+.casa-chama {
+  position: absolute;
+  bottom: -22%;
+  left: var(--x);
+  width: calc(64px * var(--s));
+  height: calc(118px * var(--s));
+  border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%;
+  background: radial-gradient(
+    ellipse at 50% 88%,
+    var(--c1) 0%,
+    var(--c2) 36%,
+    color-mix(in srgb, var(--c3) 55%, transparent) 60%,
+    transparent 72%
+  );
+  filter: blur(5px);
+  opacity: 0.7;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+}
+.casa-efeito[data-casa="pair"] .casa-chama {
+  /* no Pair é um vapor dourado: mais baixo, mais redondo e mais calmo */
+  bottom: -30%;
+  border-radius: 50%;
+  opacity: 0.5;
+  filter: blur(9px);
+}
+.casa-faisca {
+  position: absolute;
+  bottom: 4px;
+  left: var(--x);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--c1);
+  box-shadow: 0 0 6px 1px var(--c2);
+  opacity: 0;
+}
+.casa-onda {
+  position: absolute;
+  top: 50%;
+  right: 46px;
+  width: 44px;
+  height: 44px;
+  margin: -22px -22px 0 0;
+  border: 2px solid var(--c2);
+  border-radius: 50%;
+  opacity: 0;
+}
+.casa-raio {
+  position: absolute;
+  top: 6%;
+  right: 22%;
+  width: 34px;
+  height: 78px;
+  opacity: 0;
+  fill: var(--c1);
+  filter: drop-shadow(0 0 6px var(--c2)) drop-shadow(0 0 14px var(--c2));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .casa-chama {
+    animation: casa-chama 1.5s ease-in-out var(--d) infinite alternate;
+  }
+  .casa-efeito[data-casa="pair"] .casa-chama {
+    animation: casa-vapor 4.2s ease-in-out var(--d) infinite alternate;
+  }
+  .casa-faisca {
+    animation: casa-faisca var(--t) linear var(--d) infinite;
+  }
+  .casa-onda {
+    animation: casa-onda 5s ease-out var(--d) infinite;
+  }
+  .casa-raio {
+    animation: casa-raio 6s steps(1, end) 1.5s infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .casa-onda:first-child {
+    opacity: 0.35;
+    transform: scale(2.4);
+  }
+}
+@keyframes casa-chama {
+  0% {
+    transform: translateX(-50%) scale(1, 0.84) skewX(-4deg);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateX(-50%) scale(0.92, 1.08) skewX(3deg);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(-50%) scale(1.06, 0.95) skewX(-2deg);
+    opacity: 0.7;
+  }
+}
+@keyframes casa-vapor {
+  from {
+    transform: translate(-50%, 6px) scale(0.95);
+  }
+  to {
+    transform: translate(-50%, -14px) scale(1.12);
+  }
+}
+@keyframes casa-faisca {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), -150px);
+    opacity: 0;
+  }
+}
+@keyframes casa-onda {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(6);
+    opacity: 0;
+  }
+}
+@keyframes casa-raio {
+  0%,
+  86% {
+    opacity: 0;
+  }
+  87% {
+    opacity: 1;
+  }
+  89% {
+    opacity: 0;
+  }
+  91% {
+    opacity: 0.8;
+  }
+  94% {
+    opacity: 0;
+  }
+}
+@media (max-width: 760px) {
+  .casa-selo .casa-selo-brasao svg {
+    width: 48px;
+    height: auto;
+  }
+}

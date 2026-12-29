@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { ONBOARDING_URL } from "../catalogo";
 import { sair, useConta } from "../conta/conta";
-import { CasaDaEscola } from "../escola/escola";
+import { CasaDaEscola, EfeitoDaCasa, SeloDaCasa } from "../escola/escola";
 import { BotaoEntrarGithub, PainelDaEncomenda } from "../encomenda/painel";
 import { useAoPedirSeletor } from "./pedir-seletor";
 import {
@@ -297,6 +297,7 @@ export function CantinhoEstudos({
       <div className="cantinho-faixa">
         {perfil ? (
           <div className="cantinho-perfil">
+            <EfeitoDaCasa />
             <div className="cantinho-avatar">
               <img
                 src={avatarDoPerfil(perfil)}
@@ -333,9 +334,11 @@ export function CantinhoEstudos({
                 {conta.fase === "dentro" ? "Sair" : "Não é você? Trocar perfil"}
               </button>
             </div>
+            <SeloDaCasa />
           </div>
         ) : conta.fase === "dentro" ? (
           <div className="cantinho-perfil">
+            <EfeitoDaCasa />
             <div className="cantinho-avatar">
               <img
                 src={conta.conta.avatar}
@@ -367,6 +370,7 @@ export function CantinhoEstudos({
                 Sair
               </button>
             </div>
+            <SeloDaCasa />
           </div>
         ) : comLogin ? (
           <div className="cantinho-convite">

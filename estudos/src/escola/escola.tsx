@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowRight, X } from "lucide-react";
 
 import { Brasao } from "@/escola/brasao";
 import { CASAS } from "@/escola/casas";
-import type { EscolaFicha } from "@/lib/database.types";
+import type { EscolaCasa, EscolaFicha } from "@/lib/database.types";
 import { ONBOARDING_URL } from "../catalogo";
 import { cliente, useConta } from "../conta/conta";
 
@@ -168,7 +168,13 @@ export function ConviteDaCarta() {
   );
 }
 
-/** O brasão da casa no cantinho (ou o convite, para quem ainda não tem). */
+/** A casa de quem está no cantinho (null sem login, sem ficha ou sem casa). */
+export function useMinhaCasa(): EscolaCasa | null {
+  const leitura = useMinhaFicha();
+  return leitura.fase === "pronta" ? (leitura.ficha?.casa ?? null) : null;
+}
+
+/** A casa no cantinho: a linha com o nome e o juramento (ou o convite, para quem ainda não tem). */
 export function CasaDaEscola() {
   const leitura = useMinhaFicha();
   if (leitura.fase !== "pronta") return null;
@@ -181,15 +187,99 @@ export function CasaDaEscola() {
     );
   const c = CASAS[casa];
   return (
-    <a className="casa-da-escola" href={COMUNIDADE + "/jornada"} style={{ borderColor: c.cor }}>
-      <Brasao casa={casa} largura={22} />
-      <span>
-        <b style={{ color: c.escuro === "#2B2B2B" ? c.cor : undefined }}>{c.nome}</b> · Turma de
-        2027
-      </span>
+    <a className="casa-da-escola-linha" href={COMUNIDADE + "/jornada"}>
+      <b className="casa-cor" style={{ "--casa-cor": c.cor } as CSSProperties}>
+        {c.nome}
+      </b>{" "}
+      · Turma de 2027
       {leitura.ficha?.juramento && (
         <span className="casa-da-escola-juramento">“{leitura.ficha.juramento}”</span>
       )}
     </a>
+  );
+}
+
+/** O brasão grande, à direita do nome. */
+export function SeloDaCasa() {
+  const casa = useMinhaCasa();
+  if (!casa) return null;
+  const c = CASAS[casa];
+  return (
+    <a
+      className="casa-selo"
+      href={COMUNIDADE + "/jornada"}
+      aria-label={`${c.nome}: ver a Praça do castelo`}
+    >
+      <span className="casa-selo-brasao">
+        <Brasao casa={casa} largura={64} />
+      </span>
+      <span className="casa-selo-nome casa-cor" style={{ "--casa-cor": c.cor } as CSSProperties}>
+        {c.curto}
+      </span>
+    </a>
+  );
+}
+
+// Posição (% da largura), tamanho e atraso de cada chama; tudo do lado direito do cartão.
+const CHAMAS: [number, number, number][] = [
+  [46, 0.7, 0.2],
+  [56, 1, 0.9],
+  [64, 0.8, 0.4],
+  [72, 1.25, 0],
+  [80, 0.95, 0.6],
+  [88, 1.15, 0.3],
+  [96, 0.85, 1.1],
+];
+// Posição, deriva lateral, duração e atraso de cada faísca que sobe.
+const FAISCAS: [number, number, number, number][] = [
+  [52, -14, 3.4, 0],
+  [61, 10, 2.8, 1.2],
+  [69, -8, 3.9, 0.5],
+  [76, 16, 3.1, 2.1],
+  [83, -12, 2.6, 0.9],
+  [90, 8, 3.6, 1.7],
+  [95, -6, 3, 2.6],
+];
+
+/**
+ * O fundo da casa atrás do perfil: fogo (Deploy), fogo verde com raio (Força Bruta),
+ * vapor dourado (Pair) e ondas que se repetem (Recursão). Fica do lado direito,
+ * longe do texto; sem animação para quem pediu movimento reduzido.
+ */
+export function EfeitoDaCasa() {
+  const casa = useMinhaCasa();
+  if (!casa) return null;
+  const css = (vars: Record<string, string>) => vars as CSSProperties;
+  return (
+    <span className="casa-efeito" data-casa={casa} aria-hidden="true">
+      {casa === "recursao"
+        ? [0, 1, 2, 3].map((i) => (
+            <span key={i} className="casa-onda" style={css({ "--d": `${i * 1.25}s` })} />
+          ))
+        : CHAMAS.map(([x, tamanho, atraso]) => (
+            <span
+              key={x}
+              className="casa-chama"
+              style={css({ "--x": `${x}%`, "--s": String(tamanho), "--d": `${atraso}s` })}
+            />
+          ))}
+      {FAISCAS.map(([x, deriva, duracao, atraso]) => (
+        <span
+          key={x}
+          className="casa-faisca"
+          style={css({
+            "--x": `${x}%`,
+            "--dx": `${deriva}px`,
+            "--t": `${duracao}s`,
+            "--d": `${atraso}s`,
+          })}
+        />
+      ))}
+      {casa === "forca" && (
+        <svg className="casa-raio" viewBox="0 0 40 90">
+          <path d="M26 2 L8 46 H20 L12 88 L34 36 H22 Z" />
+        </svg>
+      )}
+    </span>
   );
 }
