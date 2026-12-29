@@ -1014,7 +1014,7 @@ h2,
 }
 @media (max-width: 980px) {
   .fora {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .fora-legenda {
     display: none;
@@ -1955,7 +1955,7 @@ h2,
 }
 @media (max-width: 1060px) {
   .praca {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2029,4 +2029,199 @@ h2,
 }
 .avz-custom {
   margin-bottom: 18px;
+}
+
+/* ------------------------------------------------------------ andar na Praça */
+.praca-aluno {
+  transition:
+    left 230ms linear,
+    top 230ms linear,
+    opacity 0.3s !important;
+}
+.praca-corpo {
+  display: block;
+  transition: transform 0.15s ease;
+}
+.praca-corpo--esquerda {
+  transform: scaleX(-1);
+}
+.praca-aluno--andando .praca-corpo > .avatarzinho {
+  animation: praca-passo 230ms ease-in-out infinite;
+}
+@keyframes praca-passo {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .praca-aluno--andando .praca-corpo > .avatarzinho {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------- a conversa minimizada */
+.conversa-bolinha {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ouro);
+  color: #1b1838;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+.conversa-contador {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 2px solid var(--noite);
+  background: var(--lacre);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  animation: escola-aparece 0.3s ease-out both;
+}
+.conversa-folha {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  z-index: 1200;
+  max-height: min(72vh, 560px);
+  display: flex;
+  flex-direction: column;
+  animation: escola-aparece 0.25s ease-out both;
+}
+.conversa-folha .conversa {
+  min-height: 0;
+  max-height: 100%;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+}
+.conversa-folha .conversa-lista {
+  max-height: none;
+}
+.conversa-minimizar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #232850;
+  color: #e9e4f5;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- celular */
+.praca-rolagem,
+.fora-rolagem {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .escola-palco {
+    padding: 16px 12px 40px;
+    min-height: calc(100vh - 73px);
+  }
+  .praca-rolagem,
+  .fora-rolagem {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    margin-inline: -12px;
+    padding-inline: 12px;
+    scrollbar-width: thin;
+  }
+  .praca-cena {
+    min-width: 680px;
+  }
+  .fora-cena {
+    min-width: 760px;
+  }
+  .praca-dica {
+    display: none;
+  }
+  .praca-perfil {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    width: auto;
+  }
+  .praca-modal {
+    position: fixed;
+    border-radius: 0;
+  }
+  .praca-aviso {
+    position: fixed;
+    bottom: calc(90px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 32px);
+    white-space: normal;
+    text-align: center;
+  }
+  .praca-lista {
+    max-height: 260px;
+  }
+  .portao {
+    padding-top: 36px;
+  }
+  .carta-chega {
+    min-height: 0;
+    gap: 20px;
+  }
+  .carta-voo svg {
+    width: 200px;
+    height: auto;
+  }
+  .revelacao-brasao {
+    height: 320px;
+  }
+  .revelacao-brasao svg {
+    width: 200px;
+    height: auto;
+  }
+  .avz-pedestal {
+    min-height: 380px;
+  }
+  .avz-pedestal .avatarzinho {
+    width: 200px !important;
+    height: 300px !important;
+  }
+}
+@media (max-width: 760px) {
+  .site-header {
+    gap: 10px;
+  }
+  .site-header .brand {
+    flex: none;
+  }
+  .site-header .navigation {
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+  .site-header .navigation::-webkit-scrollbar {
+    display: none;
+  }
 }

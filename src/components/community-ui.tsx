@@ -54,7 +54,8 @@ export function Header() {
         {/* Os dois sites irmãos, lado a lado: estudar e praticar inglês. */}
         <span className="nav-apps">
           <a className="nav-app nav-estudos" href={ESTUDOS_URL} target="_blank" rel="noreferrer">
-            <BookOpen size={15} /> Café de Estudos
+            <BookOpen size={15} /> <span className="nav-longo">Café de Estudos</span>
+            <span className="nav-curto">Café</span>
           </a>
           <a className="nav-app nav-ingles" href={INGLES_URL} target="_blank" rel="noreferrer">
             <Languages size={15} /> Inglês

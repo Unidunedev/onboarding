@@ -127,6 +127,7 @@ export function usePlacar(): Placar | null {
 /** A conversa de uma sala, ao vivo pelo Supabase Realtime. */
 export function useConversa(sala: "portao" | "praca", ativa: boolean) {
   const [mensagens, setMensagens] = useState<Mensagem[]>([]);
+  const [carregou, setCarregou] = useState(false);
   const [erro, setErro] = useState("");
   useEffect(() => {
     if (!ativa) return;
@@ -140,6 +141,7 @@ export function useConversa(sala: "portao" | "praca", ativa: boolean) {
         .order("criada_em", { ascending: false })
         .limit(40);
       if (vivo && data) setMensagens([...data].reverse());
+      if (vivo) setCarregou(true);
       const canal = c
         .channel(`escola-mensagens-${sala}`)
         .on(
@@ -189,7 +191,7 @@ export function useConversa(sala: "portao" | "praca", ativa: boolean) {
     },
     [sala],
   );
-  return { mensagens, enviar, erro };
+  return { mensagens, carregou, enviar, erro };
 }
 
 /** Para onde a pessoa vai agora, no caminho portão → matrícula → avatarzinho → lá fora → carta → Praça. */
