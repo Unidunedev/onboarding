@@ -12,6 +12,18 @@ import { cliente, useConta } from "../conta/conta";
  * e quem já tem casa leva o brasão no cantinho. A ficha mora na comunidade
  * (supabase/migrations/0008_escola_2027.sql); aqui só lemos a própria.
  */
+/** No computador (npm run dev), os links da Escola vão para a comunidade rodando local. */
+const COMUNIDADE = import.meta.env.DEV ? "http://localhost:5173" : ONBOARDING_URL;
+
+/** Com ?ver-carta no endereço, o convite aparece sempre (para conferir o visual). */
+function querVerACarta() {
+  try {
+    return new URLSearchParams(window.location.search).has("ver-carta");
+  } catch {
+    return false;
+  }
+}
+
 type Leitura = { fase: "esperando" } | { fase: "pronta"; ficha: EscolaFicha | null };
 
 let lembrada: Leitura = { fase: "esperando" };
@@ -51,16 +63,19 @@ const CHAVE_FECHADA = "unidunedev:estudos:carta-2027-fechada:v1";
 export function ConviteDaCarta() {
   const conta = useConta();
   const leitura = useMinhaFicha();
+  const [forcar] = useState(querVerACarta);
   const [fechada, setFechada] = useState(() => {
+    if (querVerACarta()) return false;
     try {
       return sessionStorage.getItem(CHAVE_FECHADA) === "1";
     } catch {
       return false;
     }
   });
-  if (leitura.fase !== "pronta" || leitura.ficha?.casa || fechada) return null;
+  if (fechada || (!forcar && (leitura.fase !== "pronta" || leitura.ficha?.casa))) return null;
   const nome = conta.fase === "dentro" ? conta.conta.nome.split(" ")[0] : "";
-  const caminho = leitura.ficha?.avatarzinho ? "/jornada" : "/";
+  const ficha = leitura.fase === "pronta" ? leitura.ficha : null;
+  const caminho = ficha?.avatarzinho ? "/jornada" : "/";
   return (
     <aside className="convite-carta" aria-label="Convite da Escola UniduneDev">
       <div className="convite-cena" aria-hidden="true">
@@ -126,11 +141,11 @@ export function ConviteDaCarta() {
         <p className="convite-para">{nome ? `para ${nome}` : "para você"} · Turma de 2027</p>
         <p className="convite-titulo">Chegou uma carta para você.</p>
         <p className="convite-texto">
-          {leitura.ficha?.avatarzinho
+          {ficha?.avatarzinho
             ? "Ela está esperando na porta do castelo da Escola UniduneDev."
             : "A Escola UniduneDev abriu a Turma de 2027, e a sua vaga está reservada."}
         </p>
-        <a className="convite-botao" href={ONBOARDING_URL + caminho}>
+        <a className="convite-botao" href={COMUNIDADE + caminho}>
           Abrir a carta <ArrowRight size={15} aria-hidden="true" />
         </a>
         <button
@@ -160,13 +175,13 @@ export function CasaDaEscola() {
   const casa = leitura.ficha?.casa;
   if (!casa)
     return (
-      <a className="casa-da-escola casa-da-escola--sem" href={ONBOARDING_URL + "/jornada"}>
+      <a className="casa-da-escola casa-da-escola--sem" href={COMUNIDADE + "/jornada"}>
         A xícara ainda não escolheu a sua casa <ArrowRight size={12} aria-hidden="true" />
       </a>
     );
   const c = CASAS[casa];
   return (
-    <a className="casa-da-escola" href={ONBOARDING_URL + "/jornada"} style={{ borderColor: c.cor }}>
+    <a className="casa-da-escola" href={COMUNIDADE + "/jornada"} style={{ borderColor: c.cor }}>
       <Brasao casa={casa} largura={22} />
       <span>
         <b style={{ color: c.escuro === "#2B2B2B" ? c.cor : undefined }}>{c.nome}</b> · Turma de
