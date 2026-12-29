@@ -1911,66 +1911,188 @@ h2,
   font-weight: 500;
   white-space: nowrap;
 }
-.praca-modal {
-  position: absolute;
-  inset: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  background: rgba(5, 7, 20, 0.62);
-  border-radius: 20px;
-}
 .praca-mural-carta {
-  width: min(560px, 94%);
-  box-sizing: border-box;
-  padding: 30px 36px;
-  border-radius: 8px;
+  position: fixed;
+  inset: 0;
+  width: min(660px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: clamp(18px, 4vw, 34px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #c6ab79;
+  border-radius: 18px;
   background: var(--pergaminho);
   color: #3d2f1c;
-  font-family: var(--font-carta);
-  font-size: 19px;
-  line-height: 1.45;
+  box-shadow: 0 18px 60px #05071470;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.52;
+}
+.praca-mural-carta::backdrop {
+  background: #050714ad;
+}
+.praca-mural-cabecalho,
+.praca-lado-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.praca-lado-cabecalho {
+  flex-wrap: wrap;
+}
+.praca-mural-carta h2,
+.praca-mural-carta h3,
+.praca-mural-carta h4 {
+  color: var(--vinho);
 }
 .praca-mural-carta h2 {
-  margin-bottom: 10px;
-  font-size: 28px;
-  color: var(--vinho);
+  font: 600 clamp(27px, 4vw, 37px) / 1.12 var(--font-carta);
+}
+.praca-mural-carta h3 {
+  margin-bottom: 5px;
+  font: 700 23px / 1.15 var(--font-carta);
 }
 .praca-mural-kicker {
-  margin-bottom: 4px;
-  font-family: "DM Sans", sans-serif;
-  font-size: 12px;
-  letter-spacing: 0.16em;
+  margin-bottom: 5px;
   color: var(--vinho);
+  font: 600 11px / 1.4 var(--font-mono), monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
-.praca-mural-casas {
+.praca-mural-carta button {
+  border: 1px solid #aa8e63;
+  color: #512e23;
+  cursor: pointer;
+}
+.praca-mural-carta :focus-visible,
+.praca-abrir-quadro:focus-visible,
+.praca-mural:focus-visible {
+  outline: 2px solid var(--ouro-claro);
+  outline-offset: 3px;
+}
+.praca-mural-carta :focus-visible {
+  outline-color: var(--vinho);
+}
+.praca-mural-fechar {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+}
+.praca-mural-abas {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin: 14px 0 18px;
-  font-family: "DM Sans", sans-serif;
-  font-size: 14px;
+  gap: 8px;
+  margin: 18px 0 14px;
 }
-.praca-mural-casas span {
-  display: inline-flex;
+.praca-mural-abas button {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.praca-mural-abas button[aria-pressed="true"] {
+  border-color: var(--vinho);
+  background: var(--vinho);
+  color: #fff3d9;
+}
+.praca-mural-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+  gap: 7px;
+  margin-bottom: 16px;
+}
+.praca-mural-filtros button {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.praca-mural-filtros button[aria-pressed="true"] {
+  border-color: var(--vinho);
+  background: #fcf1d9;
+  box-shadow: inset 0 -2px var(--vinho);
+}
+.praca-mural-missoes,
+.praca-mural-reconhecimento {
+  padding: 13px 15px;
+  border: 1px solid #cbb184;
+  border-radius: 10px;
+}
+.praca-mural-missoes {
+  background: #fff4db80;
+}
+.praca-mural-vazio p + p {
+  margin-top: 2px;
+}
+.praca-mural-lista {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.praca-mural-lista li {
+  padding-top: 10px;
+  border-top: 1px solid #cbb184;
+}
+.praca-mural-lista a {
+  color: var(--vinho);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.praca-mural-reconhecimento {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+  background: #e4ce9f65;
+}
+.praca-mural-reconhecimento svg {
+  flex: none;
+  color: #784d21;
+}
+.praca-mural-avisos h4 {
+  margin-top: 16px;
+}
+.praca-mural-casas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 7px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.praca-mural-casas li {
+  display: flex;
   align-items: center;
   gap: 6px;
 }
-.praca-mural-acoes {
-  display: flex;
-  gap: 10px;
-}
-.praca-mural-acoes button {
-  min-height: 46px;
-  padding: 0 22px;
-  border: 1px solid var(--vinho);
+.praca-abrir-quadro {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+  border: 1px solid #a9874d;
   border-radius: 999px;
-  background: transparent;
-  color: var(--vinho);
-  font-family: "DM Sans", sans-serif;
-  font-size: 14.5px;
+  background: #27213a;
+  color: var(--ouro-claro);
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+}
+.praca-abrir-quadro:hover {
+  background: #3a2d3c;
 }
 .praca-lado {
   display: flex;
@@ -2233,10 +2355,6 @@ h2,
     bottom: calc(84px + env(safe-area-inset-bottom));
     width: auto;
   }
-  .praca-modal {
-    position: fixed;
-    border-radius: 0;
-  }
   .praca-aviso {
     position: fixed;
     bottom: calc(90px + env(safe-area-inset-bottom));
@@ -2358,6 +2476,14 @@ h2,
   font-family: "DM Sans", system-ui, sans-serif;
   box-shadow: 0 18px 44px #0609151f;
 }
+.ct-escola:has(> .praca) {
+  --praca-margem-lateral: clamp(12px, 1.8vw, 32px);
+  margin-inline: min(0px, calc(50% - 50vw + var(--praca-margem-lateral)));
+  padding: clamp(12px, 1.4vw, 22px);
+}
+.ct-escola > .praca {
+  max-width: none;
+}
 .ct-escola .praca,
 .ct-escola .fora {
   grid-template-columns: minmax(0, 1fr);
@@ -2368,7 +2494,7 @@ h2,
   align-items: center;
   column-gap: 24px;
 }
-.ct-escola .praca-lado > :is(.escola-kicker, .escola-titulo, .praca-contagem, .praca-placar-lado) {
+.ct-escola .praca-lado > :is(.escola-kicker, .praca-lado-cabecalho, .praca-contagem, .praca-placar-lado) {
   grid-column: 1 / -1;
 }
 .ct-escola .praca-lado > :is(.praca-abas, .praca-filtros, .praca-lista, .praca-sozinho, .conversa) {

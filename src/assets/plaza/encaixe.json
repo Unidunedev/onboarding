@@ -450,7 +450,7 @@
     },
     {
       "id": "casa-verde-preto",
-      "name": "Casa verde e preta",
+      "name": "Uniforme da Sonserina",
       "clothes": "roupas/casa-verde-preto.png",
       "walk": {
         "clothes": "caminhada/casa-verde-preto.png"
@@ -468,7 +468,7 @@
     },
     {
       "id": "casa-vermelho-preto",
-      "name": "Casa vermelha e preta",
+      "name": "Uniforme da Grifinória",
       "clothes": "roupas/casa-vermelho-preto.png",
       "walk": {
         "clothes": "caminhada/casa-vermelho-preto.png"
@@ -486,7 +486,7 @@
     },
     {
       "id": "casa-azul-preto",
-      "name": "Casa azul e preta",
+      "name": "Uniforme da Corvinal",
       "clothes": "roupas/casa-azul-preto.png",
       "walk": {
         "clothes": "caminhada/casa-azul-preto.png"
@@ -504,7 +504,7 @@
     },
     {
       "id": "casa-dourado-preto",
-      "name": "Casa dourada e preta",
+      "name": "Uniforme da Lufa-Lufa",
       "clothes": "roupas/casa-dourado-preto.png",
       "walk": {
         "clothes": "caminhada/casa-dourado-preto.png"

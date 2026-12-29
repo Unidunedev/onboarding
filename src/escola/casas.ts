@@ -23,8 +23,8 @@ export type Casa = {
 export const CASAS: Record<EscolaCasa, Casa> = {
   deploy: {
     id: "deploy",
-    nome: "Casa Deploy",
-    curto: "Deploy",
+    nome: "Casa Grifinória",
+    curto: "Grifinória",
     lema: "Sobe na sexta.",
     traco: "Coragem para encarar o desconhecido: você entra no desafio antes de se sentir pronto.",
     cor: "#D9542B",
@@ -34,8 +34,8 @@ export const CASAS: Record<EscolaCasa, Casa> = {
   },
   pair: {
     id: "pair",
-    nome: "Casa Pair",
-    curto: "Pair",
+    nome: "Casa Lufa-Lufa",
+    curto: "Lufa-Lufa",
     lema: "Ninguém aprende sozinho.",
     traco: "Você aprende ajudando: cada dúvida que responde vira conhecimento seu também.",
     cor: "#F2C230",
@@ -45,8 +45,8 @@ export const CASAS: Record<EscolaCasa, Casa> = {
   },
   forca: {
     id: "forca",
-    nome: "Casa Força Bruta",
-    curto: "Força Bruta",
+    nome: "Casa Sonserina",
+    curto: "Sonserina",
     lema: "Tenta até abrir.",
     traco: "Você vai direto ao ponto e não larga o problema até ele ceder.",
     cor: "#9BE22D",
@@ -56,8 +56,8 @@ export const CASAS: Record<EscolaCasa, Casa> = {
   },
   recursao: {
     id: "recursao",
-    nome: "Casa Recursão",
-    curto: "Recursão",
+    nome: "Casa Corvinal",
+    curto: "Corvinal",
     lema: "Para entender, entenda.",
     traco: "Você só sossega quando entende o porquê, de dentro para fora.",
     cor: "#2F6FE0",
@@ -158,11 +158,11 @@ export function falasDaXicara(numeros: EscolaNumeros | null): string[] {
   );
   if (numeros.dias_completos > 0)
     falas.push(
-      `${numeros.dias_completos} ${numeros.dias_completos === 1 ? "dia" : "dias"} fechando a meta inteira. Isso tem cheiro de Força Bruta.`,
+      `${numeros.dias_completos} ${numeros.dias_completos === 1 ? "dia" : "dias"} fechando a meta inteira. A ${CASAS.forca.curto} reparou nisso.`,
     );
   if (numeros.aulas > 0)
     falas.push(
-      `${numeros.aulas} ${numeros.aulas === 1 ? "aula diferente" : "aulas diferentes"}. A Recursão também te quer.`,
+      `${numeros.aulas} ${numeros.aulas === 1 ? "aula diferente" : "aulas diferentes"}. A ${CASAS.recursao.curto} também te quer.`,
     );
   if (numeros.bolos > 0)
     falas.push(

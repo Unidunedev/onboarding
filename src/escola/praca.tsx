@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Link } from "@tanstack/react-router";
-import { X } from "lucide-react";
+import { ClipboardList, X } from "lucide-react";
 
 import patio from "@/assets/escola/patio-ortografico.jpg";
 import { ESTUDOS_URL } from "@/config";
@@ -16,6 +16,7 @@ import { nomeDe, rostoDe } from "./comum";
 import { Conversa } from "./conversa";
 import { Fala, useBaloesSemSobrepor, useFalas } from "./falas";
 import { useEhCelular, usePassos, type Piso } from "./movimento";
+import { MuralDaPraca } from "./mural-da-praca";
 import { CENA, LADO, centroDoPiso, elipseNoChao, pisoNaTela, retanguloNoChao } from "./patio";
 import { aparenciaDe, type Aparencia } from "./vestuario";
 
@@ -375,7 +376,8 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
             className="praca-objeto praca-mural"
             style={{ ...pos(1100, 320, 132), zIndex: 320 }}
             onClick={() => setMural(true)}
-            aria-label="Abrir o Mural: a carta de 2027 e o placar"
+            aria-label="Abrir o mural de missões e avisos"
+            aria-haspopup="dialog"
           >
             <svg viewBox="0 0 112 112" aria-hidden="true">
               <rect x={14} y={70} width={6} height={42} fill="#5a4630" />
@@ -537,8 +539,8 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
 
           {!sel && (
             <p className="praca-dica">
-              Toque no chão para andar · toque num aluno para ver o perfil · o mural tem a carta de
-              2027
+              Toque no chão para andar · toque num aluno para ver o perfil · o mural reúne missões e
+              avisos
             </p>
           )}
           {aviso && (
@@ -546,43 +548,23 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
               {aviso}
             </p>
           )}
-
-          {mural && (
-            <div className="praca-modal">
-              <article
-                className="praca-mural-carta escola-surge"
-                role="dialog"
-                aria-label="Mural da Praça"
-              >
-                <p className="praca-mural-kicker">FIXADO NO MURAL PELA DIRETORIA DO CAFÉ</p>
-                <h2>A carta de 2027 chegou para todos.</h2>
-                <p>
-                  Já são <b>{placar?.juramentos ?? "…"} juramentos</b> feitos e{" "}
-                  {placar?.com_casa ?? "…"} alunos com casa escolhida pela xícara. Quem ainda não
-                  abriu a carta está esperando do lado de fora do castelo.
-                </p>
-                <div className="praca-mural-casas">
-                  {ORDEM_DAS_CASAS.map((id) => (
-                    <span key={id}>
-                      <Brasao casa={id} largura={30} />
-                      <b>{CASAS[id].curto}</b> {placar?.casas[id] ?? 0}
-                    </span>
-                  ))}
-                </div>
-                <div className="praca-mural-acoes">
-                  <button type="button" onClick={() => setMural(false)}>
-                    Fechar
-                  </button>
-                </div>
-              </article>
-            </div>
-          )}
         </section>
       </div>
 
       <aside className="praca-lado">
         <p className="escola-kicker">A PRAÇA DO CASTELO</p>
-        <h2 className="escola-titulo">Quem está por aqui</h2>
+        <div className="praca-lado-cabecalho">
+          <h2 className="escola-titulo">Quem está por aqui</h2>
+          <button
+            type="button"
+            className="praca-abrir-quadro"
+            aria-haspopup="dialog"
+            onClick={() => setMural(true)}
+          >
+            <ClipboardList size={17} aria-hidden="true" />
+            Quadro das Casas
+          </button>
+        </div>
         <div
           className="praca-placar-lado"
           role="img"
@@ -720,6 +702,9 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
           />
         )}
       </aside>
+      {mural && (
+        <MuralDaPraca minhaCasa={ficha.casa} placar={placar} onFechar={() => setMural(false)} />
+      )}
       {celular && (
         <Conversa
           sala="praca"

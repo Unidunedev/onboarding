@@ -45,6 +45,8 @@ describe("a leitura da borra", () => {
     expect(falas).toContain("12 dias de estudo");
     expect(falas).toContain("14 aulas diferentes");
     expect(falas).toContain("Começou do zero");
+    expect(falas).toContain("Sonserina");
+    expect(falas).toContain("Corvinal");
   });
 });
 
