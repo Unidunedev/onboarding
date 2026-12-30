@@ -110,7 +110,6 @@ function Portao({ onStart }: { onStart: (github?: string) => void }) {
         <PassaroDePapel comCarta largura={40} />
       </span>
       <div className="portao-conteudo">
-        <p className="portao-kicker">TURMA DE 2027 · MATRÍCULAS ABERTAS</p>
         <h1 id="portao-titulo">Escola UniduneDev de Código e Encantamentos</h1>
         <p className="portao-texto">
           Um castelo para quem está aprendendo a programar. Você estuda no Café, encontra a sua
