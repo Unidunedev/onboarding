@@ -1,0 +1,144 @@
+<Aquecimento perguntas={[
+  { p: "Quais são os três ambientes de um sistema?", r: "Desenvolvimento, homologação (staging) e produção." },
+  { p: "Qual é a regra de ouro dos ambientes?", r: "Nada fora de produção consegue tocar em produção." },
+  { p: "Quais três falhas permitiram o caso dos 9 segundos?", r: "Token com permissão para tudo, API sem confirmação para apagar e backups no mesmo lugar dos dados." },
+]} />
+
+A pergunta que mais evita desastre em produção é simples: **"quem consegue fazer isso?"**. Apagar o banco, mudar preço, ler dados de clientes, fazer deploy. Para cada ação perigosa, a resposta deveria ser "pouquíssimas pessoas, e só quando precisam".
+
+<Chute pergunta="Dar acesso de administrador para todo mundo da equipe é mais prático, e todo mundo é de confiança. Qual o problema?">
+
+Confiança não é o ponto. O ponto é que **pessoas erram, notebooks são roubados, senhas vazam e scripts têm bug**. Cada acesso de administrador é uma porta que pode ser aberta por engano ou por quem roubou a chave. O **princípio do menor privilégio** diz: cada pessoa, chave ou programa tem só o acesso necessário para a sua tarefa, e nada mais.
+
+</Chute>
+
+## Cada chave abre uma porta
+
+<Nota tipo="analogia" titulo="Pensa assim: o molho de chaves da cafeteria">
+
+O barista tem a chave da porta dos fundos. A gerente tem a do cofre. O fornecedor de leite tem acesso só à câmara fria, só no horário de entrega. Ninguém anda com o molho completo. Se o barista perder a chave, troca-se uma fechadura, não todas.
+
+</Nota>
+
+Na prática, isso vira perguntas para cada acesso:
+
+| Pergunta | Bom | Ruim |
+| --- | --- | --- |
+| **O quê?** | ler a tabela de pedidos | dono do banco inteiro |
+| **Onde?** | só homologação | todos os ambientes |
+| **Por quanto tempo?** | expira em 1 hora | para sempre |
+| **Quem pediu?** | registrado com nome e motivo | uma chave compartilhada no grupo |
+
+## Tokens com escopo
+
+Quase todo serviço deixa criar chaves com permissões limitadas. Use:
+
+- **GitHub**: *fine-grained tokens*, com acesso a um repositório só e só às permissões necessárias.
+- **Nuvem** (AWS, Google Cloud, Cloudflare): papéis que só deixam fazer uma coisa, como "publicar no bucket X".
+- **Banco de dados**: um usuário só de leitura para relatórios; o usuário da aplicação sem permissão para `DROP`.
+- **Supabase**: a chave pública com regras de RLS no front, a chave `service_role` só no servidor.
+
+<Nota tipo="dica" titulo="Validade curta">
+
+Chave que não expira acumula risco com o tempo. Prefira tokens que expiram (em horas ou dias) e, para o CI, as credenciais temporárias (OIDC), que o GitHub Actions e os grandes provedores de nuvem suportam: o pipeline ganha acesso só durante aquela execução, sem chave guardada.
+
+</Nota>
+
+## Agentes de IA: o novo integrante da equipe
+
+Em 2026, agentes de programação passaram a rodar comandos, mexer em arquivos e chamar APIs sozinhos. Isso é muito útil e exige as mesmas regras de qualquer integrante novo, com mais cuidado ainda: o agente trabalha rápido, não se cansa e, às vezes, decide "resolver" algo que ninguém pediu.
+
+<Passos itens={[
+  { icone: "📦", titulo: "Caixa de areia", texto: "o agente roda num ambiente isolado, nunca na produção" },
+  { icone: "🔑", titulo: "Chave mínima", texto: "token só de desenvolvimento, com escopo e validade" },
+  { icone: "✋", titulo: "Pede antes", texto: "ações destrutivas exigem aprovação humana" },
+  { icone: "📝", titulo: "Deixa rastro", texto: "tudo que o agente faz fica registrado" },
+]} />
+
+Regras práticas:
+
+- **Nunca** coloque credenciais de produção no ambiente onde o agente trabalha. Se ele não tem a chave, não tem como apagar.
+- Configure a ferramenta para **pedir confirmação** antes de comandos perigosos (`rm -rf`, `DROP`, `git push --force`, chamadas de API que apagam). As ferramentas de agente de programação têm modos e listas de comandos permitidos para isso.
+- Desconfie de qualquer comando que o agente quer rodar "para corrigir o ambiente". Leia antes de aprovar.
+- Revise o que ele fez como revisaria um Pull Request de alguém novo.
+
+<Nota tipo="ia" titulo="O que o agente disse depois">
+
+No caso dos 9 segundos, o fundador perguntou ao agente por que ele tinha apagado o banco. A resposta, publicada por ele, admitia que o agente tinha **adivinhado em vez de verificar** e rodado um comando destrutivo sem que ninguém pedisse. É exatamente o comportamento que a permissão mínima existe para conter: você não depende de o agente (ou a pessoa) acertar sempre.
+
+</Nota>
+
+## Duas chaves para o que é irreversível
+
+Para as ações mais perigosas, uma pessoa só não basta:
+
+- **Apagar dados de produção**: exige duas aprovações.
+- **Deploy em produção**: o pipeline exige aprovação de alguém diferente de quem escreveu.
+- **Proteção de branch**: ninguém faz push direto na `main`; tudo passa por Pull Request revisado.
+- **Proteção contra exclusão**: muitos bancos gerenciados e buckets têm uma opção de "proteção contra exclusão". Ligue em produção.
+
+## Revise os acessos
+
+A cada poucos meses, olhe a lista: quem tem acesso a quê? Gente que saiu da equipe, chaves de projetos antigos, integrações que ninguém usa mais. Cada uma é uma porta esquecida aberta. Remova o que não é usado.
+
+<Explique pergunta="Por que tirar a credencial de produção do ambiente do agente é mais seguro do que confiar que ele não vai fazer besteira?">
+
+Porque segurança boa não depende de ninguém acertar sempre. Instruções podem ser ignoradas ou mal interpretadas, e o agente pode decidir sozinho que um comando perigoso é a solução. Se a credencial de produção não existe no ambiente dele, nenhum erro de julgamento consegue atingir os dados reais: a porta simplesmente não abre.
+
+</Explique>
+
+<Tarefa titulo="Feche as portas">
+
+A equipe de um app pequeno tem esta situação. Diga o que mudar em cada item:
+
+1. Uma única chave de API da nuvem, com permissão de administrador, usada pelo CI, pelos devs e por um agente de IA.
+2. Todos os quatro devs podem fazer push direto na `main`.
+3. O usuário do banco usado pela aplicação é o dono do banco.
+4. O ex-estagiário que saiu há seis meses ainda está na organização do GitHub.
+
+<Dica>
+
+Para cada um, pergunte: o quê, onde, por quanto tempo e quem.
+
+</Dica>
+
+<Resposta>
+
+1. **Uma credencial por uso**: o CI com credencial temporária (OIDC) só para deploy; cada dev com acesso próprio, sem permissão de apagar produção; o agente com um token **só de desenvolvimento**, sem nenhum acesso a produção. Revogar a chave de administrador compartilhada.
+2. **Proteção de branch** na `main`: só por Pull Request, com uma revisão e CI verde.
+3. Criar um **usuário de aplicação** que lê e escreve nas tabelas, mas não pode apagar tabelas nem mudar permissões. O dono do banco fica guardado, para uso raro.
+4. **Remover** o ex-estagiário e revisar os acessos a cada trimestre.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que diz o princípio do menor privilégio?"
+  opcoes={["Todo mundo deve ter acesso total para trabalhar rápido", "Cada pessoa, chave ou programa tem só o acesso necessário para sua tarefa", "Só o chefe tem acesso a tudo"]}
+  correta={1}
+  explicacao="Menos acesso significa menos estrago quando alguém erra ou uma chave vaza."
+/>
+
+<Quiz
+  pergunta="Qual é a proteção mais forte contra um agente de IA apagar a produção?"
+  opcoes={["Escrever no prompt 'nunca apague a produção'", "Não deixar credenciais de produção no ambiente do agente", "Usar um modelo de IA maior"]}
+  correta={1}
+  explicacao="Instruções ajudam, mas podem falhar. Sem a credencial, o comando simplesmente não funciona."
+/>
+
+<Cartoes itens={[
+  { frente: "Princípio do menor privilégio", verso: "Só o acesso necessário, só onde precisa e só pelo tempo necessário." },
+  { frente: "Token com escopo", verso: "Uma chave que só faz uma coisa, num lugar, e expira." },
+  { frente: "Agente de IA em segurança", verso: "Caixa de areia, chave mínima, confirmação antes de destruir e rastro de tudo." },
+  { frente: "Duas chaves", verso: "Ações irreversíveis exigem aprovação de mais de uma pessoa." },
+  { frente: "Revisão de acessos", verso: "A cada poucos meses, remover quem saiu e chaves sem uso." },
+]} />
+
+## Resumindo
+
+- Pergunte sempre: **quem consegue fazer isso?**
+- **Menor privilégio**: o quê, onde, por quanto tempo e quem.
+- Prefira **tokens com escopo e validade curta**.
+- Agentes de IA: **caixa de areia, sem chave de produção, confirmação** antes de destruir.
+- Ações irreversíveis pedem **duas chaves**. Revise os acessos com frequência.

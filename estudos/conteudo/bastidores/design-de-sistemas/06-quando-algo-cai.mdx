@@ -1,0 +1,164 @@
+<Aquecimento perguntas={[
+  { p: "O que é TTL num cache?", r: "Quanto tempo a cópia vale antes de expirar." },
+  { p: "Por que filas ajudam a aguentar picos?", r: "Separam quem pede de quem faz: a API responde rápido e os trabalhadores processam no ritmo possível." },
+  { p: "O que é uma tarefa idempotente?", r: "Uma tarefa em que fazer duas vezes tem o mesmo efeito que fazer uma." },
+]} />
+
+Num sistema com muitas peças, alguma coisa está sempre falhando: um servidor reinicia, a rede engasga, o serviço de pagamento demora. A pergunta não é **se** algo vai cair, é **o que acontece com o resto quando cai**.
+
+<Chute pergunta="O serviço de recomendações caiu. É normal que a página inteira da loja fique fora do ar por causa disso?">
+
+Não deveria. Recomendação é um extra: a loja pode mostrar a página sem ela, ou com uma lista fixa de "mais vendidos". Quando uma peça secundária derruba tudo, é sinal de que faltou **isolar a falha**. Um bom design define o que é essencial e deixa o resto **cair com elegância**.
+
+</Chute>
+
+## A falha que se espalha
+
+O cenário mais comum de grandes quedas não é uma máquina explodir. É uma peça ficar **lenta**:
+
+1. O serviço de frete começa a responder em 30 segundos em vez de 100 milissegundos.
+2. Cada pedido da loja fica esperando o frete, preso.
+3. Os servidores da loja enchem de pedidos presos e param de atender qualquer coisa.
+4. A loja inteira cai, por causa de um serviço que só calcula frete.
+
+<Nota tipo="analogia" titulo="Pensa assim: o fornecedor de leite que atrasou">
+
+Se o leite não chegou, a cafeteria não fecha: serve café puro, chá e suco, e avisa no quadro "cappuccino volta às 10h". O desastre seria cada barista ficar parado na porta esperando o caminhão, enquanto a fila do caixa só cresce.
+
+</Nota>
+
+## Timeout: não espere para sempre
+
+Toda chamada pela rede precisa de um **tempo máximo**. Sem timeout, uma resposta que nunca chega prende o pedido para sempre.
+
+```javascript-exemplo
+const resposta = await fetch(URL_DO_FRETE, {
+  signal: AbortSignal.timeout(800), // desiste em 800 ms
+});
+```
+
+Escolha o valor olhando a realidade: se o serviço responde em 100 ms em 99% das vezes, um timeout de 800 ms pega os casos lentos sem desistir cedo demais.
+
+## Tentar de novo (com calma)
+
+Muitas falhas são passageiras: tentar de novo resolve. Mas tentar de novo **imediatamente**, e todo mundo ao mesmo tempo, pode piorar: um serviço que já está sofrendo recebe o dobro de pedidos. O jeito certo:
+
+- **Poucas tentativas** (duas ou três, não infinitas).
+- **Espera crescente** entre elas (*backoff exponencial*): 100 ms, depois 200, depois 400.
+- **Um pouco de aleatório** na espera (*jitter*), para os clientes não voltarem todos no mesmo instante.
+- **Só repetir o que é seguro**: ler é seguro; cobrar só com idempotência (aula anterior).
+
+```javascript-exemplo
+async function comTentativas(fazer, tentativas = 3) {
+  for (let i = 0; i < tentativas; i++) {
+    try {
+      return await fazer();
+    } catch (erro) {
+      if (i === tentativas - 1) throw erro;
+      const espera = 100 * 2 ** i + Math.random() * 100;
+      await new Promise((r) => setTimeout(r, espera));
+    }
+  }
+}
+```
+
+## O disjuntor
+
+Se o serviço de frete está fora, não adianta continuar batendo na porta dele mil vezes por segundo. O **disjuntor** (*circuit breaker*) funciona como o da sua casa:
+
+| Estado | O que acontece |
+| --- | --- |
+| **Fechado** | as chamadas passam normalmente |
+| **Aberto** | depois de muitas falhas seguidas, para de chamar e já devolve o plano B |
+| **Meio aberto** | depois de um tempo, deixa passar uma chamada de teste; se der certo, fecha |
+
+Isso protege os dois lados: a sua aplicação não fica presa esperando, e o serviço doente ganha fôlego para se recuperar.
+
+## O plano B: degradar com elegância
+
+Para cada dependência, decida antes o que fazer se ela falhar:
+
+| Dependência falhou | Plano B |
+| --- | --- |
+| Recomendações | mostrar "mais vendidos" fixos |
+| Cálculo de frete | frete padrão por região, ajustado depois |
+| Busca | lista por categoria |
+| Fotos de perfil | iniciais do nome |
+| Pagamento | **não tem plano B**: avisar com clareza e não perder o carrinho |
+
+Repare na última linha. Algumas coisas são essenciais, e aí o certo é falhar **de um jeito honesto e seguro**: mensagem clara, nada cobrado pela metade, o carrinho guardado.
+
+## Limitar o excesso
+
+Às vezes o problema é o contrário: gente demais chegando. Um **limite de taxa** (*rate limiting*) define quantos pedidos cada usuário ou IP pode fazer por minuto. Acima disso, a resposta é `429 Too Many Requests`. Isso protege o sistema de robôs, de bugs em clientes que repetem pedidos sem parar e de picos que ninguém previu.
+
+<Nota tipo="curiosidade" titulo="Quem treina falha de propósito">
+
+Algumas empresas desligam servidores de propósito, em horário comercial, para ver se o sistema aguenta. A Netflix ficou famosa por isso com uma ferramenta chamada Chaos Monkey, lançada no começo da década de 2010. A ideia: se a falha vai acontecer de qualquer jeito, é melhor que aconteça quando a equipe está olhando.
+
+</Nota>
+
+<Explique pergunta="Por que um serviço lento costuma ser mais perigoso que um serviço completamente fora do ar?">
+
+Porque um serviço fora do ar falha rápido: a chamada dá erro na hora, e o sistema pode usar o plano B. Um serviço lento prende cada chamada por muito tempo. Os pedidos vão se acumulando esperando, os servidores ficam sem capacidade de atender qualquer outra coisa e a lentidão se espalha. Por isso timeouts e disjuntores são essenciais: eles transformam lentidão em falha rápida, que dá para tratar.
+
+</Explique>
+
+<Tarefa titulo="O que cai, o que fica">
+
+A página de um pedido no app de entrega mostra: dados do pedido (banco), posição do entregador no mapa (serviço de localização), tempo estimado (serviço de previsão) e um banner de cupom (serviço de marketing). Para cada serviço, diga:
+
+1. É essencial para a página?
+2. Qual é o timeout que você daria?
+3. Qual é o plano B?
+
+<Dica>
+
+Pense no que a pessoa que pediu comida mais precisa ver. O cupom faz falta? E o mapa?
+
+</Dica>
+
+<Resposta>
+
+| Serviço | Essencial? | Timeout | Plano B |
+| --- | --- | --- | --- |
+| Dados do pedido | sim | ~1 s | erro claro com botão "tentar de novo" |
+| Localização | não | ~500 ms | esconder o mapa e mostrar o status em texto ("saiu para entrega") |
+| Previsão | não | ~300 ms | faixa genérica ("de 30 a 45 min") |
+| Marketing | não | ~200 ms | não mostrar o banner |
+
+Com disjuntores nos três serviços não essenciais, uma queda em qualquer um deles deixa a página mais simples, mas nunca fora do ar.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual é o jeito certo de repetir uma chamada que falhou?"
+  opcoes={["Repetir imediatamente, sem limite", "Poucas tentativas, com espera crescente e um pouco de aleatório", "Nunca repetir"]}
+  correta={1}
+  explicacao="Repetir sem calma sobrecarrega o serviço que já está sofrendo. Espera crescente com jitter espalha as tentativas."
+/>
+
+<Quiz
+  pergunta="O que faz um disjuntor (circuit breaker) aberto?"
+  opcoes={["Deixa todas as chamadas passarem", "Para de chamar o serviço com problema e devolve o plano B na hora", "Desliga o sistema inteiro"]}
+  correta={1}
+  explicacao="Ele evita esperar por quem está falhando e dá fôlego para o serviço se recuperar."
+/>
+
+<Cartoes itens={[
+  { frente: "Timeout", verso: "O tempo máximo de espera de uma chamada. Sem ele, um serviço lento prende tudo." },
+  { frente: "Backoff exponencial com jitter", verso: "Esperar cada vez mais entre tentativas, com um pouco de aleatório." },
+  { frente: "Disjuntor (circuit breaker)", verso: "Depois de muitas falhas, para de chamar e usa o plano B; testa de novo depois." },
+  { frente: "Degradar com elegância", verso: "Se o extra falhar, a página fica mais simples, mas não cai." },
+  { frente: "Rate limiting", verso: "Limite de pedidos por usuário ou IP. Acima dele: 429." },
+]} />
+
+## Resumindo
+
+- Algo **sempre** está falhando: projete o que acontece com o resto.
+- **Lentidão** se espalha: toda chamada de rede precisa de **timeout**.
+- Repita com **poucas tentativas, espera crescente e jitter**, e só o que for seguro.
+- **Disjuntor** e **plano B** fazem o sistema degradar em vez de cair.
+- **Limite de taxa** protege contra excesso.

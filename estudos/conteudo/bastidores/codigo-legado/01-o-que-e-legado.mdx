@@ -1,0 +1,127 @@
+<Chute pergunta="Código legado é código velho, escrito em linguagem antiga?">
+
+Não necessariamente. Um código de seis meses atrás pode ser legado. A definição mais usada vem do livro *Working Effectively with Legacy Code*, de Michael Feathers: **legado é código sem testes**. Na prática, é o código que **funciona, dá dinheiro e ninguém tem coragem de mexer**, porque ninguém sabe direito o que quebra se mudar.
+
+</Chute>
+
+## A receita da vó
+
+<Nota tipo="analogia" titulo="Pensa assim: o caderno de receitas da família">
+
+Toda cafeteria de bairro tem uma receita que veio da vó: o bolo que todo mundo pede. Está num caderno manchado de café, com letra apagada, anotações na margem e um bilhete colado escrito "não esquecer a pitada de cravo".
+
+Ninguém sabe por que leva cravo. Mas uma vez alguém tirou, e os clientes reclamaram por uma semana.
+
+Código legado é isso: a receita que sustenta a casa, cheia de decisões que ninguém lembra o motivo. O trabalho não é jogar o caderno fora. É **entender, anotar e melhorar sem estragar o bolo**.
+
+</Nota>
+
+## Por que isso importa agora
+
+A maior parte do trabalho de quem programa nunca foi começar projeto do zero. É entrar num sistema que já existe. E 2027 deixa isso mais forte:
+
+- Em 2025 e 2026, muita empresa (e muita gente sem formação técnica) criou sistemas às pressas, com ferramentas de IA, para entregar rápido.
+- Uma investigação da empresa Red Access, publicada em maio de 2026, encontrou milhares de apps feitos com *vibe coding* expostos na internet, e cerca de **40%** deles mostravam dados sensíveis sem autenticação nenhuma.
+- Esses sistemas não vão ser jogados fora: eles atendem clientes. Alguém vai precisar **corrigir, proteger e evoluir** cada um, sem parar a operação.
+
+Esse alguém é quem sabe trabalhar com legado.
+
+<Nota tipo="ia" titulo="A IA aumenta o legado, não diminui">
+
+Quanto mais rápido se escreve código, mais código existe para manter. E código gerado sem revisão costuma vir sem testes, sem documentação e com decisões que nem a pessoa que pediu entende. Pela definição de Feathers, ele já nasce legado.
+
+</Nota>
+
+## Os sinais de que você está num legado
+
+| Sinal | O que geralmente significa |
+| --- | --- |
+| "Não mexe nisso, funciona" | ninguém entende o código e ninguém tem testes |
+| Comentário `// não sei por que, mas sem isso quebra` | uma regra de negócio escondida |
+| Função de 400 linhas | várias responsabilidades misturadas |
+| Dependência sem atualização há anos | falhas de segurança conhecidas e upgrade cada vez mais caro |
+| Só uma pessoa sabe fazer o deploy | risco de parar tudo se ela sair de férias |
+| Bug que "volta" depois de corrigido | falta de teste que prenda a correção |
+
+## Reescrever do zero? Quase nunca
+
+A primeira vontade diante de um código feio é jogar fora e começar de novo. É quase sempre um erro caro:
+
+- O código velho tem **anos de correções** de casos raros que ninguém documentou. A reescrita esquece metade.
+- Enquanto você reescreve, o sistema velho continua recebendo mudanças. Você corre atrás de um alvo que anda.
+- Durante meses, a empresa paga duas equipes e não entrega nada novo para o cliente.
+
+<Nota tipo="curiosidade" titulo="O erro mais famoso">
+
+Em 2000, Joel Spolsky escreveu um texto clássico chamado *Things You Should Never Do*, sobre a Netscape ter decidido reescrever o navegador do zero. A reescrita levou anos, e nesse tempo a concorrência tomou o mercado. O conselho dele virou regra na indústria: **melhore aos poucos, não reescreva tudo de uma vez**.
+
+</Nota>
+
+O caminho que funciona é o desta trilha:
+
+<Passos itens={[
+  { icone: "🔍", titulo: "Entender", texto: "ler o código e montar o mapa" },
+  { icone: "📌", titulo: "Prender", texto: "testes que anotam o que ele faz hoje" },
+  { icone: "🧹", titulo: "Melhorar", texto: "refatorar em passos pequenos" },
+  { icone: "🔁", titulo: "Trocar aos poucos", texto: "migrar parte por parte, com volta" },
+]} />
+
+## Legado é uma habilidade que dá emprego
+
+Saber lidar com legado é o que diferencia quem só sabe fazer tutorial de quem aguenta o trabalho de verdade. Em entrevista, contar como você entrou num código desconhecido, prendeu o comportamento com testes e melhorou sem quebrar vale mais que mais um projeto de lista de tarefas.
+
+<Explique pergunta="Por que a definição 'legado é código sem testes' faz mais sentido que 'legado é código velho'?">
+
+Porque o que torna um código perigoso de mexer não é a idade, é a falta de segurança para mudar. Sem testes, qualquer alteração pode quebrar algo e ninguém fica sabendo até o cliente reclamar. Um código antigo com boa cobertura de testes é tranquilo de evoluir. Um código de ontem, sem testes e sem ninguém que entenda, já é legado.
+
+</Explique>
+
+<Tarefa titulo="Identifique o legado">
+
+Pense num projeto seu (de faculdade, curso ou trabalho) que tenha mais de três meses. Responda:
+
+1. Se você precisasse mudar uma regra hoje, saberia onde mexer?
+2. Existe algum teste automático que avisaria se algo quebrasse?
+3. Alguém além de você conseguiria rodar o projeto só lendo o README?
+
+<Dica>
+
+Se a resposta da segunda pergunta for "não", pela definição de Feathers o projeto já é legado. Isso não é vergonha: é o ponto de partida da trilha.
+
+</Dica>
+
+<Resposta>
+
+Não há resposta certa: o exercício é perceber que quase todo projeto vira legado rápido. Guarde esse projeto: nas próximas aulas, você vai ler, prender com testes e refatorar uma parte dele.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Pela definição de Michael Feathers, o que é código legado?"
+  opcoes={["Código escrito em linguagem antiga", "Código sem testes", "Código que outra pessoa escreveu"]}
+  correta={1}
+  explicacao="Sem testes, qualquer mudança é um risco, e é isso que deixa um código difícil de mexer."
+/>
+
+<Quiz
+  pergunta="O sistema é feio e confuso. Qual é, quase sempre, o melhor caminho?"
+  opcoes={["Reescrever do zero em outra linguagem", "Melhorar aos poucos, com testes protegendo cada passo", "Não mexer nunca mais"]}
+  correta={1}
+  explicacao="A reescrita total costuma demorar mais que o previsto e esquecer regras escondidas. Melhorar aos poucos mantém o sistema funcionando."
+/>
+
+<Cartoes itens={[
+  { frente: "Código legado é...", verso: "Código sem testes: funciona, dá dinheiro e ninguém tem coragem de mexer." },
+  { frente: "Por que a IA aumenta o legado?", verso: "Gera muito código rápido, muitas vezes sem testes nem documentação." },
+  { frente: "Por que evitar a reescrita total?", verso: "Esquece regras escondidas, persegue um alvo que muda e passa meses sem entregar." },
+  { frente: "Os quatro passos da trilha", verso: "Entender, prender com testes, melhorar e trocar aos poucos." },
+]} />
+
+## Resumindo
+
+- Legado é **código sem testes**, não código velho.
+- Depois da onda de sistemas feitos às pressas, manter e consertar virou trabalho em alta.
+- Reescrever do zero quase nunca compensa: **melhore aos poucos**.
+- O caminho: entender, prender, melhorar e trocar parte por parte.

@@ -1,0 +1,144 @@
+<Aquecimento perguntas={[
+  { p: "Por que uma tela de login não garante que os dados estão protegidos?", r: "Porque quem protege os dados é o servidor, verificando cada requisição; a tela só controla a interface." },
+  { p: "O que é o teste das duas contas?", r: "Logado como A, tentar ler os dados de B trocando o id. Se funcionar, o app está aberto." },
+  { p: "Qual foi o problema mais comum dos apps de vibe coding expostos em 2026?", r: "Dados sensíveis acessíveis sem autenticação, só sabendo a URL." },
+]} />
+
+Esta aula é diferente: não ensina uma técnica, olha para frente. O que a IA fez em 2026 que muda o trabalho de quem programa em 2027? O que muda, o que continua igual e onde estudar para ficar do lado certo da mudança.
+
+<Chute pergunta="Se a IA já escreve boa parte do código, vai ter menos trabalho para quem programa em 2027?">
+
+Provavelmente não, e a história ajuda a entender. Quando uma tecnologia deixa um recurso mais barato, o uso desse recurso costuma **aumentar**, não diminuir. Isso tem nome: **paradoxo de Jevons**. Software mais barato de fazer significa mais software sendo feito. O que muda é **qual** trabalho sobra para as pessoas.
+
+</Chute>
+
+## O que a IA fez em 2026
+
+Alguns sinais do ano que acabou:
+
+- **Agentes de programação** passaram a trabalhar sozinhos por longos períodos: ler o repositório, rodar testes, abrir Pull Requests. Equipes menores passaram a entregar mais.
+- **Vibe coding** colocou milhares de sistemas no ar feitos por quem nunca programou, e muitos deles com falhas graves de segurança (aula anterior).
+- **Agentes também erraram feio**: em abril, um agente apagou o banco de produção de uma empresa e os backups em 9 segundos, porque tinha permissão demais.
+- **A IA começou a fazer matemática de ponta.** Em novembro, a Anthropic publicou pesquisas sobre a matemática da criptografia pós-quântica descobertas por um modelo interno do Claude. Em dezembro, o governo dos EUA disse que empresas de IA tinham revelado descobertas que afetam **parte da criptografia usada hoje**, e pediu para acelerar a troca. O CEO da Cloudflare foi direto: assumam que **tudo que usa RSA ou curvas elípticas** está afetado.
+
+<Nota tipo="cuidado" titulo="O alerta da criptografia é com você também">
+
+A criptografia que protege HTTPS, SSH, logins com JWT, assinaturas de apps e criptomoedas (RSA e curvas elípticas) está de saída, e a troca para a criptografia pós-quântica (que a Cloudflare sugeriu chamar de **"pós-IA"**) começa em 2027. O Chrome, por exemplo, deixa de confiar em certificados de autoridades com chave P-256 em **15 de março de 2027**. A aula **Criptografia e a virada pós-quântica**, na trilha de segurança, explica o que fazer.
+
+</Nota>
+
+## O paradoxo de Jevons
+
+Em 1865, o economista inglês William Stanley Jevons notou uma coisa estranha: as máquinas a vapor tinham ficado muito mais eficientes, gastando menos carvão para o mesmo trabalho. Era de esperar que a Inglaterra passasse a usar menos carvão. Aconteceu o contrário: com o vapor mais barato, ele passou a ser usado em muito mais lugares, e o consumo total de carvão **subiu**.
+
+<Nota tipo="analogia" titulo="Pensa assim: a máquina de espresso automática">
+
+Quando a cafeteria comprou uma máquina que faz um espresso em 20 segundos, o dono não demitiu os baristas. O café ficou mais rápido e mais barato, começou a vender café no almoço, abriu um quiosque na faculdade, criou o café gelado e contratou mais gente. Mas ninguém mais é contratado só para apertar o botão: precisa saber cuidar da máquina, inventar a bebida nova e atender bem.
+
+</Nota>
+
+Aplicado ao software, a previsão de muita gente do mercado para 2027 é:
+
+- **Mais projetos ficam viáveis.** O que não compensava fazer (um sistema para uma loja pequena, uma ferramenta interna) passa a compensar.
+- **Empresas trocam sistemas contratados por sistemas próprios.** Com o custo de desenvolver mais baixo, algumas vão preferir construir sob medida em vez de pagar um SaaS genérico todo mês.
+- **Equipes menores e mais autônomas**, cada pessoa trabalhando com vários agentes.
+- **Muito sistema para manter e consertar**: tudo que foi feito às pressas em 2025 e 2026 continua no ar e precisa evoluir.
+
+São previsões, não certezas. Mas apontam todas para o mesmo lugar: menos valor em **digitar** código, mais valor em **decidir, conferir e responder** pelo que vai para produção.
+
+## O que a IA faz bem, e o que continua seu
+
+| A IA faz bem (com supervisão) | Continua sendo trabalho de gente |
+| --- | --- |
+| escrever código a partir de uma spec clara | decidir **o que** construir e **por quê** |
+| explicar um código desconhecido | desenhar o sistema para aguentar o mundo real |
+| gerar testes e casos de borda | decidir o que é seguro e o que não pode acontecer |
+| refatorar em passos pedidos | **responder** pelo que foi para produção |
+| achar bugs e falhas conhecidas | entender o negócio, as pessoas e as trocas |
+| pesquisar e resumir documentação | conversar com o time, o cliente e o entrevistador |
+
+A lista da direita é quase a mesma coisa que as empresas estão cobrando nas entrevistas: **arquitetura e design de sistemas**, **segurança**, **qualidade** e **comunicação**.
+
+## A IA dos dois lados
+
+A mesma IA que ajuda quem defende ajuda quem ataca:
+
+- Ela acha falhas em código mais rápido, e quem ataca também usa isso. **O tempo entre uma falha ficar pública e alguém explorar ficou menor**: atualizar dependências e aplicar correções rápido virou obrigatório.
+- Ela escreve golpes, páginas falsas e e-mails convincentes em qualquer idioma.
+- E, como em dezembro de 2026, ela pode encontrar fraquezas na matemática que protege a internet inteira.
+
+Quem programa em 2027 precisa pensar em segurança desde a primeira linha, porque o atacante agora também tem um assistente incansável.
+
+## Como se preparar
+
+As metas de 2027 da carta da Unidunedev foram escolhidas exatamente por isso. Para cada uma, há um caminho no Café:
+
+<Passos itens={[
+  { icone: "🧱", titulo: "Base de aço", texto: "para saber se o que a IA escreveu está certo" },
+  { icone: "🏛️", titulo: "Pensar como arquiteto", texto: "A brigada de cozinha e A hora do rush" },
+  { icone: "🔐", titulo: "Código que não vaza", texto: "A vigilância sanitária, com cadeia de suprimentos e criptografia" },
+  { icone: "🤖", titulo: "Dev que revisa a IA", texto: "esta trilha, A colher de prova e o Bolo de pote" },
+  { icone: "📜", titulo: "Cuidar de sistema de verdade", texto: "A receita da vó" },
+  { icone: "🚀", titulo: "Botar um produto no ar", texto: "O alarme de fumaça e o Pão de fermentação natural" },
+]} />
+
+E um hábito para o ano inteiro: **use a IA todo dia, e confira tudo**. Quem só usa sem conferir vira refém dela. Quem confere sem usar fica para trás. O valor está em fazer as duas coisas.
+
+<Explique pergunta="Como o paradoxo de Jevons ajuda a explicar por que a IA pode aumentar, e não diminuir, o trabalho para quem programa?">
+
+O paradoxo diz que, quando uma tecnologia deixa um recurso mais barato, o uso total desse recurso tende a crescer, porque ele passa a valer a pena em muitos lugares onde antes não valia. Com a IA, fazer software fica mais barato, então surgem mais projetos, mais ferramentas internas e mais sistemas para manter. Isso cria trabalho, mas um trabalho diferente: menos digitar código e mais decidir, desenhar, revisar, proteger e manter.
+
+</Explique>
+
+<Tarefa titulo="Seu plano para 2027">
+
+Escreva, em uma página:
+
+1. Uma meta de 2027 (pode ser a mesma do seu juramento na carta).
+2. Duas coisas que a IA já faz por você hoje e que você vai continuar deixando ela fazer.
+3. Duas coisas que você quer saber fazer **melhor que a IA** até o fim do ano.
+4. Os três itens do Café que você vai estudar primeiro, e quando.
+
+<Dica>
+
+Para o item 3, olhe a coluna da direita da tabela: decidir o que construir, desenhar o sistema, garantir a segurança, responder pelo que foi para produção.
+
+</Dica>
+
+<Resposta>
+
+Um exemplo: meta **Pensar como arquiteto**. A IA continua escrevendo os endpoints a partir da minha spec e gerando os primeiros testes. Eu quero saber, melhor que ela, fazer as contas de escala e escolher as trocas de um sistema, e revisar a segurança de um PR. Estudo **A hora do rush** em janeiro e fevereiro, **A brigada de cozinha** em março e a aula de **criptografia** antes de 15 de março, porque meu projeto tem HTTPS e login com JWT. Compartilhe o seu plano com a sua casa na comunidade: plano dito em voz alta é mais fácil de cumprir.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que diz o paradoxo de Jevons?"
+  opcoes={["Quando um recurso fica mais barato de usar, o uso total tende a diminuir", "Quando um recurso fica mais barato de usar, o uso total tende a aumentar", "A tecnologia sempre elimina empregos"]}
+  correta={1}
+  explicacao="Com o vapor mais eficiente, a Inglaterra passou a usar mais carvão. Com software mais barato, a tendência é fazer mais software."
+/>
+
+<Quiz
+  pergunta="Em dezembro de 2026, por que governos e empresas aceleraram a troca da criptografia?"
+  opcoes={["Porque o computador quântico grande ficou pronto", "Porque empresas de IA revelaram descobertas que afetam parte da criptografia usada hoje", "Porque o RSA-2048 foi quebrado em público"]}
+  correta={1}
+  explicacao="Não houve quebra pública nem computador quântico pronto. As descobertas feitas com IA anteciparam o prazo."
+/>
+
+<Cartoes itens={[
+  { frente: "Paradoxo de Jevons (1865)", verso: "Quando um recurso fica mais barato de usar, o consumo total tende a subir." },
+  { frente: "O que mais vale em 2027", verso: "Decidir, desenhar, proteger, conferir e responder pelo que vai para produção." },
+  { frente: "A IA dos dois lados", verso: "Ajuda quem defende e quem ataca: corrigir rápido e pensar em segurança virou obrigatório." },
+  { frente: "Pós-quântica ou 'pós-IA'", verso: "A troca do RSA e das curvas elípticas começa em 2027, antecipada por descobertas feitas com IA." },
+  { frente: "O hábito do ano", verso: "Use a IA todo dia e confira tudo." },
+]} />
+
+## Resumindo
+
+- Em 2026, a IA virou **agente**, colocou milhares de sistemas no ar e começou a fazer **matemática de ponta**.
+- Descobertas feitas com IA anteciparam a troca do **RSA e das curvas elípticas** para **2027**.
+- O **paradoxo de Jevons** sugere **mais** trabalho, mas de outro tipo.
+- O que sobe de valor: **arquitetura, segurança, qualidade, manutenção e comunicação**.
+- Use a IA **todo dia** e **confira tudo**.

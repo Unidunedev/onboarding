@@ -715,8 +715,7 @@ h2,
 .avatarzinho[data-esquerda] .avatarzinho-atlas {
   background-position-y: 100%;
 }
-.avatarzinho[data-esquerda]
-  :is(.avatarzinho-corpo, .avatarzinho-provisorio, .avatarzinho-custom) {
+.avatarzinho[data-esquerda] :is(.avatarzinho-corpo, .avatarzinho-provisorio, .avatarzinho-custom) {
   scale: -1 1;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1460,10 +1459,53 @@ h2,
   min-width: 280px;
   max-width: 620px;
 }
+.juramento-intro {
+  margin: -4px 0 16px;
+}
 .juramento-trilhas {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+.juramento-meta {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(243, 230, 200, 0.06);
+  border: 1px solid #343b6b;
+}
+.juramento-meta-texto {
+  margin: 0;
+  color: #cfc8e6;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.juramento-meta-texto b {
+  display: block;
+  color: var(--ouro-claro, #f6dc9a);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.juramento-meta-cafe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #9a93bd;
+}
+.juramento-meta-cafe a {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #4a5290;
+  color: #e8dcff;
+  text-decoration: none;
+}
+.juramento-meta-cafe a:hover,
+.juramento-meta-cafe a:focus-visible {
+  border-color: var(--ouro-claro, #f6dc9a);
+  color: var(--ouro-claro, #f6dc9a);
 }
 .juramento-rotulo {
   display: block;
@@ -1957,7 +1999,9 @@ h2,
 .praca-mural-kicker {
   margin-bottom: 5px;
   color: var(--vinho);
-  font: 600 11px / 1.4 var(--font-mono), monospace;
+  font:
+    600 11px / 1.4 var(--font-mono),
+    monospace;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -2494,7 +2538,9 @@ h2,
   align-items: center;
   column-gap: 24px;
 }
-.ct-escola .praca-lado > :is(.escola-kicker, .praca-lado-cabecalho, .praca-contagem, .praca-placar-lado) {
+.ct-escola
+  .praca-lado
+  > :is(.escola-kicker, .praca-lado-cabecalho, .praca-contagem, .praca-placar-lado) {
   grid-column: 1 / -1;
 }
 .ct-escola .praca-lado > :is(.praca-abas, .praca-filtros, .praca-lista, .praca-sozinho, .conversa) {

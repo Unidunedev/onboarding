@@ -1,0 +1,170 @@
+<Aquecimento perguntas={[
+  { p: "Por que o 2PC quase não é usado entre microsserviços?", r: "Trava todos esperando o mais lento e fica preso se o coordenador cair." },
+  { p: "O que é uma saga?", r: "Transações locais em sequência, cada uma com uma compensação." },
+  { p: "Que problema o padrão outbox resolve?", r: "A escrita dupla: dado e mensagem passam a ser gravados juntos, na mesma transação." },
+]} />
+
+"Como você migraria um monolito para microsserviços?" é uma das perguntas mais comuns em entrevista sênior. A resposta que impressiona não começa com Kubernetes. Começa com **"depende, e talvez não devesse"**, e depois mostra um plano que não para a empresa. Esta aula junta o que você viu na trilha A brigada de cozinha (quando dividir) e na A receita da vó (migrar aos poucos) num roteiro completo.
+
+<Chute pergunta="O monolito está lento e difícil de mudar. Separar em microsserviços resolve?">
+
+Não necessariamente. Se o problema é código bagunçado, separar em serviços espalha a bagunça pela rede e acrescenta latência, falhas parciais e transações distribuídas. O resultado tem nome: **monolito distribuído**, o pior dos dois mundos. Microsserviços resolvem problemas de **organização** (muitas equipes pisando no mesmo código, partes com necessidades de escala muito diferentes), não de código ruim.
+
+</Chute>
+
+## Primeiro: por que migrar?
+
+Bons motivos (pelo menos um deles precisa ser verdade):
+
+- **Muitas equipes** no mesmo código, se atrapalhando em cada deploy.
+- Uma parte precisa **escalar muito diferente** das outras (a busca recebe 50 vezes mais pedidos que o cadastro).
+- Uma parte precisa de **tecnologia diferente** (processamento de imagem, aprendizado de máquina).
+- Uma parte precisa **cair sem derrubar o resto** (o relatório pesado não pode afetar o checkout).
+
+Maus motivos: "todo mundo está fazendo", "fica mais moderno no currículo", "o código está feio".
+
+<Nota tipo="curiosidade" titulo="A lei de Conway">
+
+Em 1968, Melvin Conway observou que sistemas acabam copiando a estrutura de comunicação das organizações que os constroem. Na prática: os serviços tendem a seguir as equipes. Se uma equipe só cuida de tudo, cinco microsserviços viram cinco lugares para a mesma equipe manter. Divida o sistema quando (e como) a organização se divide.
+
+</Nota>
+
+## O passo zero: o monolito modular
+
+Antes de separar pela rede, separe **dentro** do monolito. Organize o código em **módulos** com fronteiras claras: cada módulo com os seus dados, conversando com os outros só por uma interface definida (nunca lendo as tabelas do vizinho).
+
+```texto
+monolito/
+  pedidos/     → só pedidos lê e escreve nas tabelas de pedidos
+  pagamentos/  → expõe: cobrar(), estornar()
+  estoque/     → expõe: reservar(), liberar()
+  catalogo/
+```
+
+Muitas empresas param aqui, e está ótimo: ganham organização sem pagar o preço da rede. E, se um dia precisarem separar, cada módulo já está pronto para virar serviço.
+
+## Onde cortar: pelo negócio, não pela técnica
+
+| Corte | Resultado |
+| --- | --- |
+| ❌ Por camada técnica (serviço de front, serviço de regra, serviço de banco) | toda mudança atravessa todos; muita rede e nenhum ganho |
+| ❌ Por tabela (um serviço por tabela) | serviços que precisam uns dos outros para tudo |
+| ✅ Por **capacidade de negócio** (pedidos, pagamentos, catálogo, entrega) | cada serviço com dono, dados e mudanças próprias |
+
+Na linguagem do DDD (*Domain-Driven Design*), cada corte é um **contexto delimitado**: uma parte do negócio com o seu próprio vocabulário. "Produto" no catálogo (foto, descrição) não é o mesmo que "produto" no estoque (quantidade, local).
+
+## O roteiro de migração
+
+<Passos itens={[
+  { icone: "🔭", titulo: "1. Observar", texto: "logs, métricas e rastros antes de mexer" },
+  { icone: "🧩", titulo: "2. Modularizar", texto: "fronteiras claras dentro do monolito" },
+  { icone: "🎯", titulo: "3. Escolher o primeiro", texto: "pouco acoplado, com ganho claro" },
+  { icone: "🚪", titulo: "4. Porteiro", texto: "desviar as rotas daquela parte para o serviço novo" },
+  { icone: "🗄️", titulo: "5. Separar os dados", texto: "o banco próprio, com expandir e contrair" },
+  { icone: "🔁", titulo: "6. Repetir", texto: "uma parte por vez, medindo cada uma" },
+]} />
+
+**1. Observar primeiro.** Sem rastros de requisição entre serviços, um sistema distribuído vira um mistério quando dá erro. Ponha observabilidade (trilha O alarme de fumaça) antes do primeiro serviço.
+
+**3. O primeiro serviço** deve ser algo com **poucas dependências** e um **ganho visível**: notificações, geração de relatórios, busca. Nunca comece pelo coração (pagamento, pedidos).
+
+**4. O porteiro** é a figueira-estranguladora da trilha A receita da vó: um roteador na frente manda as rotas daquela parte para o serviço novo, com feature flag e volta rápida.
+
+## A parte mais difícil: separar os dados
+
+Serviço que lê as tabelas do monolito não é independente: qualquer mudança no banco quebra os dois. Cada serviço precisa ser **dono** dos seus dados. O caminho seguro:
+
+| Etapa | O que acontece |
+| --- | --- |
+| 1 | o serviço novo usa o **banco do monolito**, mas só pelas tabelas dele |
+| 2 | cria o **banco próprio** e passa a escrever nos dois (ou sincroniza com CDC) |
+| 3 | copia o histórico e confere as diferenças |
+| 4 | passa a **ler** do banco próprio (com flag) |
+| 5 | o monolito deixa de acessar aquelas tabelas, que só então são removidas |
+
+E as consultas que antes eram um `JOIN` entre tabelas de partes diferentes? Viram chamadas entre serviços, **cópias locais** de dados que mudam pouco (o catálogo guardado no serviço de pedidos, atualizado por eventos) ou um serviço de leitura feito para relatórios.
+
+## O que muda com cada serviço novo
+
+| Antes (monolito) | Depois (serviços) |
+| --- | --- |
+| chamada de função | chamada de rede: timeout, nova tentativa, disjuntor |
+| uma transação | saga, outbox e inbox (aula anterior) |
+| um deploy | vários deploys, contratos de API versionados |
+| um log | rastreamento distribuído para seguir um pedido |
+| um teste de integração | testes de contrato entre serviços |
+
+<Nota tipo="cuidado" titulo="Sinais de monolito distribuído">
+
+Para fazer um deploy, você precisa fazer deploy de três serviços juntos. Um serviço cai e leva os outros. Serviços leem o banco uns dos outros. Uma mudança simples exige alterar cinco repositórios. Se isso acontece, as fronteiras estão erradas: junte de volta o que muda junto.
+
+</Nota>
+
+## Como responder na entrevista
+
+1. **Pergunte o motivo**: qual problema a migração resolve? Equipes? Escala? Falhas?
+2. **Proponha o monolito modular** como primeiro passo, e diga quando ele bastaria.
+3. **Corte pelo negócio**, explicando o primeiro serviço escolhido e por quê.
+4. **Migre com porteiro e flags**, uma parte por vez, sempre com volta.
+5. **Separe os dados** com cuidado e explique como ficam as consultas que eram `JOIN`.
+6. **Diga o custo**: rede, sagas, observabilidade, deploys. E como você mediria se valeu a pena.
+
+<Explique pergunta="Por que dividir um sistema por capacidade de negócio funciona melhor do que dividir por camada técnica?">
+
+Porque a maioria das mudanças acontece dentro de uma parte do negócio: um novo tipo de desconto mexe em pagamentos, não em todo o sistema. Dividindo por negócio, a mudança fica dentro de um serviço, com uma equipe dona, um deploy e os próprios dados. Dividindo por camada técnica, toda mudança atravessa o serviço de front, o de regra e o de dados ao mesmo tempo, acrescentando rede, coordenação entre equipes e deploys conjuntos, sem nenhum ganho de independência.
+
+</Explique>
+
+<Tarefa titulo="Planeje a migração da cafeteria online">
+
+A cafeteria online tem um monolito em Node com: cardápio, carrinho, pedidos, pagamentos, programa de pontos, relatórios para os donos e envio de notificações. Quatro equipes trabalham nele e brigam pelo deploy toda semana. Os relatórios pesados deixam o checkout lento no fim do mês. Monte o plano em seis passos, como na entrevista.
+
+<Dica>
+
+Há dois problemas reais citados: as equipes no mesmo deploy e o relatório que afeta o checkout. Qual parte, separada primeiro, resolve o segundo com menos risco?
+
+</Dica>
+
+<Resposta>
+
+1. **Motivo**: quatro equipes no mesmo deploy e relatórios afetando o checkout. São motivos de organização e de isolamento de falha, então a migração faz sentido.
+2. **Monolito modular** primeiro: módulos com fronteiras (cardápio, pedidos, pagamentos, pontos, relatórios, notificações), cada equipe dona de alguns.
+3. **Primeiro serviço: relatórios.** Só lê dados, tem pouco acoplamento e resolve o problema do checkout. Ele passa a ler de uma **réplica** ou de uma cópia alimentada por eventos, longe do banco principal. Depois, **notificações** (simples e recebem eventos).
+4. **Porteiro** na frente do monolito desviando `/relatorios` para o serviço novo, com flag e volta.
+5. **Dados**: relatórios com o seu próprio banco de leitura, alimentado por CDC ou por eventos da outbox do monolito.
+6. **Custo e medida**: rastreamento distribuído antes de começar; medir o tempo do checkout no fim do mês e a frequência de deploys de cada equipe. Pagamentos e pedidos só saem depois, se os ganhos se confirmarem.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que é um monolito distribuído?"
+  opcoes={["Um monolito rodando em vários servidores atrás de um balanceador", "Serviços separados pela rede, mas tão acoplados que precisam mudar e subir juntos", "Um tipo de banco de dados"]}
+  correta={1}
+  explicacao="Ele tem os custos da rede e nenhuma independência: fronteiras erradas ou dados compartilhados."
+/>
+
+<Quiz
+  pergunta="Qual é um bom primeiro serviço para tirar de um monolito?"
+  opcoes={["Pagamentos, porque é o mais importante", "Algo com poucas dependências e ganho claro, como notificações ou relatórios", "Todos ao mesmo tempo"]}
+  correta={1}
+  explicacao="Começar pelo que tem menos risco ensina a equipe e prova o caminho antes de mexer no coração do sistema."
+/>
+
+<Cartoes itens={[
+  { frente: "Bons motivos para microsserviços", verso: "Muitas equipes no mesmo código, escala muito diferente entre partes, tecnologia diferente, isolar falhas." },
+  { frente: "Monolito modular", verso: "Fronteiras claras dentro do monolito, cada módulo dono dos seus dados. Muitas vezes, basta." },
+  { frente: "Lei de Conway", verso: "Os sistemas copiam a estrutura de comunicação da organização." },
+  { frente: "Onde cortar", verso: "Por capacidade de negócio (contexto delimitado), nunca por camada técnica ou por tabela." },
+  { frente: "Separar os dados", verso: "Banco próprio, escrever nos dois, copiar, ler do novo e só depois remover do monolito." },
+  { frente: "Monolito distribuído", verso: "Serviços que precisam mudar e subir juntos: o pior dos dois mundos." },
+]} />
+
+## Resumindo
+
+- Microsserviços resolvem problemas de **organização e isolamento**, não código ruim.
+- Comece pelo **monolito modular**; muitas vezes ele basta.
+- Corte pelo **negócio**; o primeiro serviço é **pouco acoplado** e com ganho claro.
+- Migre com **porteiro, flags e volta**, e **separe os dados** em etapas.
+- Cada serviço novo traz **rede, sagas e observabilidade**: evite o **monolito distribuído**.

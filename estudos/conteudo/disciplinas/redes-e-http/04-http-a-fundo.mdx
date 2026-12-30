@@ -1,0 +1,183 @@
+<Aquecimento perguntas={[
+  { p: "O que o DNS faz?", r: "Traduz nomes de domínio em endereços IP." },
+  { p: "O que é o TTL de um registro DNS?", r: "Por quanto tempo a resposta pode ficar em cache." },
+  { p: "Qual registro aponta um nome para um IPv4?", r: "O registro A." },
+]} />
+
+Você já sabe o básico do HTTP: método, rota e código de status (a aula "Do clique à resposta", no Pão francês). Esta aula abre a caixa: o que vai escrito num pedido de verdade, o que cada parte significa, e por que entrevistador adora perguntar a diferença entre `PUT` e `POST`.
+
+<Chute pergunta="Se o usuário clicar duas vezes no botão 'Pagar', o navegador manda dois pedidos. Tanto faz se o método é POST ou PUT?">
+
+Não. `PUT` é **idempotente** por definição: mandar o mesmo `PUT` duas vezes deixa o recurso no mesmo estado que mandar uma. `POST` não é: dois `POST` podem criar dois pagamentos. Saber quais métodos são idempotentes é o que deixa você decidir com segurança quando tentar de novo, e como proteger o `POST` que não é.
+
+</Chute>
+
+## A anatomia de um pedido
+
+Um pedido HTTP é texto (no HTTP/1.1) com três partes: a **linha inicial**, os **cabeçalhos** e, às vezes, o **corpo**.
+
+```http
+POST /api/pedidos HTTP/1.1
+Host: api.cafedaesquina.com.br
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOi...
+Idempotency-Key: 6f1c2a90-7b11-4d8e-9a77-1f0c2b3d4e5f
+
+{"produto": "cappuccino", "quantidade": 2}
+```
+
+E a resposta tem o mesmo formato:
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+Location: /api/pedidos/812
+Cache-Control: no-store
+
+{"id": 812, "status": "recebido"}
+```
+
+## Cabeçalhos que você precisa conhecer
+
+| Cabeçalho | Onde | Para quê |
+| --- | --- | --- |
+| `Host` | pedido | qual site, no servidor que hospeda vários |
+| `Content-Type` | os dois | o formato do corpo (`application/json`, `text/html`) |
+| `Accept` | pedido | o formato que o cliente aceita receber |
+| `Authorization` | pedido | quem está pedindo (token, credencial) |
+| `Cookie` / `Set-Cookie` | pedido / resposta | o servidor guarda um valor no navegador, que volta em todo pedido |
+| `Cache-Control` | resposta | se e por quanto tempo pode guardar em cache |
+| `Location` | resposta | onde está o recurso criado ou para onde redirecionar |
+| `User-Agent` | pedido | qual programa está pedindo |
+
+## Os métodos, a fundo
+
+| Método | Para quê | Seguro? | Idempotente? |
+| --- | --- | --- | --- |
+| `GET` | ler | ✅ | ✅ |
+| `HEAD` | ler só os cabeçalhos | ✅ | ✅ |
+| `POST` | criar ou disparar uma ação | ❌ | ❌ |
+| `PUT` | substituir o recurso inteiro | ❌ | ✅ |
+| `PATCH` | alterar parte do recurso | ❌ | não necessariamente |
+| `DELETE` | apagar | ❌ | ✅ |
+
+- **Seguro** quer dizer que não muda nada no servidor. Por isso `GET` nunca deveria apagar ou alterar dados (robôs de busca e pré-carregamento de páginas fazem `GET` à vontade).
+- **Idempotente** quer dizer que repetir dá o mesmo resultado que fazer uma vez. Apagar o pedido 812 duas vezes: na segunda, ele já não existe, mas o estado final é o mesmo.
+
+<Nota tipo="dica" titulo="Protegendo o POST">
+
+Para pagamentos e ações que não podem acontecer duas vezes, o cliente manda uma **chave de idempotência** (o `Idempotency-Key` do exemplo, um identificador único por tentativa). O servidor guarda a chave: se o mesmo pedido chegar de novo, devolve a resposta da primeira vez em vez de cobrar de novo. Grandes serviços de pagamento funcionam assim.
+
+</Nota>
+
+## Os códigos de status, por família
+
+| Família | Significa | Os mais comuns |
+| --- | --- | --- |
+| **1xx** | informação | `101` (trocando para WebSocket) |
+| **2xx** | deu certo | `200` OK, `201` criado, `204` sem conteúdo |
+| **3xx** | vá para outro lugar | `301` mudou para sempre, `302` / `307` temporário, `304` não mudou (use o cache) |
+| **4xx** | erro de quem pediu | `400` pedido inválido, `401` não autenticado, `403` sem permissão, `404` não existe, `409` conflito, `422` dados inválidos, `429` pedidos demais |
+| **5xx** | erro do servidor | `500` erro interno, `502` o servidor do meio recebeu resposta ruim, `503` indisponível, `504` o servidor do meio esperou demais |
+
+<Nota tipo="cuidado" titulo="401 ou 403?">
+
+**401** é "não sei quem você é" (falta login ou o token é inválido). **403** é "sei quem você é, e você não pode". E nunca devolva `200` com `{"erro": "..."}` no corpo: clientes, caches e ferramentas de monitoramento dependem do código para saber que algo deu errado.
+
+</Nota>
+
+## Sem memória: cookies e tokens
+
+O HTTP é **sem estado**: cada pedido chega sozinho, sem lembrar do anterior. Para o servidor saber que é você, cada pedido carrega uma prova:
+
+- **Cookie de sessão**: depois do login, o servidor manda `Set-Cookie: sessao=abc123; HttpOnly; Secure; SameSite=Lax`, e o navegador devolve esse cookie em todo pedido para aquele site.
+- **Token** (como JWT): o app guarda e manda no cabeçalho `Authorization: Bearer ...`.
+
+A trilha de segurança explica as proteções de cada um.
+
+## HTTP/1.1, HTTP/2 e HTTP/3
+
+| Versão | O que mudou |
+| --- | --- |
+| **HTTP/1.1** (1997) | texto puro; reaproveita a conexão (*keep-alive*), mas um pedido por vez em cada conexão |
+| **HTTP/2** (2015) | binário; vários pedidos ao mesmo tempo na **mesma** conexão (multiplexação) |
+| **HTTP/3** (2022) | o HTTP/2 sobre QUIC (UDP): começa mais rápido e lida melhor com perda de pacote, como no 4G |
+
+Para quem escreve a API, os métodos, cabeçalhos e códigos são os mesmos nas três. O que muda é a velocidade, por baixo.
+
+## Veja um pedido de verdade
+
+```terminal
+curl -v https://api.github.com/users/clehdev
+```
+
+O `-v` mostra tudo: a resolução do nome, a conexão, a negociação do TLS, os cabeçalhos que foram e os que voltaram. Também vale abrir o DevTools do navegador, aba **Network** (Rede), e clicar em qualquer pedido: está tudo lá.
+
+<Explique pergunta="Por que é perigoso uma rota GET apagar ou alterar dados?">
+
+Porque o GET é considerado seguro: navegadores, robôs de busca, ferramentas de pré-carregamento e caches assumem que podem fazer GET à vontade, quantas vezes quiserem, sem efeito colateral. Se GET /pedidos/812/cancelar cancelar o pedido, um robô que segue links ou um navegador que pré-carrega a página pode cancelar pedidos sem ninguém clicar em nada.
+
+</Explique>
+
+<Tarefa titulo="Desenhe a API da cafeteria">
+
+Escolha o método, a rota e o código de status de sucesso para cada ação. Depois, diga o código de erro mais adequado para os três problemas no fim.
+
+1. Listar o cardápio.
+2. Criar um pedido.
+3. Trocar o endereço de entrega do pedido 812 (o endereço inteiro).
+4. Cancelar o pedido 812.
+5. Ver um pedido que não existe.
+6. Criar um pedido sem informar o produto.
+7. Um cliente tenta ver o pedido de outro cliente.
+
+<Dica>
+
+Lembre da diferença entre PUT (substitui) e PATCH (altera parte), e entre 401 e 403.
+
+</Dica>
+
+<Resposta>
+
+1. `GET /cardapio` → `200`.
+2. `POST /pedidos` (com chave de idempotência) → `201`, com `Location: /pedidos/{id}`.
+3. `PUT /pedidos/812/endereco` → `200` (ou `204` sem corpo).
+4. `DELETE /pedidos/812` → `204`. (Se cancelar não apaga o registro, também é comum `POST /pedidos/812/cancelamento`, já que é uma ação; o importante é não usar `GET`.)
+5. `404`.
+6. `400` ou `422` (dados inválidos), com uma mensagem dizendo qual campo faltou.
+7. `403` se o cliente está logado e não pode; muitas APIs preferem `404`, para nem revelar que o pedido existe.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual destes métodos NÃO é idempotente?"
+  opcoes={["PUT", "DELETE", "POST"]}
+  correta={2}
+  explicacao="Dois POST podem criar dois recursos. Para ações que não podem se repetir, use uma chave de idempotência."
+/>
+
+<Quiz
+  pergunta="O usuário está logado, mas tenta acessar a área de administração sem ser admin. Qual código?"
+  opcoes={["401", "403", "500"]}
+  correta={1}
+  explicacao="401 é 'não sei quem você é'. 403 é 'sei quem você é, e você não pode'."
+/>
+
+<Cartoes itens={[
+  { frente: "As três partes de uma mensagem HTTP", verso: "Linha inicial, cabeçalhos e corpo (opcional)." },
+  { frente: "Método seguro", verso: "Não muda nada no servidor: GET e HEAD." },
+  { frente: "Método idempotente", verso: "Repetir dá o mesmo resultado que fazer uma vez: GET, PUT, DELETE." },
+  { frente: "Chave de idempotência", verso: "Um id único por tentativa, para o servidor não executar o mesmo POST duas vezes." },
+  { frente: "HTTP sem estado", verso: "Cada pedido chega sozinho; cookie ou token dizem quem é você." },
+  { frente: "HTTP/2 e HTTP/3", verso: "Vários pedidos na mesma conexão; o HTTP/3 roda sobre QUIC (UDP)." },
+]} />
+
+## Resumindo
+
+- Pedido e resposta: **linha inicial, cabeçalhos e corpo**.
+- Métodos têm regras: **seguro** (GET) e **idempotente** (GET, PUT, DELETE). POST precisa de **chave de idempotência** quando não pode repetir.
+- Códigos por família: **2xx** certo, **3xx** vá para outro lugar, **4xx** erro de quem pediu, **5xx** erro do servidor.
+- O HTTP é **sem estado**: cookies e tokens carregam a identidade.
+- HTTP/2 e HTTP/3 mudam a **velocidade**, não as regras da API.

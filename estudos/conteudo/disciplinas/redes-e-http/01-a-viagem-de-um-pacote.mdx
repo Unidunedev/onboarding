@@ -1,0 +1,159 @@
+<Chute pergunta="Quando o seu app chama uma API, a mensagem vai direto do seu celular para o servidor, como um fio ligando os dois?">
+
+Não. Ela é quebrada em pedacinhos chamados **pacotes**, e cada pacote viaja pulando de **roteador em roteador** (às vezes dez, vinte pulos) até chegar. Pacotes da mesma mensagem podem até ir por caminhos diferentes e chegar fora de ordem. Toda vez que um app "demora para carregar", parte do tempo foi essa viagem.
+
+</Chute>
+
+## Por que quem programa precisa saber de rede
+
+Quase todo sistema que você vai construir conversa pela rede: o app com a API, a API com o banco, um serviço com outro. Quando algo dá errado ("timeout", "connection refused", "não resolve o nome"), quem entende a viagem acha o problema em minutos. Quem não entende chuta. E em entrevista para júnior, "o que acontece quando você digita um endereço no navegador?" é uma das perguntas mais clássicas que existem. Esta trilha termina respondendo ela inteira.
+
+## O delivery da cafeteria
+
+<Nota tipo="analogia" titulo="Pensa assim: o pedido por entrega">
+
+Para um pedido chegar na sua casa, o entregador precisa de duas coisas: o **endereço do prédio** e o **número do apartamento**. No caminho, ele passa por várias esquinas, e em cada uma decide para onde virar.
+
+Na rede é igual:
+
+- O **endereço IP** é o endereço do prédio: identifica a máquina.
+- A **porta** é o apartamento: identifica qual programa, dentro da máquina, vai receber.
+- Os **roteadores** são as esquinas: cada um olha o endereço e manda o pacote para o próximo passo.
+
+</Nota>
+
+## Endereço IP
+
+Todo aparelho conectado tem um endereço IP. Existem dois formatos:
+
+| Versão | Exemplo | Observação |
+| --- | --- | --- |
+| **IPv4** | `200.147.67.142` | quatro números de 0 a 255; só uns 4,3 bilhões de endereços |
+| **IPv6** | `2804:14c:5b8a:8a1e::1` | muito mais endereços; cada vez mais usado |
+
+Alguns endereços especiais você vai ver todo dia:
+
+| Endereço | O que é |
+| --- | --- |
+| `127.0.0.1` ou `localhost` | a própria máquina ("eu mesmo") |
+| `192.168.x.x`, `10.x.x.x` | endereços de rede **privada** (a sua casa, o escritório) |
+| `0.0.0.0` | num servidor: "escute em todas as interfaces da máquina" |
+
+<Nota tipo="curiosidade" titulo="Por que o seu notebook tem um IP e a internet vê outro">
+
+O roteador da sua casa recebe **um** IP público da operadora e dá IPs privados (`192.168.0.10`, `192.168.0.11`...) para cada aparelho. Quando você acessa um site, o roteador troca o endereço privado pelo público na ida e desfaz a troca na volta. Isso se chama **NAT**. É por isso que um servidor rodando no seu notebook não é acessível da internet sem configuração extra.
+
+</Nota>
+
+## Portas: o apartamento
+
+Uma máquina roda vários programas que usam a rede ao mesmo tempo. A **porta** (um número de 0 a 65535) diz para qual deles o pacote vai. Algumas são combinadas por convenção:
+
+| Porta | Quem costuma estar lá |
+| --- | --- |
+| `22` | SSH |
+| `53` | DNS |
+| `80` | HTTP |
+| `443` | HTTPS |
+| `5432` | PostgreSQL |
+| `3306` | MySQL |
+| `6379` | Redis |
+| `3000`, `5173`, `8080` | servidores de desenvolvimento |
+
+Quando você roda um projeto e vê `Local: http://localhost:5173/`, está lendo: "a sua própria máquina, programa que escuta na porta 5173".
+
+<Nota tipo="dica" titulo="O erro de porta mais comum">
+
+`EADDRINUSE` (ou "address already in use") quer dizer que **outro programa já está usando aquela porta**: normalmente, uma cópia do seu servidor que ficou aberta em outro terminal. A trilha do terminal ensina a achar quem está na porta (`lsof -i :5173` ou `ss -ltnp`).
+
+</Nota>
+
+## As camadas: cada um cuida de uma parte
+
+A rede é organizada em **camadas**, cada uma resolvendo um problema e usando a de baixo:
+
+<Passos itens={[
+  { icone: "📱", titulo: "Aplicação", texto: "o que o programa quer dizer: HTTP, DNS, SSH" },
+  { icone: "📦", titulo: "Transporte", texto: "entregar para o programa certo: TCP ou UDP, com portas" },
+  { icone: "🗺️", titulo: "Rede", texto: "levar de máquina em máquina: IP e roteadores" },
+  { icone: "🔌", titulo: "Enlace e físico", texto: "o Wi-Fi, o cabo, a fibra" },
+]} />
+
+Quando o seu código faz `fetch("https://api.exemplo.com/salas")`, ele só fala com a camada de cima. As outras trabalham em silêncio. Mas quando dá problema, saber em qual camada ele está muda tudo:
+
+| Erro | Camada provável |
+| --- | --- |
+| "não foi possível resolver o nome" | DNS (aplicação) |
+| "connection refused" | ninguém escutando naquela porta (transporte) |
+| "timeout" | o pacote não chega ou a resposta não volta (rede ou firewall) |
+| `404`, `500` | a conexão funcionou; o problema é no HTTP ou no servidor |
+
+## Ver a viagem com os próprios olhos
+
+```terminal
+ping google.com
+traceroute google.com     # no Windows: tracert google.com
+```
+
+O `ping` manda um pacote pequeno e mede quanto tempo leva para voltar (a **latência**). O `traceroute` mostra cada roteador do caminho. Rode os dois: você vai ver a sua requisição atravessando a cidade, às vezes o país, em milissegundos.
+
+<Explique pergunta="Qual é a diferença entre o endereço IP e a porta?">
+
+O endereço IP identifica a máquina na rede, como o endereço de um prédio. A porta identifica qual programa dentro daquela máquina deve receber a mensagem, como o número do apartamento. Uma mesma máquina pode ter um servidor web na porta 443, um banco de dados na 5432 e o SSH na 22, todos no mesmo IP.
+
+</Explique>
+
+<Tarefa titulo="Detetive de rede">
+
+Responda, para cada mensagem de erro, em qual camada está o problema provável e o que você verificaria primeiro:
+
+1. `getaddrinfo ENOTFOUND api.minhaloja.com`
+2. `connect ECONNREFUSED 127.0.0.1:5432`
+3. `ETIMEDOUT` ao chamar um serviço de outra empresa.
+4. A API respondeu `503 Service Unavailable`.
+
+<Dica>
+
+ENOTFOUND fala de nome. REFUSED quer dizer que a máquina respondeu "não tem ninguém aqui". TIMEOUT é silêncio. E um código de status já é HTTP.
+
+</Dica>
+
+<Resposta>
+
+1. **DNS**: o nome não virou IP. Conferir se o nome está escrito certo e se o domínio existe (próximas aulas).
+2. **Transporte**: nada escutando na porta 5432 da sua máquina. O PostgreSQL está rodando? Está na porta certa?
+3. **Rede ou firewall**: o pacote não chega ou a resposta não volta. Conferir o endereço, um firewall no caminho ou se o serviço está fora do ar. E lembrar de ter timeout no código.
+4. **Aplicação (HTTP)**: a conexão funcionou, mas o servidor disse que está indisponível (sobrecarga ou manutenção). Tentar de novo com espera, e ver a página de status do serviço.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que é localhost?"
+  opcoes={["Um site da internet", "A própria máquina em que o programa está rodando", "O roteador da sua casa"]}
+  correta={1}
+  explicacao="localhost (127.0.0.1) aponta para a própria máquina. Por isso o servidor de desenvolvimento só é acessível no seu computador."
+/>
+
+<Quiz
+  pergunta="O erro diz 'connection refused'. O que isso indica?"
+  opcoes={["O nome do site não existe", "A máquina respondeu, mas nenhum programa está escutando naquela porta", "A internet caiu"]}
+  correta={1}
+  explicacao="Recusado é uma resposta: a máquina existe, mas não há ninguém naquela porta para atender."
+/>
+
+<Cartoes itens={[
+  { frente: "Endereço IP", verso: "Identifica a máquina na rede (IPv4 ou IPv6)." },
+  { frente: "Porta", verso: "Identifica qual programa da máquina recebe a mensagem (443 HTTPS, 5432 Postgres...)." },
+  { frente: "NAT", verso: "O roteador troca os IPs privados da casa por um IP público na ida, e desfaz na volta." },
+  { frente: "As camadas, de cima para baixo", verso: "Aplicação (HTTP, DNS), transporte (TCP, UDP), rede (IP) e enlace/físico." },
+  { frente: "Latência", verso: "O tempo de ida e volta de um pacote. O ping mede." },
+]} />
+
+## Resumindo
+
+- Mensagens viajam em **pacotes**, pulando de **roteador** em roteador.
+- **IP** é o prédio, **porta** é o apartamento.
+- `localhost` é a sua máquina; IPs `192.168.x.x` são de rede privada, atrás de **NAT**.
+- A rede tem **camadas**; saber em qual está o erro encurta a investigação.

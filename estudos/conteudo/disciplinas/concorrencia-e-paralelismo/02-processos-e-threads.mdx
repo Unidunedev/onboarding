@@ -1,0 +1,199 @@
+<Aquecimento perguntas={[
+  { p: "Qual a diferença entre concorrência e paralelismo?", r: "Concorrência é lidar com várias tarefas alternando; paralelismo é executar várias no mesmo instante." },
+  { p: "Uma tarefa que passa o tempo esperando a rede é limitada por quê?", r: "Por E/S. Pede concorrência." },
+  { p: "O que diz a lei de Amdahl?", r: "O ganho do paralelismo é limitado pela parte do trabalho que continua sequencial." },
+]} />
+
+Toda linguagem precisa responder: como o meu código faz mais de uma coisa ao mesmo tempo? As respostas são diferentes, e conhecer a da sua linguagem evita muita surpresa. Mas todas se apoiam em duas peças do sistema operacional: **processos** e **threads**.
+
+<Chute pergunta="Python tem threads. Então, usando várias threads, um cálculo pesado em Python fica várias vezes mais rápido num processador de 8 núcleos?">
+
+No Python tradicional (o CPython), quase nunca. Ele tem o **GIL**, uma trava que deixa só **uma** thread executar código Python por vez. Threads em Python ajudam muito quando o programa **espera** (rede, disco), mas não aceleram cálculo puro. Para cálculo, usa-se **vários processos** ou bibliotecas que fazem o trabalho pesado fora do Python. Cada linguagem tem uma pegadinha dessas.
+
+</Chute>
+
+## Processo e thread
+
+<Nota tipo="analogia" titulo="Pensa assim: cafeterias e baristas">
+
+Um **processo** é uma cafeteria inteira: tem o seu próprio balcão, estoque e caixa. Duas cafeterias não mexem no estoque uma da outra; se uma pega fogo, a outra continua aberta.
+
+Uma **thread** é um barista dentro da cafeteria. Vários baristas dividem o **mesmo** estoque e o mesmo balcão. Isso deixa tudo rápido (ninguém precisa atravessar a rua para buscar leite), mas exige combinação: dois baristas pegando a última caixa de leite ao mesmo tempo dá problema.
+
+</Nota>
+
+| | Processo | Thread |
+| --- | --- | --- |
+| Memória | própria, isolada | **compartilhada** com as outras threads do processo |
+| Custo para criar | alto | mais baixo |
+| Se travar | os outros processos seguem | pode derrubar o processo inteiro |
+| Comunicar | por mensagens, arquivos, rede | lendo e escrevendo a mesma memória (rápido e perigoso) |
+
+O sistema operacional distribui as threads pelos núcleos e alterna entre elas. Cada troca (*troca de contexto*) custa um pouco, então milhares de threads pesadas pesam.
+
+## Como cada linguagem faz
+
+<Abas>
+<Aba rotulo="Python">
+
+```python-exemplo
+from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
+import urllib.request
+
+def baixar(url):
+    return len(urllib.request.urlopen(url).read())
+
+def calcular(n):
+    return sum(i * i for i in range(n))
+
+urls = ["https://example.com"] * 10
+
+# Esperando rede: threads funcionam bem, apesar do GIL
+with ThreadPoolExecutor(max_workers=10) as grupo:
+    tamanhos = list(grupo.map(baixar, urls))
+
+# Cálculo pesado: processos, cada um com o seu próprio Python
+if __name__ == "__main__":
+    with ProcessPoolExecutor() as grupo:
+        resultados = list(grupo.map(calcular, [10_000_000] * 8))
+```
+
+O GIL é solto enquanto a thread espera rede ou disco, por isso threads ajudam em E/S. Desde o Python 3.13 existe uma versão experimental sem GIL, mas a padrão ainda tem.
+
+</Aba>
+<Aba rotulo="JavaScript (Node)">
+
+```javascript-exemplo
+// O JavaScript roda o seu código numa thread só, com um event loop.
+// Esperas (rede, disco) não bloqueiam: o Node atende outras coisas enquanto isso.
+const [cardapio, pedidos] = await Promise.all([
+  fetch("https://api.cafe.com/cardapio"),
+  fetch("https://api.cafe.com/pedidos"),
+]);
+
+// Para cálculo pesado, sem travar o servidor: worker threads.
+import { Worker } from "node:worker_threads";
+new Worker("./redimensionar-imagens.js");
+```
+
+</Aba>
+<Aba rotulo="Java">
+
+```java-exemplo
+import java.util.concurrent.Executors;
+
+// Threads de verdade, rodando em paralelo nos núcleos.
+// Desde o Java 21, as threads virtuais deixam ter milhares delas, baratas.
+try (var grupo = Executors.newVirtualThreadPerTaskExecutor()) {
+    for (int i = 0; i < 1000; i++) {
+        int id = i;
+        grupo.submit(() -> buscarPedido(id));
+    }
+}
+```
+
+</Aba>
+<Aba rotulo="Dart (Flutter)">
+
+```dart-exemplo
+// O Dart roda num isolate só, com event loop, como o JavaScript.
+// No Flutter, esse isolate também desenha a tela: cálculo pesado nele trava a interface.
+final dados = await Isolate.run(() => decodificarJsonEnorme(texto));
+// Isolate.run executa num isolate separado, com memória própria (como um processo).
+```
+
+</Aba>
+<Aba rotulo="Go">
+
+```go-exemplo
+// Goroutines: muito baratas, o Go distribui entre os núcleos sozinho.
+for _, url := range urls {
+    go baixar(url)
+}
+```
+
+A trilha de Go tem uma aula inteira sobre goroutines e channels.
+
+</Aba>
+</Abas>
+
+| Linguagem | Modelo principal | Cálculo pesado em paralelo |
+| --- | --- | --- |
+| Python | threads com GIL, ou `asyncio` | processos (`multiprocessing`) ou bibliotecas nativas |
+| JavaScript | uma thread + event loop | worker threads |
+| Java, C# | threads de verdade (e virtuais) | threads |
+| Dart | isolate + event loop | outros isolates |
+| Go | goroutines | goroutines (já usam todos os núcleos) |
+
+## Grupo de threads: não crie uma por tarefa
+
+Criar uma thread nova para cada pedido parece simples, mas com 10 mil pedidos você tem 10 mil threads disputando memória e núcleos. O padrão do mercado é o **grupo de threads** (*thread pool*): um número fixo de trabalhadores pegando tarefas de uma fila. É a comanda na parede da trilha A hora do rush, só que dentro de um programa.
+
+<Nota tipo="cuidado" titulo="A thread da interface">
+
+Em apps (Android, iOS, Flutter, navegador) existe uma thread ou isolate que desenha a tela e responde ao toque. Se você faz um cálculo pesado ou uma espera bloqueante nela, o app **congela**: o Android chega a mostrar o aviso "o app não está respondendo". Regra de ouro no mobile e no front: **nada pesado na thread da interface**.
+
+</Nota>
+
+<Explique pergunta="Por que threads em Python ajudam a baixar arquivos mais rápido, mas não aceleram um cálculo pesado?">
+
+Porque o CPython tem o GIL, que deixa só uma thread executar código Python por vez. Enquanto uma thread espera a rede ou o disco, ela solta o GIL, e outra thread pode trabalhar: por isso vários downloads ao mesmo tempo ficam mais rápidos. Num cálculo puro, nenhuma thread espera, então elas só se revezam no GIL e o tempo total é quase o mesmo. Para calcular em paralelo, usam-se processos, cada um com o seu próprio interpretador e o seu próprio GIL.
+
+</Explique>
+
+<Tarefa titulo="Escolha a ferramenta">
+
+Para cada situação, diga o que você usaria na linguagem indicada:
+
+1. Python: baixar 500 páginas para um relatório.
+2. Python: gerar 500 gráficos pesados com cálculo numérico.
+3. Node: um endpoint que gera um PDF grande e trava o servidor por 3 segundos.
+4. Flutter: decodificar um JSON de 20 MB recebido da API, e a tela engasga.
+5. Java: um servidor que precisa atender 10 mil conexões que passam a maior parte do tempo esperando o banco.
+
+<Dica>
+
+Separe E/S de CPU, e lembre da pegadinha de cada linguagem.
+
+</Dica>
+
+<Resposta>
+
+1. **Threads** (`ThreadPoolExecutor`) ou `asyncio`: é espera de rede, e o GIL é solto durante ela.
+2. **Processos** (`ProcessPoolExecutor`): é cálculo, e o GIL impede o paralelismo com threads.
+3. Tirar o trabalho do event loop: **worker thread** ou, melhor ainda, uma **fila** com um trabalhador separado, devolvendo o PDF quando ficar pronto.
+4. **`Isolate.run`** (ou `compute`): decodificar fora do isolate que desenha a tela.
+5. **Threads virtuais** do Java 21 (ou um framework assíncrono): baratas o bastante para uma por conexão, já que quase todas estão esperando.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual a principal diferença entre processo e thread?"
+  opcoes={["Threads têm memória isolada; processos compartilham", "Processos têm memória própria; threads do mesmo processo compartilham memória", "Não há diferença"]}
+  correta={1}
+  explicacao="Compartilhar memória deixa as threads rápidas para se comunicar, e é justamente o que causa as condições de corrida."
+/>
+
+<Quiz
+  pergunta="Por que não fazer cálculo pesado na thread da interface de um app?"
+  opcoes={["Porque gasta mais bateria só por isso", "Porque a tela congela enquanto o cálculo não termina", "Porque o cálculo dá resultado errado"]}
+  correta={1}
+  explicacao="A mesma thread desenha a tela e responde ao toque. Ocupada, ela não faz nenhum dos dois."
+/>
+
+<Cartoes itens={[
+  { frente: "Processo", verso: "Programa em execução com memória própria e isolada." },
+  { frente: "Thread", verso: "Linha de execução dentro de um processo, compartilhando a memória dele." },
+  { frente: "GIL do Python", verso: "Trava que deixa só uma thread executar código Python por vez. Threads ajudam em E/S, não em cálculo." },
+  { frente: "Event loop (JS, Dart)", verso: "Uma thread que nunca espera parada: atende outra coisa enquanto a rede responde." },
+  { frente: "Grupo de threads (thread pool)", verso: "Trabalhadores fixos pegando tarefas de uma fila, em vez de uma thread por tarefa." },
+]} />
+
+## Resumindo
+
+- **Processo** tem memória própria; **threads** dividem a memória do processo.
+- Cada linguagem tem um modelo: **GIL** no Python, **event loop** no JS e no Dart, **threads** no Java, **goroutines** no Go.
+- Use **grupo de threads**, não uma thread por tarefa.
+- No app e no front, **nada pesado na thread da interface**.

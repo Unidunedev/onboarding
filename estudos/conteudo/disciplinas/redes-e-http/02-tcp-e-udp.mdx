@@ -1,0 +1,174 @@
+<Aquecimento perguntas={[
+  { p: "Qual a diferença entre endereço IP e porta?", r: "O IP identifica a máquina; a porta identifica o programa dentro dela." },
+  { p: "O que indica um 'connection refused'?", r: "A máquina respondeu, mas nenhum programa está escutando naquela porta." },
+  { p: "Quais são as camadas da rede, de cima para baixo?", r: "Aplicação, transporte, rede e enlace/físico." },
+]} />
+
+O IP leva o pacote de máquina em máquina, mas não promete nada: pacotes se perdem, chegam duplicados, chegam fora de ordem. Quem resolve isso (ou decide não resolver) é a camada de transporte, com dois protocolos que você precisa conhecer: **TCP** e **UDP**.
+
+<Chute pergunta="Se o TCP garante que tudo chega, em ordem e sem perda, por que alguém usaria UDP, que não garante nada?">
+
+Porque garantir custa **tempo**. Numa chamada de vídeo ou num jogo online, um pedaço de som que chegou atrasado já não serve: é melhor pular e seguir do que esperar o reenvio. O UDP é rápido e simples; o TCP é confiável e mais lento. Cada um serve para um tipo de problema.
+
+</Chute>
+
+## TCP: a entrega com assinatura
+
+<Nota tipo="analogia" titulo="Pensa assim: entrega com protocolo">
+
+O **TCP** é a entrega em que o entregador confere o nome, numera cada caixa, pede assinatura e volta se faltar alguma coisa. Demora mais, mas você recebe tudo, na ordem certa.
+
+O **UDP** é o panfleto jogado na caixa de correio: sai rápido, sem conferir se chegou. Se um se perder, paciência.
+
+</Nota>
+
+O que o TCP garante:
+
+- **Conexão**: antes de mandar dados, os dois lados combinam a conversa.
+- **Entrega confiável**: cada pedaço recebido é confirmado; o que não for confirmado é reenviado.
+- **Ordem**: os pedaços são numerados e remontados na ordem certa.
+- **Controle de fluxo e de congestionamento**: o TCP diminui o ritmo quando o outro lado ou a rede não aguenta.
+
+## O aperto de mão em três tempos
+
+Toda conexão TCP começa com o famoso *three-way handshake*:
+
+```texto
+cliente  ── SYN ──────────>  servidor     "quero conversar"
+cliente  <───── SYN-ACK ───  servidor     "pode, também quero"
+cliente  ── ACK ──────────>  servidor     "combinado"
+          (agora os dados podem ir)
+```
+
+Isso custa **uma ida e volta inteira** antes do primeiro byte útil. Se o servidor está a 100 ms de distância, são 100 ms só para começar. Por isso:
+
+- Reaproveitar a conexão (em vez de abrir uma nova a cada pedido) faz muita diferença.
+- Servidores perto do usuário (CDN) deixam tudo mais rápido.
+- Bancos de dados usam **pool de conexões**: um grupo de conexões abertas e reaproveitadas, em vez de abrir uma por consulta.
+
+## UDP: rápido e sem promessa
+
+O UDP só manda o pacote, sem conexão, sem confirmação, sem ordem. Em troca, é leve e não espera ninguém.
+
+| | TCP | UDP |
+| --- | --- | --- |
+| Conexão | sim (handshake) | não |
+| Garante entrega | sim, reenvia | não |
+| Garante ordem | sim | não |
+| Velocidade | mais lento para começar | imediato |
+| Usado em | HTTP/1.1 e HTTP/2, SSH, e-mail, bancos de dados | DNS, vídeo e voz ao vivo, jogos, QUIC (HTTP/3) |
+
+<Nota tipo="curiosidade" titulo="O HTTP/3 roda em cima do UDP">
+
+O HTTP/3 usa um protocolo chamado **QUIC**, que roda sobre o UDP e reimplementa por conta própria a confiabilidade do TCP, só que mais rápido para começar e com a criptografia já embutida. Ou seja: o UDP "sem garantia" serve de base para um protocolo com garantias melhores. As próximas aulas voltam nisso.
+
+</Nota>
+
+## Sockets: como o código usa isso
+
+No seu código, uma conexão é um **socket**: o par (IP, porta) dos dois lados. Quase nunca você escreve socket na mão, porque bibliotecas e frameworks fazem isso, mas vale ver uma vez como é simples:
+
+<Abas>
+<Aba rotulo="Python">
+
+```python-exemplo
+import socket
+
+# Um servidor TCP mínimo que devolve o que recebe
+servidor = socket.socket(socket.AF_INET, socket.SOCK_STREAM)  # TCP
+servidor.bind(("127.0.0.1", 9000))
+servidor.listen()
+conexao, endereco = servidor.accept()      # espera alguém conectar
+dados = conexao.recv(1024)
+conexao.sendall(b"recebi: " + dados)
+conexao.close()
+```
+
+</Aba>
+<Aba rotulo="JavaScript (Node)">
+
+```javascript-exemplo
+import net from "node:net";
+
+// O mesmo servidor, em Node
+net.createServer((conexao) => {
+  conexao.on("data", (dados) => conexao.write("recebi: " + dados));
+}).listen(9000, "127.0.0.1");
+```
+
+</Aba>
+</Abas>
+
+`SOCK_STREAM` é TCP. Trocando por `SOCK_DGRAM`, vira UDP. Todo servidor web, por baixo, é uma versão sofisticada disso.
+
+## Problemas que você vai encontrar
+
+| Sintoma | Causa comum |
+| --- | --- |
+| A primeira requisição é lenta, as outras não | abrir conexão (TCP + TLS) custa; as próximas reaproveitam |
+| "Too many connections" no banco | cada pedido abre uma conexão nova em vez de usar um pool |
+| Conexões presas esperando para sempre | falta de timeout (a trilha A hora do rush mostra o estrago) |
+| Funciona no Wi-Fi de casa, falha no 4G | redes móveis perdem mais pacotes e têm latência maior |
+
+<Explique pergunta="Por que reaproveitar conexões TCP deixa um sistema mais rápido?">
+
+Porque abrir uma conexão TCP exige o aperto de mão em três tempos, que custa uma ida e volta inteira antes de qualquer dado útil, e com HTTPS ainda há a negociação da criptografia. Reaproveitando uma conexão já aberta (keep-alive no HTTP, pool de conexões no banco), os pedidos seguintes pulam essa etapa e começam a trocar dados na hora.
+
+</Explique>
+
+<Tarefa titulo="TCP ou UDP?">
+
+Para cada caso, escolha TCP ou UDP e explique em uma frase:
+
+1. Transferência de um arquivo PDF.
+2. Chamada de voz no app.
+3. Consulta ao banco de dados.
+4. Placar de um jogo online, atualizado 30 vezes por segundo.
+5. Push de um commit para o GitHub.
+
+<Dica>
+
+Pergunte: um pedaço que chega atrasado ainda serve? Perder um pedaço estraga tudo?
+
+</Dica>
+
+<Resposta>
+
+1. **TCP**: um byte perdido corrompe o arquivo.
+2. **UDP**: áudio atrasado não serve; melhor pular um pedacinho do que travar a conversa.
+3. **TCP**: resultado de consulta precisa chegar inteiro e em ordem.
+4. **UDP**: a próxima atualização chega em 33 ms e substitui a perdida.
+5. **TCP** (o Git usa SSH ou HTTPS, ambos sobre TCP): o repositório precisa chegar íntegro.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que o aperto de mão em três tempos (SYN, SYN-ACK, ACK) faz?"
+  opcoes={["Criptografa a conexão", "Estabelece a conexão TCP antes de os dados serem enviados", "Resolve o nome do site"]}
+  correta={1}
+  explicacao="Os dois lados combinam a conversa. Isso custa uma ida e volta antes do primeiro dado útil."
+/>
+
+<Quiz
+  pergunta="Por que bancos de dados usam pool de conexões?"
+  opcoes={["Para economizar espaço em disco", "Para reaproveitar conexões abertas em vez de abrir uma nova a cada consulta", "Porque o SQL exige"]}
+  correta={1}
+  explicacao="Abrir conexão custa tempo e recurso no banco. O pool mantém algumas abertas e as reaproveita."
+/>
+
+<Cartoes itens={[
+  { frente: "TCP", verso: "Com conexão, entrega confiável e em ordem. Mais lento para começar." },
+  { frente: "UDP", verso: "Sem conexão e sem garantia. Rápido: DNS, voz, vídeo ao vivo, jogos, QUIC." },
+  { frente: "Three-way handshake", verso: "SYN, SYN-ACK, ACK: custa uma ida e volta antes dos dados." },
+  { frente: "Pool de conexões", verso: "Conexões abertas e reaproveitadas, em vez de uma nova por pedido." },
+  { frente: "QUIC (HTTP/3)", verso: "Roda sobre UDP e reimplementa a confiabilidade, mais rápido para começar." },
+]} />
+
+## Resumindo
+
+- O IP não garante nada; o **TCP** garante entrega e ordem, o **UDP** não garante, mas é rápido.
+- O TCP começa com o **aperto de mão em três tempos**: uma ida e volta antes dos dados.
+- **Reaproveitar conexões** (keep-alive, pool) economiza muito tempo.
+- No código, conexão é **socket**; frameworks escondem, mas é bom saber que está lá.

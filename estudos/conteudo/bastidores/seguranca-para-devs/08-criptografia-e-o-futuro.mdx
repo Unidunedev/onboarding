@@ -1,0 +1,184 @@
+<Aquecimento perguntas={[
+  { p: "O que é um ataque à cadeia de suprimentos?", r: "Atacar o código dos outros que você usa (pacotes, extensões, actions) em vez do seu." },
+  { p: "Por que usar npm ci no CI?", r: "Instala exatamente o que está no lockfile e falha se não bater, sem versões surpresa." },
+  { p: "Instalou uma versão comprometida. Qual o primeiro passo?", r: "Tratar a máquina como invadida e trocar todos os segredos." },
+]} />
+
+Esta aula é um alerta. A criptografia que protege quase tudo na internet (o cadeado do HTTPS, o login no banco, a assinatura de um app, uma transação de Bitcoin) está no começo de uma troca grande. E, no fim de 2026, a troca ficou urgente por um motivo que pouca gente esperava: **a inteligência artificial**.
+
+<Chute pergunta="A criptografia de hoje só vai ficar ameaçada quando existirem computadores quânticos grandes, lá por 2035. Até lá, dá para esperar, certo?">
+
+Era o que a maioria pensava até novembro de 2026. Aí empresas de IA relataram ao governo dos EUA **descobertas matemáticas que afetam parte da criptografia em uso hoje**, e a NSA pediu para **acelerar imediatamente** a troca. O CEO da Cloudflare foi além e disse para **assumir que tudo que usa RSA ou curvas elípticas está afetado**. Os detalhes não são públicos, e nenhuma quebra prática foi demonstrada em público. Mas a direção ficou clara: **a troca começa em 2027**, não em 2035.
+
+</Chute>
+
+## A fechadura e a chave
+
+<Nota tipo="analogia" titulo="Pensa assim: o cadeado que qualquer um fecha">
+
+A criptografia que mais usamos funciona como um cadeado aberto que você distribui para o mundo inteiro: qualquer pessoa pode fechar uma caixa com ele (cifrar uma mensagem para você), mas só você tem a chave que abre. É a **criptografia de chave pública**.
+
+Ela se apoia em problemas de matemática que são fáceis de fazer num sentido e, até onde se sabia, praticamente impossíveis de desfazer:
+
+- **RSA**: multiplicar dois números primos enormes é fácil; descobrir quais foram os primos a partir do resultado é dificílimo.
+- **Curvas elípticas** (ECC, como P-256, X25519, secp256k1): um problema parecido, numa estrutura matemática diferente, com chaves menores.
+
+Se alguém acha um jeito rápido de desfazer a conta, **o cadeado abre sem a chave**.
+
+</Nota>
+
+## Onde RSA e curvas elípticas estão
+
+Em quase tudo:
+
+| Onde | Para quê |
+| --- | --- |
+| **HTTPS** | combinar a chave da conexão e provar que o site é quem diz ser (o certificado) |
+| **SSH** | entrar em servidores e fazer push no GitHub |
+| **Assinatura de código** | provar que o app ou a atualização veio de quem diz |
+| **Tokens JWT** (`RS256`, `ES256`) | o login de muitos sistemas |
+| **Certificados digitais** | assinatura de documentos, nota fiscal |
+| **Criptomoedas** | autorizar transações (o Bitcoin usa a curva secp256k1) |
+
+O que **não** está nessa lista: a criptografia **simétrica**, como o **AES-256**, e os hashes como o **SHA-256**. Essas não foram apontadas como afetadas e continuam sendo usadas na criptografia nova.
+
+## A ameaça antiga: o computador quântico
+
+Em 1994, o matemático Peter Shor mostrou um algoritmo que, num computador quântico grande o bastante, desfaz rapidamente tanto o problema do RSA quanto o das curvas elípticas. Por décadas, isso ficou no "um dia". Mesmo assim, o mundo começou a se preparar:
+
+- Em **agosto de 2024**, o NIST (o instituto de padrões dos EUA) publicou os primeiros padrões de **criptografia pós-quântica** (PQC): o **ML-KEM** (para combinar chaves) e o **ML-DSA** e o **SLH-DSA** (para assinaturas). Eles se apoiam em problemas que, até onde se sabe, nem computadores quânticos resolvem rápido.
+- Navegadores e empresas como Google e Cloudflare já usam uma combinação **híbrida** (uma curva clássica **mais** o ML-KEM) em boa parte das conexões HTTPS.
+
+<Nota tipo="cuidado" titulo="Colhe agora, decifra depois">
+
+Mesmo sem nenhuma quebra hoje, existe um risco atual: alguém pode **gravar** hoje o tráfego cifrado (de um banco, de um hospital, de um governo) e guardar, esperando conseguir decifrar daqui a alguns anos. Dados que precisam ficar secretos por muito tempo (documentos, saúde, biometria, segredos de empresa) já estão em risco agora. É por isso que a troca começa pela **combinação de chaves** das conexões.
+
+</Nota>
+
+## A virada de dezembro de 2026: a ameaça agora tem IA
+
+O que aconteceu, separando fato de boato:
+
+<Passos itens={[
+  { icone: "🗣️", titulo: "Fim de novembro", texto: "boato de que uma IA quebrou o RSA-2048, sem nenhuma prova" },
+  { icone: "📄", titulo: "30 de novembro", texto: "a Anthropic publica pesquisas, feitas com o Claude, sobre a matemática dos reticulados" },
+  { icone: "🏛️", titulo: "2 de dezembro", texto: "NSA pede para acelerar imediatamente a troca para pós-quântica" },
+  { icone: "☁️", titulo: "3 de dezembro", texto: "Cloudflare antecipa a sua troca total de 2029 para 2027" },
+  { icone: "🌐", titulo: "3 de dezembro", texto: "Chrome anuncia que deixa de confiar em certificados de autoridades com chave P-256" },
+]} />
+
+Os detalhes que importam:
+
+- **A Anthropic** publicou quatro artigos de matemática, descobertos por um modelo interno do Claude, sobre os **reticulados** (a matemática do ML-KEM e do ML-DSA). Um grupo de 21 criptógrafos que revisou o trabalho concluiu que o ataque descrito é teórico, de custo enorme, e **não compromete** os padrões do NIST. Esses artigos **não** falam de RSA nem de curvas elípticas.
+- **O governo dos EUA** (NSA, CISA e o escritório nacional de cibersegurança) disse que empresas de IA revelaram descobertas que afetam a segurança de **parte da criptografia usada hoje**, mas que elas **não são uma ameaça imediata e generalizada**. Os documentos oficiais não dizem quais algoritmos, nem quais empresas. Oito empresas (Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI e Oracle) apoiaram publicamente a orientação.
+- **Matthew Prince, CEO da Cloudflare**, contou ter recebido informações que não podia revelar, pediu para ninguém ignorar o alerta e, quando perguntaram quais sistemas estavam em risco, respondeu para assumir que é **qualquer coisa que use RSA ou criptografia de curva elíptica**. Ele também sugeriu que a criptografia pós-quântica talvez devesse se chamar **"pós-IA"**.
+- **O Chrome** anunciou que, a partir de **15 de março de 2027**, vai mostrar uma tela inteira de aviso em sites cujo certificado venha de uma autoridade que usa chave **ECDSA P-256**.
+
+<Nota tipo="ia" titulo="Por que a IA muda a conta">
+
+A ameaça quântica depende de construir uma máquina que ainda não existe, e dava para estimar quando ela chegaria. Uma descoberta matemática não. Se modelos de IA conseguem encontrar atalhos em problemas que matemáticos estudaram por décadas, o prazo deixa de ser previsível. Foi isso que fez governos e empresas tratarem 2027 como o ano da troca.
+
+</Nota>
+
+## O que fazer, sendo dev
+
+Você não precisa (e **não deve**) inventar criptografia. O seu trabalho é **não ficar preso** ao que está saindo:
+
+<Passos itens={[
+  { icone: "📋", titulo: "1. Inventário", texto: "onde o seu sistema usa RSA e curvas elípticas" },
+  { icone: "🔄", titulo: "2. Atualize", texto: "TLS 1.3, bibliotecas, OpenSSH e certificados" },
+  { icone: "🧩", titulo: "3. Agilidade", texto: "algoritmo como configuração, não fixo no código" },
+  { icone: "⏳", titulo: "4. Dados longos primeiro", texto: "o que precisa ficar secreto por anos" },
+]} />
+
+**Inventário.** Procure no seu projeto: tokens JWT com `RS256` ou `ES256`, chaves SSH do tipo `ssh-rsa`, certificados, assinaturas de webhooks, bibliotecas de criptografia, e o que os seus fornecedores usam (o provedor de nuvem, o gateway de pagamento).
+
+**Atualize.** As versões novas já trazem o pós-quântico:
+
+- Navegadores atuais e a Cloudflare já combinam chaves com o híbrido **X25519MLKEM768** no HTTPS.
+- O **OpenSSH 10** usa uma troca de chaves pós-quântica por padrão. Atualizar o cliente e o servidor resolve a parte da conexão.
+- Verifique se o certificado do seu site vem de uma autoridade com chave P-256, **antes de 15 de março de 2027**. Na maioria dos casos, a renovação automática resolve quando a autoridade troca de chave, mas confira.
+
+```terminal
+openssl s_client -connect seusite.com.br:443 -showcerts </dev/null | grep -i "public key algorithm\|ASN1 OID\|s:\|i:"
+```
+
+**Agilidade criptográfica.** Escreva o sistema para que trocar de algoritmo seja **mudar uma configuração**, não reescrever o código. Quem fixou `RS256` em vinte lugares vai sofrer; quem usa uma biblioteca atualizada e uma configuração central, não.
+
+**Dados que duram.** Se o sistema guarda ou transmite dados que precisam ficar secretos por 10 anos ou mais, esses são os primeiros da fila.
+
+<Nota tipo="dica" titulo="Veja com seus próprios olhos">
+
+Abra o DevTools do Chrome, vá na aba **Security** (Segurança) num site da Cloudflare ou do Google e olhe a conexão: muitas já mostram **X25519MLKEM768** como troca de chaves. A transição já começou, debaixo do seu nariz.
+
+</Nota>
+
+## Sem pânico, com pressa
+
+Duas reações erradas: achar que é exagero e não fazer nada, ou achar que "tudo já foi quebrado" e entrar em pânico. O retrato honesto do fim de 2026:
+
+- Ninguém demonstrou em público uma quebra prática de RSA-2048 ou das curvas mais usadas.
+- Governos e as maiores empresas de tecnologia estão agindo **como se o risco fosse real e próximo**, e com informação que o público não tem.
+- RSA e curvas elípticas estão **de saída**. A pergunta deixou de ser "se" e passou a ser "o quão rápido".
+
+Para quem está começando, isso é uma oportunidade: migrar sistemas para criptografia pós-quântica vai ser trabalho de muita gente nos próximos anos, e quem entende o assunto sai na frente.
+
+<Explique pergunta="Por que o risco de 'colher agora, decifrar depois' faz a troca da criptografia ser urgente mesmo que ninguém consiga quebrar o RSA hoje?">
+
+Porque um atacante pode gravar hoje o tráfego cifrado e guardar. Se daqui a alguns anos (com um computador quântico ou com uma descoberta matemática) ele conseguir quebrar a chave daquela conexão, tudo o que foi gravado fica legível. Para dados que precisam ficar secretos por muito tempo, a proteção precisa ser trocada antes de a quebra existir, e não depois.
+
+</Explique>
+
+<Tarefa titulo="Inventário de criptografia">
+
+Faça o inventário de um projeto seu (ou de um projeto de exemplo da comunidade). Liste:
+
+1. Onde há HTTPS e quem emite o certificado.
+2. Como funciona o login (sessão? JWT? qual algoritmo?).
+3. Que chaves SSH você usa para o GitHub e para servidores (tipo de chave).
+4. Algum dado que precise ficar secreto por mais de 10 anos.
+5. Três ações para 2027, em ordem.
+
+<Dica>
+
+O tipo da sua chave SSH aparece no começo do arquivo `.pub` (`ssh-rsa`, `ssh-ed25519`...). O algoritmo do JWT aparece no cabeçalho do token, que é só Base64.
+
+</Dica>
+
+<Resposta>
+
+Um inventário típico de projeto pequeno: HTTPS pela Cloudflare ou Vercel (certificado renovado sozinho, mas vale conferir a cadeia antes de março de 2027); login com JWT `RS256` ou `ES256` de um provedor como o Supabase (acompanhar quando o provedor oferecer assinatura pós-quântica e deixar o algoritmo configurável); chave SSH `ssh-ed25519` ou `ssh-rsa` (atualizar o OpenSSH para a troca de chaves pós-quântica). Ações para 2027: (1) atualizar OpenSSH, bibliotecas e TLS; (2) conferir a cadeia de certificados antes de 15 de março; (3) tirar algoritmos fixos do código e centralizar em configuração.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual destes NÃO foi apontado como afetado e continua sendo usado na criptografia nova?"
+  opcoes={["RSA", "Curvas elípticas P-256", "AES-256"]}
+  correta={2}
+  explicacao="A troca é da criptografia de chave pública (RSA e curvas elípticas). O AES-256 e os hashes SHA-2 seguem em uso."
+/>
+
+<Quiz
+  pergunta="O que é agilidade criptográfica?"
+  opcoes={["Usar o algoritmo mais rápido", "Poder trocar de algoritmo mudando uma configuração, sem reescrever o sistema", "Criar a sua própria criptografia"]}
+  correta={1}
+  explicacao="Com o algoritmo centralizado e configurável, a troca para pós-quântica vira uma atualização, não um projeto."
+/>
+
+<Cartoes itens={[
+  { frente: "RSA e curvas elípticas", verso: "A criptografia de chave pública que protege HTTPS, SSH, assinaturas e criptomoedas, e que está de saída." },
+  { frente: "Criptografia pós-quântica (PQC)", verso: "Padrões do NIST de 2024 (ML-KEM, ML-DSA, SLH-DSA) que resistem a computadores quânticos, até onde se sabe." },
+  { frente: "Colhe agora, decifra depois", verso: "Gravar o tráfego cifrado hoje para decifrar quando a quebra existir." },
+  { frente: "O alerta de dezembro de 2026", verso: "NSA pediu troca imediata após descobertas de empresas de IA; o CEO da Cloudflare disse para assumir RSA e curvas elípticas como afetados." },
+  { frente: "15 de março de 2027", verso: "O Chrome deixa de confiar em certificados de autoridades com chave ECDSA P-256." },
+]} />
+
+## Resumindo
+
+- RSA e curvas elípticas estão em **quase tudo**, e estão **de saída**.
+- O risco era quântico e distante; em dezembro de 2026, **descobertas feitas com IA** trouxeram a troca para **2027**.
+- O CEO da Cloudflare: **assuma que tudo que usa RSA ou curva elíptica está afetado**. O governo: não é ameaça imediata e generalizada, mas acelere.
+- Faça o **inventário**, **atualize** (TLS, OpenSSH, certificados), ganhe **agilidade** e priorize **dados que duram**.
+- Sem pânico, mas **com pressa**.

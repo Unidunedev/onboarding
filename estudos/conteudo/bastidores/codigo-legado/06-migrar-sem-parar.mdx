@@ -1,0 +1,157 @@
+<Aquecimento perguntas={[
+  { p: "Qual dívida técnica pagar primeiro?", r: "A que dói e fica no caminho por onde a equipe passa com frequência." },
+  { p: "No versionamento semântico, o que indica a mudança do número MAIOR?", r: "Que algo pode quebrar: é hora de ler o changelog com calma." },
+  { p: "Para que servem o Dependabot e o Renovate?", r: "Abrem PRs automáticos de atualização de dependências, para o CI testar." },
+]} />
+
+Às vezes melhorar aos poucos não basta: o sistema precisa sair de um banco para outro, de um framework morto para um vivo, de um monolito antigo para algo novo. A tentação é a reescrita gigante. O caminho profissional é **trocar o motor com o carro andando**.
+
+<Chute pergunta="Para migrar um sistema, o certo é construir o novo inteiro, testar bastante e, num fim de semana, desligar o velho e ligar o novo?">
+
+Esse é o famoso *big bang*, e é o jeito mais arriscado de migrar. Se algo der errado na segunda de manhã, está tudo errado ao mesmo tempo, e voltar é difícil. O jeito seguro é migrar **uma parte por vez**, com as duas versões convivendo, sempre com um **caminho de volta**.
+
+</Chute>
+
+## A figueira-estranguladora
+
+O nome vem de uma árvore das florestas tropicais. A figueira-estranguladora nasce em cima de outra árvore, desce raízes até o chão e vai crescendo em volta dela. Depois de anos, a árvore antiga morre por dentro, e a figueira fica de pé sozinha, no mesmo lugar.
+
+Martin Fowler usou essa imagem para descrever a migração mais segura que existe:
+
+<Passos itens={[
+  { icone: "🚪", titulo: "1. Ponha um porteiro", texto: "um proxy ou roteador na frente do sistema velho" },
+  { icone: "🌱", titulo: "2. Faça uma parte nova", texto: "só uma rota, uma tela, um relatório" },
+  { icone: "↪️", titulo: "3. Desvie só essa parte", texto: "o porteiro manda aquela rota para o novo" },
+  { icone: "🔁", titulo: "4. Repita", texto: "parte por parte, por meses" },
+  { icone: "🪦", titulo: "5. Desligue o velho", texto: "quando não sobrar nada passando por ele" },
+]} />
+
+```texto
+                     ┌──> /relatorios  -> SISTEMA NOVO
+cliente -> porteiro ─┤
+                     └──> todo o resto  -> sistema velho
+```
+
+Cada passo é pequeno, dá para testar com usuário real e, se der errado, o porteiro volta a mandar tudo para o velho em segundos.
+
+<Nota tipo="analogia" titulo="Pensa assim: reformar a cafeteria sem fechar">
+
+Você não fecha a cafeteria por três meses para reformar. Reforma o balcão numa semana, enquanto os clientes são atendidos pela janela. Depois a cozinha, num domingo. Depois o salão, uma parte por vez, com uma divisória. Em nenhum momento a casa deixa de vender café.
+
+</Nota>
+
+## Feature flag: o interruptor
+
+Uma **feature flag** é um `if` controlado de fora do código (por um painel ou uma configuração), que liga ou desliga um caminho sem precisar de deploy:
+
+```javascript-exemplo
+if (flags.ativa("calculo-novo-de-frete", usuario)) {
+  return freteNovo(pedido);
+}
+return freteAntigo(pedido);
+```
+
+Com ela, você faz a migração por etapas de gente:
+
+1. Liga só para a equipe interna.
+2. Depois para 5% dos clientes. Olha os erros e os números.
+3. Depois 25%, 50%, 100%.
+4. Deu ruim em qualquer etapa? **Desliga a flag.** Sem deploy, sem madrugada.
+
+<Nota tipo="cuidado" titulo="Flag também é dívida">
+
+Toda flag que fica para sempre vira um `if` a mais para todo mundo entender. Quando a migração termina, apague a flag e o caminho velho. Muitas equipes colocam uma data de validade em cada flag já na criação.
+
+</Nota>
+
+## Rodar em paralelo
+
+Para cálculos críticos (preço, imposto, saldo), dá para rodar o novo **junto** com o velho, sem o cliente ver o resultado do novo. Você compara os dois e registra as diferenças:
+
+```javascript-exemplo
+const antigo = freteAntigo(pedido);
+const novo = freteNovo(pedido);
+if (Math.abs(antigo - novo) > 0.01) {
+  log.aviso("frete divergente", { pedidoId: pedido.id, antigo, novo });
+}
+return antigo; // o cliente ainda recebe o resultado do sistema velho
+```
+
+Depois de algumas semanas sem diferença (ou com todas as diferenças explicadas), você troca com confiança. É o teste de caracterização usando os dados reais de produção.
+
+## E o banco de dados?
+
+O banco é a parte mais difícil, porque dado não tem "voltar versão" fácil. O padrão mais seguro é **expandir e contrair**:
+
+| Etapa | O que acontece |
+| --- | --- |
+| **Expandir** | cria a coluna ou tabela nova, sem apagar a velha |
+| **Escrever nas duas** | o código grava no velho e no novo |
+| **Copiar o passado** | um script copia os dados antigos para o novo formato |
+| **Ler do novo** | o código passa a ler do novo (com flag) |
+| **Contrair** | só no fim, quando nada mais usa, apaga o velho |
+
+Em qualquer etapa antes da última, voltar é só mudar o código de novo. O dado continua lá.
+
+## Planeje a volta antes da ida
+
+Antes de cada etapa, responda por escrito: **"se der errado, como eu volto, e em quanto tempo?"**. Se a resposta for "não dá para voltar", a etapa é grande demais. Divida até ter volta.
+
+<Explique pergunta="Por que a figueira-estranguladora é mais segura que a migração big bang?">
+
+Porque cada parte migrada é pequena, vai para usuários reais logo e pode ser desviada de volta para o sistema velho em segundos. Os problemas aparecem um de cada vez, quando ainda são pequenos. No big bang, todos os problemas aparecem ao mesmo tempo, no dia da troca, e voltar significa desfazer tudo.
+
+</Explique>
+
+<Tarefa titulo="Planeje uma migração">
+
+A cafeteria tem um sistema antigo de pedidos, em PHP, que faz quatro coisas: cardápio, pedidos, pagamentos e relatórios. A equipe quer migrar tudo para um serviço novo. Monte o plano:
+
+1. Em que ordem migrar as quatro partes? Por quê?
+2. Onde entra o porteiro?
+3. Para qual parte você usaria execução em paralelo?
+4. Qual é a volta de cada etapa?
+
+<Dica>
+
+Comece pelo que tem menos risco e ensina mais. Pagamento é o que mais dói se der errado.
+
+</Dica>
+
+<Resposta>
+
+Uma ordem possível: **relatórios** primeiro (só leem dados, risco baixo, ensinam como o dado está organizado), depois **cardápio** (pouca regra, muito acesso), depois **pedidos** e, por último, **pagamentos**. O porteiro fica na frente do sistema PHP, desviando rota por rota. **Pagamentos** é a parte para rodar em paralelo por semanas, comparando valores antes de trocar. A volta de cada etapa é o porteiro mandar aquela rota de novo para o PHP, que continua ligado até a última parte sair. Para o banco, expandir e contrair em cada mudança de tabela.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que faz o 'porteiro' na migração figueira-estranguladora?"
+  opcoes={["Bloqueia todos os usuários durante a migração", "Decide, rota por rota, se o pedido vai para o sistema novo ou para o velho", "Apaga o sistema velho"]}
+  correta={1}
+  explicacao="Ele permite desviar uma parte por vez para o novo e voltar para o velho rapidamente se der errado."
+/>
+
+<Quiz
+  pergunta="Na estratégia expandir e contrair, quando a coluna velha é apagada?"
+  opcoes={["Logo no começo", "Só no fim, quando nada mais usa a coluna velha", "Nunca"]}
+  correta={1}
+  explicacao="Apagar por último garante que, em qualquer etapa anterior, voltar é só mudar o código: o dado ainda está lá."
+/>
+
+<Cartoes itens={[
+  { frente: "Migração big bang", verso: "Trocar tudo de uma vez num dia: o jeito mais arriscado." },
+  { frente: "Figueira-estranguladora", verso: "Um porteiro na frente e o sistema novo assumindo parte por parte." },
+  { frente: "Feature flag", verso: "Um interruptor fora do código para ligar o caminho novo aos poucos e desligar sem deploy." },
+  { frente: "Rodar em paralelo", verso: "Calcular no novo e no velho, devolver o velho e registrar as diferenças." },
+  { frente: "Expandir e contrair", verso: "Criar o novo, escrever nos dois, copiar, ler do novo e só no fim apagar o velho." },
+]} />
+
+## Resumindo
+
+- Evite o **big bang**: migre **uma parte por vez**.
+- **Figueira-estranguladora**: um porteiro desvia rota por rota para o novo.
+- **Feature flags** ligam o novo aos poucos e desligam sem deploy (e depois são apagadas).
+- **Rodar em paralelo** compara novo e velho com dados reais antes de trocar.
+- No banco, **expandir e contrair**. E sempre: planeje a **volta** antes da ida.

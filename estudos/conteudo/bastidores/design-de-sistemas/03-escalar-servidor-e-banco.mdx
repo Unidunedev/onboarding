@@ -1,0 +1,167 @@
+<Aquecimento perguntas={[
+  { p: "Quantos segundos tem um dia, para conta de cabeça?", r: "Uns 100 mil (são 86.400)." },
+  { p: "Quanto maior que a média costuma ser o pico?", r: "De 3 a 5 vezes." },
+  { p: "Muita leitura e pouca escrita sugere o quê?", r: "Cache e réplicas de leitura." },
+]} />
+
+As contas disseram que um servidor não dá conta. E agora? Esta aula mostra os quatro movimentos básicos de escala: crescer a máquina, multiplicar as máquinas, copiar o banco e, por último, dividir o banco.
+
+<Chute pergunta="Para aguentar mais gente, é só colocar mais servidores iguais lado a lado?">
+
+Quase. Para funcionar, os servidores precisam ser **sem estado**: nenhum deles pode guardar na própria memória algo que os outros precisem (como a sessão do usuário). Se o servidor 1 guarda o seu carrinho e o próximo pedido cai no servidor 2, o carrinho sumiu. Antes de multiplicar, tire o estado de dentro dos servidores.
+
+</Chute>
+
+## Crescer para cima ou para os lados
+
+<Nota tipo="analogia" titulo="Pensa assim: um barista mais rápido ou mais baristas">
+
+Para atender mais clientes, você pode contratar um barista mais rápido e comprar uma máquina melhor (**escalar verticalmente**). Funciona, mas tem limite: não existe barista infinitamente rápido, e se ele faltar, ninguém toma café.
+
+Ou você contrata mais baristas, cada um com sua máquina (**escalar horizontalmente**). Não tem limite claro, e se um faltar, os outros seguram. Mas agora precisa organizar a fila entre eles.
+
+</Nota>
+
+| | Vertical (máquina maior) | Horizontal (mais máquinas) |
+| --- | --- | --- |
+| Como | mais CPU, memória e disco | mais servidores iguais |
+| Vantagem | simples, nada muda no código | quase sem limite, aguenta uma máquina cair |
+| Desvantagem | tem teto, e é um ponto único de falha | exige servidor sem estado e balanceador |
+
+Comece vertical: é mais simples e resolve muito. Vá para o horizontal quando a conta ou a necessidade de disponibilidade pedir.
+
+## Servidor sem estado
+
+Para escalar para os lados, nenhum servidor pode ser especial. O que costuma ficar preso na memória e precisa sair:
+
+| Estado | Para onde vai |
+| --- | --- |
+| Sessão do usuário | token (JWT) ou um armazenamento compartilhado como o Redis |
+| Arquivos enviados | armazenamento de objetos (S3, R2, Supabase Storage) |
+| Dados de cache | um cache compartilhado |
+| Tarefas pendentes | uma fila |
+
+Com isso, qualquer servidor pode atender qualquer pedido. E você pode ligar ou desligar servidores conforme o movimento.
+
+## O balanceador de carga
+
+Na frente dos servidores fica o **balanceador**, que distribui os pedidos:
+
+```texto
+                    ┌──> servidor 1
+usuários -> balanceador ──> servidor 2
+                    └──> servidor 3
+```
+
+Ele também faz uma coisa essencial: **verifica a saúde** de cada servidor (*health check*). Se o servidor 2 parar de responder, o balanceador para de mandar pedidos para ele. O usuário nem percebe.
+
+## O banco vira o gargalo
+
+Multiplicar servidores de aplicação é fácil. Mas todos eles falam com **o mesmo banco**, e é ele que costuma engasgar primeiro. O primeiro remédio são as **réplicas de leitura**:
+
+```texto
+servidores ──escrita──> banco principal
+     │                       │ copia as mudanças
+     └──leitura──> réplica 1, réplica 2
+```
+
+- Toda escrita vai para o principal.
+- As leituras se espalham pelas réplicas.
+- Se o principal cair, uma réplica pode ser promovida a principal.
+
+<Nota tipo="cuidado" titulo="A réplica chega um pouco atrasada">
+
+A cópia do principal para a réplica leva um tempo (normalmente milissegundos, às vezes segundos). Se o usuário acabou de editar o perfil e a tela seguinte lê de uma réplica atrasada, ele vê o dado antigo e acha que não salvou. Uma solução comum: logo depois de uma escrita, ler **daquele usuário** no principal por alguns segundos.
+
+</Nota>
+
+## Quando nem réplica resolve: partições
+
+Se o problema for **escrita demais** ou **dado demais** para uma máquina, a saída é dividir o banco em pedaços, cada um numa máquina. Isso se chama **particionamento** (ou *sharding*):
+
+```texto
+usuários com id terminado em 0-4 -> banco A
+usuários com id terminado em 5-9 -> banco B
+```
+
+Funciona, mas cobra caro:
+
+- Uma consulta que precisa de dados dos dois pedaços fica difícil (adeus JOIN simples).
+- Escolher mal a chave de divisão cria um pedaço lotado e outro vazio.
+- Rebalancear depois é trabalhoso.
+
+<Nota tipo="dica" titulo="A ordem de remédios">
+
+Antes de particionar: **índices** certos (trilha de SQL), **consultas** melhores, **cache** e **réplicas**. A maioria das empresas nunca precisa de sharding. Na entrevista, mostrar que você tentaria o mais simples primeiro conta pontos.
+
+</Nota>
+
+## Um desenho que evolui
+
+| Fase | Desenho |
+| --- | --- |
+| 1 mil usuários | um servidor com aplicação e banco juntos |
+| 100 mil | aplicação e banco em máquinas separadas, banco maior |
+| 1 milhão | vários servidores sem estado + balanceador + réplicas de leitura + cache |
+| 100 milhões | tudo acima + partições + vários data centers |
+
+Repare: cada fase só complica o que os números pedem.
+
+<Explique pergunta="Por que os servidores precisam ser sem estado para escalar horizontalmente?">
+
+Porque o balanceador pode mandar cada pedido de um mesmo usuário para um servidor diferente. Se a sessão, o carrinho ou um arquivo ficarem guardados na memória de um servidor específico, o próximo pedido, atendido por outro servidor, não vai encontrar. Tirando o estado para fora (token, Redis, armazenamento de objetos), qualquer servidor atende qualquer pedido, e dá para ligar e desligar servidores à vontade.
+
+</Explique>
+
+<Tarefa titulo="Escale o encurtador">
+
+Na aula anterior, o encurtador ficou com ~40 links criados e ~4.000 redirecionamentos por segundo (20 mil no pico). Desenhe a versão para esse tamanho:
+
+1. Quantos tipos de servidor existem e o que cada um faz?
+2. Onde entra o balanceador?
+3. O banco precisa de réplicas? De partição?
+4. O que acontece se um servidor de aplicação cair?
+
+<Dica>
+
+Separe o caminho de criar link (pouco) do caminho de abrir link (muito). E lembre que 3 TB em 5 anos cabem num banco.
+
+</Dica>
+
+<Resposta>
+
+Um desenho razoável: um **balanceador** na frente de **vários servidores de aplicação sem estado** (os mesmos servidores atendem criação e redirecionamento). Um **banco principal** recebe as ~40 escritas por segundo, sem problema. Para os 20 mil redirecionamentos no pico, **réplicas de leitura** e, principalmente, **cache** (próxima aula), porque o mesmo link é aberto várias vezes. **Partição não é necessária**: o volume de dados e de escrita cabe numa máquina. Se um servidor de aplicação cair, o *health check* do balanceador tira ele da roda e os outros seguram.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual é a principal desvantagem de escalar só verticalmente?"
+  opcoes={["Exige mudar muito o código", "Tem teto, e a máquina vira um ponto único de falha", "É sempre mais caro"]}
+  correta={1}
+  explicacao="Não existe máquina infinitamente grande, e se ela cair, cai tudo."
+/>
+
+<Quiz
+  pergunta="O usuário editou o perfil e a próxima tela mostrou o dado antigo. Qual é a causa provável?"
+  opcoes={["O balanceador está quebrado", "A leitura foi para uma réplica que ainda não recebeu a mudança", "O cache do navegador"]}
+  correta={1}
+  explicacao="A cópia para a réplica leva um tempo. Logo depois de escrever, ler do principal resolve."
+/>
+
+<Cartoes itens={[
+  { frente: "Escalar verticalmente", verso: "Máquina maior. Simples, mas tem teto e é ponto único de falha." },
+  { frente: "Escalar horizontalmente", verso: "Mais máquinas iguais, com balanceador. Exige servidor sem estado." },
+  { frente: "Health check", verso: "O balanceador verifica cada servidor e para de mandar pedidos para quem não responde." },
+  { frente: "Réplica de leitura", verso: "Cópia do banco principal que atende leituras. Pode chegar um pouco atrasada." },
+  { frente: "Particionamento (sharding)", verso: "Dividir o banco em pedaços em máquinas diferentes. Último remédio." },
+]} />
+
+## Resumindo
+
+- Comece **vertical**; vá para o **horizontal** quando os números pedirem.
+- Servidores precisam ser **sem estado** para multiplicar.
+- O **balanceador** distribui pedidos e tira da roda quem está doente.
+- O banco engasga primeiro: **réplicas de leitura** antes de **partições**.
+- Cada fase do desenho só complica o que a escala exige.

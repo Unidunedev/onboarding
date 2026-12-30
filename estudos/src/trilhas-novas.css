@@ -108,6 +108,47 @@
     linear-gradient(160deg, #241818 0%, #3a2524 55%, #4a3328 100%);
 }
 
+[data-trilha="redes"] {
+  --t-acento: #8cc4f0;
+  --t-tinta: #2a6a99;
+  --t-suave: #e3f0fb;
+  --t-hero:
+    radial-gradient(circle at 80% 10%, rgba(140, 196, 240, 0.2), transparent 45%),
+    linear-gradient(160deg, #151d26 0%, #22303d 55%, #4a3328 100%);
+}
+[data-trilha="concorrencia"] {
+  --t-acento: #c9a8f0;
+  --t-tinta: #6a3fa0;
+  --t-suave: #f0e8fb;
+  --t-hero:
+    radial-gradient(circle at 80% 10%, rgba(201, 168, 240, 0.2), transparent 45%),
+    linear-gradient(160deg, #1c1726 0%, #2b2339 55%, #4a3328 100%);
+}
+[data-trilha="legado"] {
+  --t-acento: #f2d66b;
+  --t-tinta: #8a6a1a;
+  --t-suave: #faf1d3;
+  --t-hero:
+    radial-gradient(circle at 80% 10%, rgba(242, 214, 107, 0.2), transparent 45%),
+    linear-gradient(160deg, #231d12 0%, #3a2e1c 55%, #4a3328 100%);
+}
+[data-trilha="design-de-sistemas"] {
+  --t-acento: #9db8f0;
+  --t-tinta: #2f5a9e;
+  --t-suave: #e5edfb;
+  --t-hero:
+    radial-gradient(circle at 80% 10%, rgba(157, 184, 240, 0.2), transparent 45%),
+    linear-gradient(160deg, #161c2a 0%, #232b3e 55%, #4a3328 100%);
+}
+[data-trilha="producao"] {
+  --t-acento: #f08f80;
+  --t-tinta: #a8382a;
+  --t-suave: #fbe4e0;
+  --t-hero:
+    radial-gradient(circle at 80% 10%, rgba(240, 143, 128, 0.2), transparent 45%),
+    linear-gradient(160deg, #241716 0%, #3a2321 55%, #4a3328 100%);
+}
+
 .alg-manivela {
   transform-origin: 60px 36px;
   animation: alg-girar 4s linear infinite;
@@ -314,6 +355,40 @@
 .cardapio-grade--larga,
 .em-breve--largo {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
+}
+
+/* As duas pastas da base lado a lado, e as outras disciplinas na largura das duas */
+@media (min-width: 761px) {
+  .cardapio-base {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.cardapio-base-mais {
+  grid-column: 1 / -1;
+  margin-top: -20px;
+}
+
+/* Card sozinho na última linha: estica para ocupar a linha inteira.
+   A grade mede a própria largura para saber quantas colunas tem. */
+.cardapio-grade {
+  container-type: inline-size;
+}
+@container (min-width: 696px) and (max-width: 1051px) {
+  .cardapio-grade:not(.cardapio-grade--larga):not(:has([data-trilha="produto"]))
+    > .cartao-trilha:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@container (min-width: 1052px) {
+  .cardapio-grade:not(.cardapio-grade--larga):not(:has([data-trilha="produto"]))
+    > .cartao-trilha:last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+}
+@container (min-width: 976px) {
+  .cardapio-grade--larga > .cartao-trilha:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 /* JavaScript (lata de cola), TypeScript (cola zero), Dart (smoothie) e Go (energético) */

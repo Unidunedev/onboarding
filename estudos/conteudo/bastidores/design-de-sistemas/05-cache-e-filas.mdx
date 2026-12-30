@@ -1,0 +1,161 @@
+<Aquecimento perguntas={[
+  { p: "Qual a diferença entre escalabilidade e elasticidade?", r: "Escalabilidade é aguentar mais carga com mais recursos; elasticidade é acrescentar e tirar recursos automaticamente com a demanda." },
+  { p: "Por que separar os health checks de 'vivo' e 'pronto'?", r: "Para uma dependência lenta não fazer o balanceador tirar todos os servidores da roda ao mesmo tempo." },
+  { p: "Por que evitar sessão grudada?", r: "Se o servidor cair o usuário perde a sessão, a carga fica desigual e desligar servidores fica difícil." },
+]} />
+
+Dois truques resolvem a maior parte dos problemas de escala do dia a dia: guardar perto o que se pede muito (**cache**) e anotar o que pode esperar para fazer depois (**fila**). Toda cafeteria cheia usa os dois.
+
+<Chute pergunta="Se o cache deixa tudo mais rápido, por que não colocar cache em tudo?">
+
+Porque cache mostra uma **cópia**, e cópia pode ficar velha. Preço, saldo, estoque: mostrar o valor de cinco minutos atrás pode gerar venda sem produto ou cobrança errada. Cache é ótimo para o que é muito lido, muda pouco e aguenta um pequeno atraso. Para o resto, ele vira fonte de bug.
+
+</Chute>
+
+## Cache: a vitrine de pão pronto
+
+<Nota tipo="analogia" titulo="Pensa assim: a vitrine">
+
+Ninguém assa um pão francês por pedido às 8 da manhã. A cozinha assa uma fornada e deixa na **vitrine**. O balconista pega da vitrine, rapidinho. Quando acaba, vai buscar mais na cozinha. E de tempos em tempos a vitrine é renovada, para o pão não ficar velho.
+
+A vitrine é o cache. A cozinha é o banco de dados.
+
+</Nota>
+
+O padrão mais comum é o **cache ao lado** (*cache-aside*):
+
+```javascript-exemplo
+async function buscarLink(codigo) {
+  const doCache = await cache.get(`link:${codigo}`);
+  if (doCache) return doCache;                     // acerto: rapidíssimo
+
+  const doBanco = await banco.buscarLink(codigo);  // erro de cache: vai ao banco
+  await cache.set(`link:${codigo}`, doBanco, { ttl: 3600 }); // guarda por 1 hora
+  return doBanco;
+}
+```
+
+- **Acerto** (*hit*): estava no cache, resposta em microssegundos a poucos milissegundos.
+- **Erro** (*miss*): não estava, busca no banco e guarda para a próxima.
+- **TTL** (*time to live*): quanto tempo a cópia vale antes de expirar.
+
+## Onde mora o cache
+
+| Lugar | Exemplo | Bom para |
+| --- | --- | --- |
+| No navegador ou app | cabeçalhos HTTP de cache | imagens, CSS, dados que mudam pouco |
+| Na borda (CDN) | Cloudflare, CloudFront | páginas e arquivos para o mundo inteiro |
+| Na aplicação | Redis, Memcached | resultados de consultas, sessões |
+| No banco | o próprio banco guarda páginas na memória | automático |
+
+Uma CDN coloca cópias em servidores espalhados pelo mundo. Quem está em Fortaleza recebe a imagem de um servidor no Brasil, não dos EUA: são uns 100 milissegundos a menos em cada pedido.
+
+## O problema difícil: invalidar
+
+Existe uma piada famosa entre programadores: as duas coisas mais difíceis da computação são **invalidar cache** e dar nome às coisas. A pergunta é: quando o dado muda no banco, como a cópia velha sai do cache?
+
+| Estratégia | Como funciona | Troca |
+| --- | --- | --- |
+| **TTL curto** | a cópia expira sozinha | simples, mas fica velha até expirar |
+| **Apagar na escrita** | ao salvar no banco, apaga a chave no cache | sempre fresco, mas exige lembrar em todo lugar que escreve |
+| **Versão na chave** | `perfil:42:v7`; mudou, vira `v8` | ótimo para arquivos (`app.3f9a.js`) |
+
+<Nota tipo="cuidado" titulo="A manada no cache vazio">
+
+Quando uma chave muito usada expira, mil pedidos chegam ao mesmo tempo, todos dão erro de cache e todos vão ao banco juntos. O banco engasga. Isso tem nome: **estouro da manada** (*thundering herd*). Soluções comuns: deixar só um pedido buscar enquanto os outros esperam, ou renovar a chave um pouco antes de expirar.
+
+</Nota>
+
+## Fila: a comanda na parede
+
+<Nota tipo="analogia" titulo="Pensa assim: a comanda">
+
+O caixa não fica parado esperando o barista terminar cada café. Ele anota a comanda, prende no varal e já atende o próximo. O barista pega as comandas na ordem, no ritmo dele. Se chegarem 50 pedidos de uma vez, as comandas acumulam no varal, mas ninguém é recusado e nada se perde.
+
+</Nota>
+
+Uma **fila** separa quem pede de quem faz:
+
+```texto
+API -> [ fila: e-mail, e-mail, nota fiscal, e-mail ] -> trabalhadores
+```
+
+- A API responde na hora: "pedido recebido".
+- **Trabalhadores** (*workers*) consomem a fila no seu ritmo.
+- Num pico, a fila cresce em vez de derrubar o sistema.
+- Se um trabalhador cair no meio, a mensagem volta para a fila e outro pega.
+
+Bom para fila: enviar e-mail, gerar PDF, processar imagem, notificar, integrar com sistema lento de outra empresa. Ruim para fila: o que o usuário precisa ver **na hora** (login, saldo na tela).
+
+## Pode chegar duas vezes
+
+Filas normalmente garantem entregar **pelo menos uma vez**. Isso quer dizer que, às vezes, a mesma mensagem chega **duas**. Se a tarefa for "cobrar o cartão", cobrar duas vezes é um desastre. Por isso o trabalho precisa ser **idempotente**: fazer duas vezes tem o mesmo efeito que fazer uma.
+
+```javascript-exemplo
+async function processarPagamento(msg) {
+  if (await banco.pagamentoJaProcessado(msg.idDoPedido)) return; // já fiz: ignora
+  await gateway.cobrar(msg.idDoPedido, msg.valor);
+  await banco.marcarComoProcessado(msg.idDoPedido);
+}
+```
+
+Na prática, os serviços de pagamento também aceitam uma **chave de idempotência**: você manda o mesmo identificador nas duas tentativas, e eles cobram uma vez só.
+
+<Explique pergunta="Por que uma fila ajuda o sistema a aguentar um pico, em vez de derrubá-lo?">
+
+Porque ela separa o ritmo de quem pede do ritmo de quem faz. No pico, os pedidos entram na fila e a API responde rápido, sem esperar o trabalho terminar. Os trabalhadores continuam processando no ritmo que aguentam, e a fila só cresce por um tempo. Sem a fila, cada pedido teria que ser feito na hora, e o excesso derrubaria o servidor.
+
+</Explique>
+
+<Tarefa titulo="Cache e fila no encurtador">
+
+Volte ao encurtador de links (40 criações e 20 mil aberturas por segundo no pico). Responda:
+
+1. O que você colocaria em cache e com qual TTL?
+2. Como invalidar quando um link é apagado?
+3. Você quer contar os cliques de cada link. Faria isso na hora do redirecionamento ou numa fila? Por quê?
+
+<Dica>
+
+Um link curto quase nunca muda depois de criado. Já a contagem de cliques não precisa estar certa no segundo exato.
+
+</Dica>
+
+<Resposta>
+
+1. Cache do par `código -> link original`, com **TTL longo** (um dia ou mais), porque o link quase nunca muda. Com cache em memória (Redis) e até na CDN, a maioria dos redirecionamentos nem chega ao banco.
+2. Ao apagar, **apagar a chave no cache** (e, se estiver na CDN, pedir para limpar aquele endereço).
+3. **Numa fila.** O redirecionamento precisa ser instantâneo; gravar no banco a cada clique, com 20 mil por segundo, sobrecarrega. O redirecionamento só publica "clique no abc123" na fila, e trabalhadores somam em lote. Se a contagem atrasar alguns segundos, ninguém se importa.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Para qual dado o cache é mais arriscado?"
+  opcoes={["A foto de perfil", "O saldo da conta bancária", "O texto da página Sobre"]}
+  correta={1}
+  explicacao="Saldo muda e precisa estar certo agora. Uma cópia velha pode causar erro grave."
+/>
+
+<Quiz
+  pergunta="O que significa uma tarefa ser idempotente?"
+  opcoes={["Ela é muito rápida", "Fazer duas vezes tem o mesmo efeito que fazer uma", "Ela nunca falha"]}
+  correta={1}
+  explicacao="Como filas podem entregar a mesma mensagem duas vezes, o trabalho precisa aguentar a repetição."
+/>
+
+<Cartoes itens={[
+  { frente: "Cache ao lado (cache-aside)", verso: "Procura no cache; se não tiver, busca no banco e guarda a cópia." },
+  { frente: "TTL", verso: "Quanto tempo a cópia do cache vale antes de expirar." },
+  { frente: "Estouro da manada", verso: "Uma chave popular expira e todos os pedidos vão ao banco ao mesmo tempo." },
+  { frente: "Para que serve a fila?", verso: "Separar quem pede de quem faz: a API responde na hora e o trabalho acontece no ritmo possível." },
+  { frente: "Entrega 'pelo menos uma vez'", verso: "A mensagem pode chegar repetida, então o trabalho precisa ser idempotente." },
+]} />
+
+## Resumindo
+
+- **Cache** guarda perto o que é muito lido e muda pouco: navegador, CDN, Redis.
+- O difícil é **invalidar**: TTL, apagar na escrita ou versão na chave.
+- **Fila** deixa a API responder rápido e aguentar picos.
+- Mensagens podem chegar **duas vezes**: o trabalho precisa ser **idempotente**.

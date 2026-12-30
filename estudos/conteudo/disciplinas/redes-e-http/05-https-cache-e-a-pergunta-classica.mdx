@@ -1,0 +1,168 @@
+<Aquecimento perguntas={[
+  { p: "Quais métodos HTTP são idempotentes?", r: "GET, PUT e DELETE (e HEAD). POST não é." },
+  { p: "Qual a diferença entre 401 e 403?", r: "401 é 'não sei quem você é'; 403 é 'sei quem você é, e você não pode'." },
+  { p: "Por que se diz que o HTTP é sem estado?", r: "Cada pedido chega sozinho; cookies ou tokens dizem quem é o usuário." },
+]} />
+
+Última aula da trilha. Três assuntos que fecham o quadro (o **HTTPS**, o **cache do HTTP** e o **CORS**) e, no fim, a resposta completa para a pergunta mais clássica de entrevista para júnior: *o que acontece quando você digita um endereço no navegador e aperta Enter?*
+
+<Chute pergunta="O cadeado do HTTPS quer dizer que o site é confiável?">
+
+Não. O cadeado garante duas coisas: que a conexão está **cifrada** (ninguém no caminho lê ou altera) e que você está falando com **o dono daquele domínio**. Ele não diz nada sobre a honestidade do dono. Um site de golpe pode ter cadeado perfeito, desde que o domínio seja dele. Por isso se olha o endereço, não só o cadeado.
+
+</Chute>
+
+## HTTPS: HTTP dentro de um envelope lacrado
+
+HTTPS é o HTTP de sempre, viajando dentro do **TLS**, um protocolo que cuida de três coisas:
+
+| Garantia | O que impede |
+| --- | --- |
+| **Confidencialidade** | alguém no Wi-Fi do café ler a sua senha |
+| **Integridade** | alguém no caminho alterar a resposta (injetar um anúncio, trocar um link) |
+| **Autenticidade** | você estar falando com um servidor falso fingindo ser o site |
+
+A autenticidade vem do **certificado**: um documento digital que diz "este domínio pertence a esta chave", assinado por uma **autoridade certificadora** em que o navegador confia (como a Let's Encrypt). O navegador confere a cadeia de assinaturas até chegar numa autoridade que ele conhece.
+
+<Passos itens={[
+  { icone: "👋", titulo: "Olá", texto: "o navegador diz quais versões e algoritmos aceita" },
+  { icone: "📜", titulo: "Certificado", texto: "o servidor manda o certificado e a sua parte da troca de chaves" },
+  { icone: "✅", titulo: "Confere", texto: "o navegador valida a cadeia, o nome e a validade" },
+  { icone: "🔐", titulo: "Chave da conversa", texto: "os dois calculam a mesma chave secreta, que nunca viajou" },
+]} />
+
+No TLS 1.3, tudo isso custa só **uma ida e volta**. E é nessa troca de chaves que acontece a transição para a criptografia pós-quântica que você viu na trilha de segurança: navegadores atuais já combinam uma curva elíptica com o ML-KEM na maioria das conexões.
+
+## O cache do HTTP: não pedir de novo
+
+O jeito mais rápido de fazer um pedido é **não fazer**. O servidor diz, nos cabeçalhos, o que pode ser guardado e por quanto tempo:
+
+```http
+Cache-Control: public, max-age=31536000, immutable
+```
+
+| Valor | Significa |
+| --- | --- |
+| `max-age=3600` | pode usar a cópia por uma hora sem perguntar |
+| `no-cache` | pode guardar, mas **pergunte** antes de usar |
+| `no-store` | não guarde de jeito nenhum (dados sensíveis) |
+| `private` | só o navegador do usuário guarda, não caches no caminho |
+| `public` | qualquer cache (incluindo CDN) pode guardar |
+
+Quando a cópia expira, o navegador não precisa baixar tudo de novo. Ele pergunta se mudou:
+
+```http
+GET /cardapio.json
+If-None-Match: "v42"
+
+HTTP/1.1 304 Not Modified
+```
+
+O `ETag` (`"v42"`) é uma etiqueta da versão. Se não mudou, o servidor responde **304** sem corpo, e o navegador usa o que já tem.
+
+<Nota tipo="dica" titulo="O truque dos arquivos com hash no nome">
+
+Ferramentas de build como o Vite geram arquivos como `app.3f9a1c.js`. Como o nome muda a cada versão, esses arquivos podem ter cache de um ano (`max-age=31536000, immutable`). O `index.html`, que aponta para eles, fica com `no-cache`. Resultado: o site carrega instantâneo e, ainda assim, a versão nova aparece na hora.
+
+</Nota>
+
+## CORS: o erro vermelho que todo mundo já viu
+
+```texto
+Access to fetch at 'https://api.cafe.com' from origin 'https://cafe.com'
+has been blocked by CORS policy
+```
+
+Por segurança, o navegador não deixa uma página de um **site** (origem) ler a resposta de outro site, a não ser que o outro **autorize**. A origem é o trio esquema + domínio + porta: `https://cafe.com` e `https://api.cafe.com` são origens diferentes.
+
+A autorização vem da API, num cabeçalho de resposta:
+
+```http
+Access-Control-Allow-Origin: https://cafe.com
+```
+
+Pontos que caem em entrevista (e no dia a dia):
+
+- O CORS é uma regra do **navegador**. O mesmo pedido feito pelo `curl` ou por outro servidor funciona normalmente.
+- Quem resolve é o **servidor** da API, liberando as origens certas. Não é o front.
+- Pedidos "não simples" (com JSON, com `Authorization`, com `PUT`/`DELETE`) fazem antes um pedido `OPTIONS`, o *preflight*, para perguntar se podem.
+- `Access-Control-Allow-Origin: *` libera geral: aceitável para dados públicos, nunca para uma API com login por cookie.
+
+## A pergunta clássica: o que acontece quando você digita a URL
+
+Juntando a trilha toda, para `https://cafedaesquina.com.br/cardapio`:
+
+<Passos itens={[
+  { icone: "🔎", titulo: "1. Entender", texto: "o navegador separa esquema (https), domínio e caminho" },
+  { icone: "📇", titulo: "2. DNS", texto: "cache ou resolvedor: o domínio vira IP" },
+  { icone: "🤝", titulo: "3. TCP", texto: "aperto de mão em três tempos com o IP, na porta 443 (ou QUIC, no HTTP/3)" },
+  { icone: "🔐", titulo: "4. TLS", texto: "certificado conferido, chave da conversa combinada" },
+  { icone: "📤", titulo: "5. HTTP", texto: "GET /cardapio com cabeçalhos e cookies" },
+  { icone: "⚙️", titulo: "6. Servidor", texto: "balanceador, aplicação, banco, cache: monta a resposta" },
+  { icone: "📥", titulo: "7. Resposta", texto: "200 com o HTML, e cabeçalhos de cache" },
+  { icone: "🎨", titulo: "8. Desenhar", texto: "o navegador lê o HTML, pede CSS, JS e imagens (vários pedidos) e desenha a tela" },
+]} />
+
+<Nota tipo="dica" titulo="Como responder bem">
+
+Comece pelo resumo em oito passos, como acima, e pergunte: "quer que eu aprofunde alguma parte?". Isso mostra que você tem o mapa inteiro e deixa a pessoa escolher onde cavar. Se ela escolher DNS, TCP, TLS ou cache, você tem uma aula de cada para contar.
+
+</Nota>
+
+<Explique pergunta="Por que um erro de CORS acontece no navegador, mas o mesmo pedido funciona pelo curl?">
+
+Porque o CORS é uma proteção do navegador, não do servidor nem da rede. O navegador impede que o JavaScript de uma origem leia respostas de outra origem que não autorizou, para que um site malicioso não use a sua sessão logada em outro site. O curl não tem essa regra e não executa código de páginas, então faz o pedido normalmente. A correção é a API liberar a origem certa no cabeçalho Access-Control-Allow-Origin.
+
+</Explique>
+
+<Tarefa titulo="Resolva os três problemas">
+
+1. O front em `https://app.cafe.com` chama `https://api.cafe.com/pedidos` e recebe erro de CORS. Onde se corrige e como?
+2. Depois de cada deploy, alguns usuários continuam vendo a versão antiga do site por horas. O que provavelmente está errado no cache?
+3. A página do extrato do cliente está sendo guardada pela CDN, e um cliente viu o extrato de outro. Que cabeçalho faltou?
+
+<Dica>
+
+Pense em quem autoriza o CORS, em qual arquivo não deveria ter cache longo e em qual valor de Cache-Control impede guardar dados pessoais.
+
+</Dica>
+
+<Resposta>
+
+1. **Na API**: responder com `Access-Control-Allow-Origin: https://app.cafe.com` (e tratar o `OPTIONS` do preflight, com os métodos e cabeçalhos permitidos). Nada a mudar no front.
+2. O **`index.html` com cache longo**. Ele deve ter `Cache-Control: no-cache`, para o navegador sempre conferir. Os arquivos com hash no nome é que ficam com cache de um ano.
+3. **`Cache-Control: private, no-store`** (ou ao menos `private`). Resposta com dados de um usuário nunca pode ficar num cache compartilhado.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que o cadeado do HTTPS garante?"
+  opcoes={["Que o site é honesto", "Que a conexão é cifrada e que você fala com o dono daquele domínio", "Que o site não tem vírus"]}
+  correta={1}
+  explicacao="Confidencialidade, integridade e autenticidade do domínio. Um site de golpe também pode ter cadeado."
+/>
+
+<Quiz
+  pergunta="O que significa a resposta 304 Not Modified?"
+  opcoes={["O recurso foi apagado", "O recurso não mudou desde a versão que você tem; use o cache", "Erro no servidor"]}
+  correta={1}
+  explicacao="O navegador perguntou com If-None-Match (o ETag) e o servidor confirmou que a cópia ainda vale, sem mandar o corpo de novo."
+/>
+
+<Cartoes itens={[
+  { frente: "As três garantias do TLS", verso: "Confidencialidade, integridade e autenticidade." },
+  { frente: "Certificado", verso: "Diz que um domínio pertence a uma chave, assinado por uma autoridade em que o navegador confia." },
+  { frente: "Cache-Control: no-store", verso: "Não guardar em cache de jeito nenhum. Para dados sensíveis." },
+  { frente: "ETag e 304", verso: "Etiqueta da versão; se não mudou, o servidor responde 304 sem corpo." },
+  { frente: "CORS", verso: "Regra do navegador: uma origem só lê respostas de outra se ela autorizar (Access-Control-Allow-Origin)." },
+  { frente: "Digitar a URL, em oito passos", verso: "Entender, DNS, TCP, TLS, HTTP, servidor, resposta e desenhar a página." },
+]} />
+
+## Resumindo
+
+- **HTTPS** = HTTP dentro do **TLS**: cifrado, íntegro e com o domínio autenticado pelo **certificado**.
+- **Cache do HTTP**: `Cache-Control`, `ETag` e `304` evitam baixar de novo; dados pessoais com `no-store`.
+- **CORS** é regra do navegador e se resolve **na API**.
+- A pergunta clássica: **entender, DNS, TCP, TLS, HTTP, servidor, resposta e desenhar**.

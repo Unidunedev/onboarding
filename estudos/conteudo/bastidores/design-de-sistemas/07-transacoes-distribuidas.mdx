@@ -1,0 +1,180 @@
+<Aquecimento perguntas={[
+  { p: "Por que toda chamada de rede precisa de timeout?", r: "Porque um serviço lento prende cada pedido e a lentidão se espalha." },
+  { p: "O que faz um disjuntor (circuit breaker) aberto?", r: "Para de chamar o serviço com problema e usa o plano B na hora." },
+  { p: "O que é uma tarefa idempotente?", r: "Uma tarefa em que fazer duas vezes tem o mesmo efeito que fazer uma." },
+]} />
+
+Num banco só, uma transação resolve tudo: `BEGIN`, várias mudanças, `COMMIT`, e as quatro garantias do ACID cuidam do resto. Quando a operação atravessa **vários serviços**, cada um com o seu banco, essa rede de segurança some. Esta aula é sobre o que colocar no lugar, e é um dos assuntos favoritos das entrevistas sênior.
+
+<Chute pergunta="O serviço de pedidos salva o pedido e depois manda uma mensagem 'pedido criado' para a fila. Se o servidor cair entre as duas coisas, o que acontece?">
+
+O pedido existe, mas ninguém ficou sabendo: o estoque não foi reservado, o pagamento não foi cobrado, o cliente fica esperando para sempre. E se a ordem for a contrária (manda a mensagem e depois salva), os outros serviços agem sobre um pedido que **não existe**. Esse é o problema da **escrita dupla**, e a resposta "é só fazer uma depois da outra" é exatamente o erro que a entrevista quer ver se você comete.
+
+</Chute>
+
+## Por que não dá para ter uma transação só
+
+<Nota tipo="analogia" titulo="Pensa assim: o pedido que passa por três lojas">
+
+Um cliente encomenda um bolo de aniversário: a confeitaria faz o bolo, a floricultura manda as flores e o motoboy entrega. São três negócios, cada um com o seu caixa. Não existe um "caixa único" que confirma as três coisas de uma vez. Se as flores acabarem, alguém precisa avisar a confeitaria para parar o bolo, ou devolver o dinheiro.
+
+</Nota>
+
+Cada serviço tem o próprio banco (é isso que dá independência a eles). E não existe `BEGIN` que abranja três bancos diferentes, a não ser com um protocolo especial.
+
+## A solução do livro: confirmação em duas fases
+
+O **2PC** (*two-phase commit*) usa um coordenador:
+
+```texto
+Fase 1: coordenador → todos: "vocês conseguem confirmar?"   (cada um prepara e trava)
+Fase 2: se todos disseram sim → "confirmem"; se algum disse não → "desfaçam"
+```
+
+Funciona no papel, mas no mundo real quase ninguém usa entre microsserviços:
+
+- Todos ficam **travados** esperando o mais lento.
+- Se o **coordenador cair** no meio, os participantes ficam presos, sem saber se confirmam ou desfazem.
+- Exige que todos os bancos e filas falem o mesmo protocolo.
+
+Diga isso na entrevista: mostra que você conhece o 2PC **e** sabe por que ele é evitado.
+
+## A saga: passos com desfazer
+
+Uma **saga** quebra a operação grande em **transações locais**, uma por serviço, cada uma com uma **compensação** (a ação que desfaz o efeito dela):
+
+| Passo | Serviço | Compensação |
+| --- | --- | --- |
+| 1. criar pedido (pendente) | pedidos | cancelar pedido |
+| 2. reservar estoque | estoque | liberar estoque |
+| 3. cobrar | pagamentos | estornar |
+| 4. confirmar pedido | pedidos | (último passo) |
+
+Se o passo 3 falhar, a saga roda as compensações **de trás para frente**: libera o estoque e cancela o pedido.
+
+<Nota tipo="cuidado" titulo="Compensar não é desfazer">
+
+O estorno não apaga a cobrança: ele cria uma operação contrária, e o cliente pode ver as duas no extrato. O e-mail enviado não volta. Por isso: deixe os passos **que não dá para compensar** (enviar e-mail, emitir nota fiscal) para o **fim**, quando o resto já deu certo.
+
+</Nota>
+
+## Orquestrada ou coreografada
+
+| | Orquestração | Coreografia |
+| --- | --- | --- |
+| Como | um **orquestrador** manda cada serviço fazer o seu passo | cada serviço **reage a eventos** dos outros e publica os seus |
+| Exemplo | "estoque, reserve" → "pagamento, cobre" | `PedidoCriado` → estoque reserva e publica `EstoqueReservado` → pagamento cobra |
+| Vantagem | o fluxo inteiro está num lugar só, fácil de ler | serviços bem independentes |
+| Desvantagem | o orquestrador vira peça central | o fluxo fica espalhado; difícil saber "onde está o pedido 812?" |
+
+Uma regra prática: com **poucos passos**, coreografia funciona bem. Com **muitos passos**, regras de negócio no meio e necessidade de acompanhar o estado, orquestração costuma ser mais fácil de manter (e há ferramentas feitas para isso, como Temporal e AWS Step Functions).
+
+## A caixa de saída (outbox): fim da escrita dupla
+
+Volte ao problema do começo: salvar o pedido **e** publicar a mensagem. O padrão **outbox** resolve com uma ideia simples: gravar a mensagem **no mesmo banco, na mesma transação**:
+
+```sql
+BEGIN;
+INSERT INTO pedidos (id, status, total) VALUES (812, 'pendente', 42.00);
+INSERT INTO outbox (id, tipo, conteudo)
+  VALUES (gen_random_uuid(), 'PedidoCriado', '{"pedido": 812, "total": 42.00}');
+COMMIT;
+```
+
+<Passos itens={[
+  { icone: "💾", titulo: "1. Grava junto", texto: "o dado e a mensagem, na mesma transação" },
+  { icone: "📤", titulo: "2. Publica", texto: "um processo separado lê a outbox e manda para a fila" },
+  { icone: "✅", titulo: "3. Marca", texto: "depois de publicada, marca como enviada" },
+  { icone: "🔁", titulo: "4. Repete se falhar", texto: "o que não foi marcado é publicado de novo" },
+]} />
+
+Como as duas gravações são atômicas, ou as duas existem ou nenhuma. Se o publicador cair, ele recomeça de onde parou. Em sistemas maiores, em vez de ler a tabela de tempos em tempos, usa-se **captura de mudanças** (*CDC*, como o Debezium), que lê o registro de mudanças do próprio banco.
+
+## Do outro lado: a caixa de entrada
+
+O publicador pode mandar a mesma mensagem **duas vezes** (caiu depois de publicar e antes de marcar). Quem recebe precisa aguentar isso. O par da outbox é a **inbox**: o consumidor guarda o id de cada mensagem já processada, na mesma transação do efeito, e ignora repetidas.
+
+```sql
+BEGIN;
+INSERT INTO mensagens_processadas (id) VALUES ('7c1e...');  -- falha se já existir (UNIQUE)
+UPDATE estoque SET reservado = reservado + 1 WHERE produto = 7;
+COMMIT;
+```
+
+<Nota tipo="curiosidade" titulo="'Exatamente uma vez' é quase sempre marketing">
+
+Entre sistemas distribuídos, garantir que uma mensagem é **entregue** exatamente uma vez é praticamente impossível. O que se faz é: entregar **pelo menos uma vez** (outbox com nova tentativa) e **processar** de forma idempotente (inbox). O efeito final é o de uma vez só. Na entrevista, falar "pelo menos uma vez + idempotência" mostra maturidade.
+
+</Nota>
+
+## Consistência eventual: explique para o negócio
+
+Com saga, existe um intervalo em que o sistema está "no meio do caminho": estoque reservado e pagamento pendente. Isso é **consistência eventual**: no fim, tudo fica certo, mas não no mesmo instante. Isso precisa aparecer no produto:
+
+- Status claros: "pedido recebido", "pagamento em análise", "confirmado".
+- Tempo limite para cada passo: reserva de estoque que expira em 15 minutos se o pagamento não vier.
+- Um painel para alguém ver e resolver as sagas presas.
+
+<Explique pergunta="Por que o padrão outbox resolve o problema da escrita dupla?">
+
+Porque ele troca duas gravações em sistemas diferentes (o banco e a fila), que podem falhar uma sem a outra, por duas gravações no mesmo banco, dentro da mesma transação, que são atômicas. O pedido e a mensagem passam a existir juntos ou não existir. Publicar na fila vira um trabalho separado, que pode ser repetido até dar certo, e o consumidor, sendo idempotente, aguenta receber a mesma mensagem mais de uma vez.
+
+</Explique>
+
+<Tarefa titulo="Desenhe a saga da assinatura">
+
+A cafeteria lança uma assinatura mensal de café em casa. Ao assinar: (1) o serviço de assinaturas cria a assinatura; (2) o serviço de pagamentos cobra o cartão; (3) o serviço de logística agenda a primeira entrega; (4) o serviço de notificações manda o e-mail de boas-vindas.
+
+1. Escolha orquestração ou coreografia e justifique.
+2. Liste a compensação de cada passo.
+3. Onde entra a outbox?
+4. O que fazer se a logística não tiver data disponível depois da cobrança?
+
+<Dica>
+
+O e-mail não tem compensação: em que posição ele deve ficar? E qual passo é o mais difícil de desfazer para o cliente?
+
+</Dica>
+
+<Resposta>
+
+1. **Orquestração**: são poucos passos, mas há regras de negócio (o que fazer sem data de entrega) e o suporte precisa ver "onde está" cada assinatura. Um orquestrador no serviço de assinaturas deixa o fluxo legível.
+2. Assinatura → **cancelar**; cobrança → **estornar**; entrega → **desagendar**; e-mail → **sem compensação**, por isso é o **último** passo.
+3. Em **cada serviço** que muda o próprio banco e precisa avisar o próximo (ou o orquestrador): grava o efeito e a mensagem na mesma transação. E cada consumidor com **inbox** para ignorar repetidas.
+4. Duas opções, decididas com o negócio: **compensar** (estornar e cancelar, avisando o cliente) ou **manter a assinatura** com status "aguardando data" e tentar agendar de novo por algumas horas. Melhor ainda: **conferir a disponibilidade antes de cobrar**, invertendo a ordem dos passos.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Por que o 2PC quase não é usado entre microsserviços?"
+  opcoes={["Porque é ilegal", "Porque trava todos esperando o mais lento e fica preso se o coordenador cair", "Porque só funciona com MongoDB"]}
+  correta={1}
+  explicacao="O 2PC acopla a disponibilidade de todos os participantes e tem um ponto de falha no coordenador."
+/>
+
+<Quiz
+  pergunta="O que o padrão outbox garante?"
+  opcoes={["Que a mensagem é entregue exatamente uma vez", "Que o dado e a mensagem são gravados juntos, na mesma transação", "Que não existe fila"]}
+  correta={1}
+  explicacao="A publicação vira um passo separado e repetível; a entrega fica 'pelo menos uma vez', e o consumidor precisa ser idempotente."
+/>
+
+<Cartoes itens={[
+  { frente: "Escrita dupla", verso: "Gravar no banco e publicar na fila como dois passos: um pode falhar sem o outro." },
+  { frente: "2PC (confirmação em duas fases)", verso: "Coordenador pergunta e depois confirma em todos. Trava e fica preso se o coordenador cair." },
+  { frente: "Saga", verso: "Transações locais em sequência, cada uma com uma compensação, rodadas de trás para frente se algo falhar." },
+  { frente: "Orquestração × coreografia", verso: "Um coordenador manda nos passos × cada serviço reage a eventos dos outros." },
+  { frente: "Outbox", verso: "A mensagem é gravada na mesma transação do dado; um processo separado publica." },
+  { frente: "Inbox", verso: "O consumidor guarda os ids já processados e ignora repetidos: idempotência." },
+]} />
+
+## Resumindo
+
+- Entre serviços, **não existe** um `BEGIN ... COMMIT` só.
+- O **2PC** existe, mas trava e é frágil: quase não se usa.
+- **Saga**: passos locais com **compensação**; deixe o que não se desfaz para o **fim**.
+- **Orquestração** para fluxos com regra e acompanhamento; **coreografia** para fluxos simples.
+- **Outbox** acaba com a escrita dupla; **inbox** deixa o consumidor idempotente.
+- Explique a **consistência eventual** para o negócio, com status e tempo limite.

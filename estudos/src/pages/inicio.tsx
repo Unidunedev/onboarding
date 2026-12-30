@@ -122,17 +122,25 @@ const grupoDe = (id: Trilha["grupo"]) => GRUPOS.find((g) => g.id === id)!;
 // Algoritmos fica fora da grade, centralizado logo abaixo, como o próximo passo depois da base.
 const TRILHA_EM_DESTAQUE = "algoritmos";
 
+// Na base, cada pasta mostra o seu primeiro item lado a lado; o resto das disciplinas
+// desce para uma linha inteira logo abaixo, em vez de esticar só a coluna da direita.
+const trilhasDoGrupo = (id: Trilha["grupo"]) =>
+  TRILHAS.filter((t) => t.grupo === id && t.id !== TRILHA_EM_DESTAQUE);
+
 function GrupoDoCardapio({
   grupo,
   concluidas,
   largo = false,
+  quantos,
 }: {
   grupo: (typeof GRUPOS)[number];
   concluidas: string[];
   /** Duas colunas largas, para o texto caber sem quebrar */
   largo?: boolean;
+  /** Mostra só os primeiros itens da pasta */
+  quantos?: number;
 }) {
-  const trilhas = TRILHAS.filter((t) => t.grupo === grupo.id && t.id !== TRILHA_EM_DESTAQUE);
+  const trilhas = trilhasDoGrupo(grupo.id).slice(0, quantos);
   if (trilhas.length === 0) return null;
   return (
     <div className="cardapio-grupo">
@@ -235,8 +243,17 @@ export function Inicio() {
         </ul>
         <div className="cardapio-base">
           {GRUPOS.filter((g) => g.id === "fundamentos" || g.id === "disciplinas").map((g) => (
-            <GrupoDoCardapio key={g.id} grupo={g} concluidas={concluidas} />
+            <GrupoDoCardapio key={g.id} grupo={g} concluidas={concluidas} quantos={1} />
           ))}
+          {trilhasDoGrupo("disciplinas").length > 1 && (
+            <div className="cardapio-base-mais cardapio-grade cardapio-grade--larga">
+              {trilhasDoGrupo("disciplinas")
+                .slice(1)
+                .map((t) => (
+                  <CartaoTrilha key={t.id} trilha={t} concluidas={concluidas} />
+                ))}
+            </div>
+          )}
         </div>
         {destaque && (
           <div className="cardapio-proximo-passo">

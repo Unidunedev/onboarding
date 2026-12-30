@@ -1,0 +1,155 @@
+<Aquecimento perguntas={[
+  { p: "Qual a diferença entre requisito funcional e não funcional?", r: "Funcional é o que o sistema faz. Não funcional é o quanto ele aguenta: escala, latência, disponibilidade, custo." },
+  { p: "Quanto tempo fora do ar por mês permite 99,9% de disponibilidade?", r: "Cerca de 43 minutos." },
+  { p: "Qual é o primeiro passo de uma entrevista de design de sistemas?", r: "Perguntar os requisitos." },
+]} />
+
+Antes de desenhar, quem projeta faz uma conta rápida de guardanapo: quantos pedidos por segundo? quanto espaço em um ano? cabe numa máquina? Essas contas não precisam ser exatas. Precisam dizer se o problema é de **um servidor** ou de **mil**.
+
+<Chute pergunta="Um app com 1 milhão de usuários por dia recebe quantos pedidos por segundo, mais ou menos? 1 milhão?">
+
+Muito menos. Um dia tem cerca de **86.400 segundos** (arredonde para **100 mil**). Se cada usuário fizer 10 pedidos por dia, são 10 milhões de pedidos ÷ 100 mil segundos = **uns 100 pedidos por segundo** em média. No horário de pico, talvez 3 a 5 vezes isso. É bastante, mas um servidor bem feito aguenta. A conta muda totalmente o desenho.
+
+</Chute>
+
+## Os números que valem decorar
+
+Você não precisa de calculadora. Precisa de algumas referências e de arredondar sem medo:
+
+| Referência | Valor para conta de cabeça |
+| --- | --- |
+| Segundos num dia | ~100 mil (86.400) |
+| Segundos num mês | ~2,5 milhões |
+| 1 mil, 1 milhão, 1 bilhão | 10³, 10⁶, 10⁹ |
+| 1 KB, 1 MB, 1 GB, 1 TB | 10³, 10⁶, 10⁹, 10¹² bytes |
+| Um caractere de texto simples | ~1 byte |
+| Uma mensagem de chat com dados | ~1 KB |
+| Uma foto de celular comprimida | ~200 KB a 2 MB |
+
+## Quanto tempo as coisas levam
+
+Ainda mais importante que tamanho é **tempo**. As ordens de grandeza (que mudam pouco com os anos) são:
+
+| Operação | Tempo aproximado |
+| --- | --- |
+| Ler da memória RAM | nanossegundos |
+| Ler de um SSD | dezenas a centenas de microssegundos |
+| Ida e volta dentro do mesmo data center | ~0,5 milissegundo |
+| Consulta simples num banco, na mesma rede | ~1 a 10 milissegundos |
+| Ida e volta entre São Paulo e os EUA | ~100 a 150 milissegundos |
+
+<Nota tipo="analogia" titulo="Pensa assim: o que está no balcão e o que está no depósito">
+
+Pegar um copo no balcão é instantâneo (memória). Buscar na prateleira dos fundos leva uns segundos (disco). Pedir para o fornecedor do outro lado da cidade leva horas (rede longa). Todo design bom tenta deixar no balcão o que mais se usa: é a ideia do cache, na aula 4.
+
+</Nota>
+
+## Passo a passo de uma estimativa
+
+Vamos estimar o chat da Unidunedev se ela crescesse para **1 milhão de usuários ativos por dia**.
+
+**1. Escrita (mensagens enviadas)**
+
+- Cada usuário manda, em média, 20 mensagens por dia.
+- 1 milhão × 20 = 20 milhões de mensagens por dia.
+- 20 milhões ÷ 100 mil segundos = **200 mensagens por segundo** em média.
+- Pico (5×): **~1.000 por segundo**.
+
+**2. Leitura (mensagens entregues)**
+
+- Cada mensagem é vista por umas 30 pessoas no canal.
+- 200 × 30 = **6.000 entregas por segundo** em média, 30 mil no pico.
+- Leitura é muito maior que escrita: isso pesa no desenho.
+
+**3. Armazenamento**
+
+- 20 milhões de mensagens × 1 KB = 20 GB por dia.
+- Por ano: 20 GB × 365 ≈ **7 TB** (sem contar imagens).
+- Com cópias de segurança (3 cópias), uns 20 TB.
+
+**4. Conclusão para o desenho**
+
+- 1.000 escritas por segundo no pico: um bom banco aguenta, mas já vale pensar em réplicas.
+- 30 mil entregas por segundo em tempo real: precisa de vários servidores de conexão.
+- 7 TB por ano: não é absurdo, mas o histórico antigo pode ir para um armazenamento mais barato.
+
+<Nota tipo="dica" titulo="Fale as contas em voz alta">
+
+Na entrevista, ninguém espera precisão. Esperam ver você **arredondar, explicar as suposições** ("vou assumir 20 mensagens por dia por pessoa") e **tirar uma conclusão** do número. Um número sem conclusão não ajuda. "200 por segundo, então um banco só aguenta a escrita" ajuda.
+
+</Nota>
+
+## Proporção leitura/escrita
+
+Quase todo sistema é muito mais lido que escrito:
+
+| Sistema | Leitura : escrita (aproximado) |
+| --- | --- |
+| Encurtador de links | 100 : 1 |
+| Rede social (feed) | 100 : 1 ou mais |
+| Chat | 10 a 50 : 1 |
+| Sistema de pagamentos | perto de 1 : 1, e cada escrita é crítica |
+
+Essa proporção sugere a solução: muita leitura pede **cache e réplicas de leitura**; muita escrita crítica pede **cuidado com consistência e filas**.
+
+<Explique pergunta="Por que dividir pedidos por dia por 100 mil é uma boa aproximação para chegar em pedidos por segundo?">
+
+Porque um dia tem 86.400 segundos, e arredondar para 100 mil deixa a conta fácil de fazer de cabeça, com um erro pequeno (uns 15%). Em estimativas de design de sistemas, o que importa é a ordem de grandeza: saber se são 10, 1.000 ou 100 mil pedidos por segundo. Um erro de 15% não muda essa conclusão.
+
+</Explique>
+
+<Tarefa titulo="Estime o encurtador de links">
+
+O encurtador recebe **100 milhões de links novos por mês**, e cada link é aberto, em média, **100 vezes**. Cada registro (código curto, link original, data) ocupa uns **500 bytes**. Estime:
+
+1. Links criados por segundo.
+2. Redirecionamentos por segundo.
+3. Armazenamento em 5 anos.
+4. Uma conclusão para o desenho.
+
+<Dica>
+
+Um mês tem uns 2,5 milhões de segundos. E 5 anos são 60 meses.
+
+</Dica>
+
+<Resposta>
+
+1. 100 milhões ÷ 2,5 milhões de segundos = **~40 links criados por segundo**.
+2. 40 × 100 = **~4.000 redirecionamentos por segundo** (no pico, uns 20 mil).
+3. 100 milhões × 60 meses = 6 bilhões de links × 500 bytes = 3 × 10¹² bytes = **~3 TB**.
+4. A escrita é pequena (um banco só dá conta). A leitura é 100 vezes maior e precisa ser rápida: o caminho é **cache na frente do banco** e réplicas de leitura. 3 TB em 5 anos cabem tranquilamente num banco bem configurado.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Um sistema tem 5 milhões de pedidos por dia. Quantos por segundo, mais ou menos?"
+  opcoes={["5 milhões", "Uns 50", "Uns 5"]}
+  correta={1}
+  explicacao="5 milhões ÷ 100 mil segundos ≈ 50 pedidos por segundo em média."
+/>
+
+<Quiz
+  pergunta="O que costuma levar mais tempo?"
+  opcoes={["Ler da memória RAM", "Uma ida e volta entre São Paulo e os EUA", "Ler de um SSD"]}
+  correta={1}
+  explicacao="Uma viagem longa pela rede leva perto de 100 milissegundos, milhares de vezes mais que ler da memória."
+/>
+
+<Cartoes itens={[
+  { frente: "Segundos num dia (para conta de cabeça)", verso: "~100 mil (são 86.400)." },
+  { frente: "Pico, em relação à média", verso: "Assuma de 3 a 5 vezes a média." },
+  { frente: "Uma mensagem de chat", verso: "~1 KB, contando os dados que vêm junto." },
+  { frente: "Muita leitura e pouca escrita pede...", verso: "Cache e réplicas de leitura." },
+  { frente: "Para que serve a estimativa?", verso: "Saber a ordem de grandeza e tirar uma conclusão para o desenho." },
+]} />
+
+## Resumindo
+
+- Faça as contas **antes** de desenhar: pedidos por segundo, pico e armazenamento.
+- Arredonde sem medo: um dia tem **~100 mil segundos**.
+- Conheça a ordem de grandeza dos **tempos**: memória, disco, rede.
+- Ache a **proporção leitura/escrita**: ela sugere a solução.
+- Toda conta termina numa **conclusão** para o desenho.

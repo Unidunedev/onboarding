@@ -1,0 +1,153 @@
+<Aquecimento perguntas={[
+  { p: "O que diz a regra 3-2-1 de backup?", r: "3 cópias, em 2 tipos de lugar, com 1 fora (outra conta ou região)." },
+  { p: "Qual a diferença entre RPO e RTO?", r: "RPO é quanto dado dá para perder; RTO é quanto tempo dá para ficar fora do ar." },
+  { p: "Quando um backup passa a existir de verdade?", r: "Depois que alguém já restaurou a partir dele." },
+]} />
+
+Se o primeiro aviso de que o sistema caiu é um cliente reclamando no Instagram, você está voando às cegas. Esta aula é sobre os olhos e os ouvidos da produção: **logs**, **métricas** e **alertas**. Juntos, eles têm um nome: **observabilidade**.
+
+<Chute pergunta="Quanto mais alertas, mais seguro o sistema, certo?">
+
+Errado. Alerta demais é tão ruim quanto nenhum: a equipe se acostuma a ignorar, como o alarme de fumaça que toca a cada torrada e alguém tira a pilha. Um bom alerta é **raro, importante e acionável**: quando ele toca, alguém precisa fazer algo agora.
+
+</Chute>
+
+## Os três pilares
+
+<Nota tipo="analogia" titulo="Pensa assim: a cozinha olhada de três jeitos">
+
+- **Logs** são o caderno de ocorrências: "10h32, mesa 4 devolveu o bolo, estava frio".
+- **Métricas** são o placar na parede: cafés por hora, tempo médio de espera, bolos devolvidos no dia.
+- **Rastros** (*traces*) são seguir uma comanda inteira: do caixa à cozinha, ao forno, ao balcão, com o tempo de cada etapa.
+
+</Nota>
+
+| | Responde | Exemplo |
+| --- | --- | --- |
+| **Log** | o que aconteceu, com detalhe? | "pagamento recusado do pedido 812: cartão expirado" |
+| **Métrica** | como está o todo, ao longo do tempo? | 2% de erros nos últimos 5 minutos |
+| **Rastro** | onde o tempo foi gasto numa requisição? | 900 ms no serviço de frete, 40 ms no banco |
+
+## Logs que ajudam
+
+Um log útil tem **estrutura**: em vez de uma frase solta, campos que dá para buscar e filtrar.
+
+```javascript-exemplo
+// Ruim: difícil de buscar, sem contexto
+console.log("erro no pagamento");
+
+// Bom: estruturado, com contexto
+log.erro("pagamento_recusado", {
+  pedidoId: pedido.id,
+  motivo: resposta.codigo,
+  valor: pedido.total,
+  idDaRequisicao: req.id,
+});
+```
+
+O `idDaRequisicao` é o fio que costura tudo: com ele, você acha todos os logs de um mesmo pedido, em todos os serviços.
+
+<Nota tipo="cuidado" titulo="O que nunca vai para o log">
+
+Senhas, tokens, números de cartão, documentos e qualquer dado pessoal que não seja necessário. Logs são lidos por muita gente e guardados por muito tempo, muitas vezes em serviços de terceiros. Vazar dado pelo log é um dos vazamentos mais comuns, e entra na LGPD do mesmo jeito.
+
+</Nota>
+
+## As métricas que importam
+
+Para quase qualquer serviço, quatro números contam a maior parte da história. O livro de SRE do Google os chama de **quatro sinais de ouro**:
+
+<Passos itens={[
+  { icone: "⏱️", titulo: "Latência", texto: "quanto tempo as respostas levam" },
+  { icone: "📈", titulo: "Tráfego", texto: "quantos pedidos por segundo" },
+  { icone: "❌", titulo: "Erros", texto: "que porcentagem falha" },
+  { icone: "🔋", titulo: "Saturação", texto: "o quão cheio está (CPU, memória, conexões)" },
+]} />
+
+<Nota tipo="dica" titulo="Média engana, use percentis">
+
+Se 99 pessoas esperam 100 ms e uma espera 10 segundos, a média é ~200 ms e parece tudo bem. Mas uma pessoa em cada cem está tendo uma experiência horrível. Por isso se mede o **p95** e o **p99**: o tempo abaixo do qual estão 95% e 99% das respostas. "O p99 está em 2 segundos" é muito mais honesto que "a média está em 200 ms".
+
+</Nota>
+
+## Alertas que valem acordar alguém
+
+Antes de criar um alerta, pergunte:
+
+- **É urgente?** Se pode esperar até amanhã, vira um aviso no painel, não um alerta.
+- **É acionável?** Quem receber sabe o que fazer? Se não, escreva o runbook antes.
+- **Mede o que o usuário sente?** Alerte por "5% dos pagamentos falhando", não por "CPU em 80%". CPU alta com usuário feliz não é emergência.
+
+| Alerta ruim | Alerta bom |
+| --- | --- |
+| CPU acima de 70% | taxa de erro acima de 2% por 5 minutos |
+| um erro qualquer apareceu no log | p99 do checkout acima de 3 s por 10 minutos |
+| disco acima de 50% | disco vai encher em menos de 24 horas, no ritmo atual |
+
+## SLO: o combinado
+
+Um **SLO** (objetivo de nível de serviço) é o combinado sobre o que é "bom o bastante". Por exemplo: "99,5% das requisições do checkout respondem com sucesso em menos de 1 segundo, medido em 30 dias".
+
+Daí sai uma ideia poderosa: o **orçamento de erro**. Se o objetivo é 99,5%, você tem 0,5% para errar. Sobrou orçamento? Dá para lançar novidade com mais coragem. Gastou tudo? Hora de parar as features e cuidar da estabilidade. Vira uma conversa objetiva entre quem quer lançar e quem quer estabilidade.
+
+<Explique pergunta="Por que alertar pela taxa de erros que o usuário sente é melhor do que alertar pelo uso de CPU?">
+
+Porque o que importa é o que o usuário vive. A CPU pode estar alta e tudo funcionando bem, e então o alerta acorda alguém à toa e ensina a equipe a ignorar alertas. E a CPU pode estar baixa enquanto os pagamentos falham por outro motivo, e o alerta não toca. Medindo erros e lentidão do ponto de vista de quem usa, o alerta toca quando há um problema real, e só então.
+
+</Explique>
+
+<Tarefa titulo="Monte o painel do checkout">
+
+Você cuida do checkout de uma loja. Defina:
+
+1. Quais logs o checkout deve gravar (e o que nunca gravar).
+2. As quatro métricas de ouro do checkout.
+3. Um SLO para o checkout.
+4. Dois alertas bons e um "alerta" que deveria ser só um aviso no painel.
+
+<Dica>
+
+Pense no que você precisaria saber às 3 da manhã para descobrir por que as compras estão falhando.
+
+</Dica>
+
+<Resposta>
+
+1. **Logs**: início e fim de cada compra (com id do pedido e id da requisição), recusas de pagamento com o motivo, erros dos serviços chamados. **Nunca**: número do cartão, CVV, documentos, senha.
+2. **Métricas**: latência (p95 e p99) do checkout; compras por minuto; porcentagem de compras com erro; saturação (conexões com o banco e com o serviço de pagamento).
+3. **SLO**: 99,5% das tentativas de compra terminam sem erro do sistema em menos de 2 segundos, em 30 dias.
+4. **Alertas**: taxa de erro acima de 2% por 5 minutos; nenhuma compra concluída em 10 minutos durante o horário comercial (o sistema pode estar quebrado em silêncio). **Aviso no painel**: CPU dos servidores acima de 70%.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Por que usar o p99 em vez da média para medir latência?"
+  opcoes={["Porque é mais fácil de calcular", "Porque mostra a experiência dos usuários mais prejudicados, que a média esconde", "Porque o p99 é sempre menor"]}
+  correta={1}
+  explicacao="A média esconde os casos lentos. O p99 diz que 1 em cada 100 espera pelo menos aquele tempo."
+/>
+
+<Quiz
+  pergunta="Qual destes é um bom alerta?"
+  opcoes={["Apareceu um erro no log", "A taxa de erro do pagamento passou de 2% por 5 minutos", "A CPU passou de 50%"]}
+  correta={1}
+  explicacao="É urgente, acionável e mede o que o usuário sente."
+/>
+
+<Cartoes itens={[
+  { frente: "Os três pilares da observabilidade", verso: "Logs (o que aconteceu), métricas (o todo no tempo) e rastros (onde o tempo foi gasto)." },
+  { frente: "Log estruturado", verso: "Campos buscáveis (id do pedido, motivo, id da requisição), não frases soltas." },
+  { frente: "Os quatro sinais de ouro", verso: "Latência, tráfego, erros e saturação." },
+  { frente: "Bom alerta", verso: "Raro, urgente, acionável e medindo o que o usuário sente." },
+  { frente: "Orçamento de erro", verso: "O quanto o SLO deixa errar. Sobrou: lança. Acabou: estabiliza." },
+]} />
+
+## Resumindo
+
+- **Logs, métricas e rastros**: o que aconteceu, como está o todo e onde o tempo foi.
+- Logs **estruturados**, com **id da requisição**, e **sem dados sensíveis**.
+- Meça os **quatro sinais de ouro** e use **percentis**, não média.
+- Alerta bom é **raro, urgente e acionável**, medindo o que o usuário sente.
+- Um **SLO** e o **orçamento de erro** organizam a conversa entre lançar e estabilizar.
