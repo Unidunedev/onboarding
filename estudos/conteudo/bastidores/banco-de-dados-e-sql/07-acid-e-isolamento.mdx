@@ -1,0 +1,208 @@
+<Aquecimento perguntas={[
+  { p: "Para que serve um índice?", r: "Achar as linhas sem ler a tabela inteira: O(log n) em vez de O(n)." },
+  { p: "Qual a regra sem exceção do SQL dentro do código?", r: "Nunca juntar texto na consulta: sempre usar parâmetros." },
+  { p: "Para que servem BEGIN, COMMIT e ROLLBACK?", r: "Abrir uma transação, confirmar tudo ou desfazer tudo." },
+]} />
+
+Na aula de criar e mudar dados, você viu a transação como "tudo ou nada". Isso é só uma das quatro garantias que os bancos relacionais oferecem, conhecidas pela sigla **ACID**. E a quarta, o **isolamento**, esconde as perguntas mais traiçoeiras das entrevistas e os bugs mais caros de produção.
+
+<Chute pergunta="Se eu coloco a minha lógica dentro de uma transação, ela fica protegida contra outras transações rodando ao mesmo tempo?">
+
+Só em parte. A transação garante que as **suas** mudanças entram todas ou nenhuma. Mas, no nível de isolamento padrão da maioria dos bancos, duas transações ao mesmo tempo podem ler o mesmo valor e tomar decisões em cima dele, cada uma sem saber da outra. "Estar numa transação" não é o mesmo que "estar sozinho no banco".
+
+</Chute>
+
+## ACID, letra por letra
+
+<Nota tipo="analogia" titulo="Pensa assim: o fechamento do caixa">
+
+Fechar o caixa da cafeteria tem quatro regras: ou se registra a venda inteira ou nada (**A**); as contas sempre batem, nunca sai mais dinheiro do que entrou (**C**); dois caixas trabalhando ao mesmo tempo não atrapalham a conta um do outro (**I**); e, uma vez anotado no livro, nem um apagão apaga (**D**).
+
+</Nota>
+
+| Letra | Garantia | Na prática |
+| --- | --- | --- |
+| **A**tomicidade | tudo ou nada | se a transação falha no meio, nada do que ela fez fica |
+| **C**onsistência | as regras do banco sempre valem | restrições (chave estrangeira, `UNIQUE`, `CHECK`) nunca ficam violadas no fim |
+| **I**solamento | transações ao mesmo tempo não se atrapalham (até certo ponto) | o quanto uma vê da outra depende do **nível** escolhido |
+| **D**urabilidade | confirmado é para sempre | depois do `COMMIT`, nem uma queda de energia apaga |
+
+<Nota tipo="dica" titulo="A consistência depende de você também">
+
+O banco só garante as regras que você **declarou**. Se "o estoque nunca fica negativo" não virou um `CHECK (estoque >= 0)`, o banco não tem como impedir. Regra de negócio importante vira restrição no banco, não só `if` no código.
+
+```sql
+ALTER TABLE produtos ADD CONSTRAINT estoque_nao_negativo CHECK (estoque >= 0);
+ALTER TABLE cupons ADD CONSTRAINT codigo_unico UNIQUE (codigo);
+```
+
+</Nota>
+
+## O que pode dar errado sem isolamento total
+
+Quando várias transações rodam juntas, aparecem quatro anomalias clássicas:
+
+| Anomalia | O que acontece |
+| --- | --- |
+| **Leitura suja** | você lê algo que outra transação escreveu e ainda não confirmou (e que pode ser desfeito) |
+| **Leitura não repetível** | você lê a mesma linha duas vezes na mesma transação e ela mudou no meio |
+| **Leitura fantasma** | você repete a mesma consulta e aparecem (ou somem) linhas novas |
+| **Atualização perdida** | duas transações leem, calculam e gravam; a gravação de uma apaga a da outra |
+
+## Os níveis de isolamento
+
+O padrão SQL define quatro níveis. Quanto mais alto, menos anomalias, e mais espera ou conflito entre transações:
+
+| Nível | Leitura suja | Não repetível | Fantasma |
+| --- | --- | --- | --- |
+| Read Uncommitted | pode | pode | pode |
+| **Read Committed** | não | pode | pode |
+| **Repeatable Read** | não | não | pode (no padrão) |
+| **Serializable** | não | não | não |
+
+Os padrões de cada banco:
+
+- **PostgreSQL**: `READ COMMITTED`. O Postgres nem permite leitura suja: pedir `READ UNCOMMITTED` funciona como `READ COMMITTED`. E o `REPEATABLE READ` dele também impede fantasmas.
+- **MySQL (InnoDB)**: `REPEATABLE READ`.
+- **SQL Server e Oracle**: `READ COMMITTED`.
+
+<Nota tipo="cuidado" titulo="Serializable não é de graça">
+
+No `SERIALIZABLE`, o banco garante que o resultado é o mesmo que se as transações tivessem rodado **uma de cada vez**. Para isso, ele às vezes **cancela** uma transação com um erro de serialização, e o seu código precisa **tentar de novo**. É ótimo para operações críticas, desde que o código saiba repetir.
+
+</Nota>
+
+## A atualização perdida, na prática
+
+O bug mais comum do mundo real, mesmo em `READ COMMITTED`:
+
+```texto
+Transação A                         Transação B
+SELECT saldo → 100
+                                    SELECT saldo → 100
+UPDATE saldo = 100 - 30 (70)
+COMMIT
+                                    UPDATE saldo = 100 - 50 (50)
+                                    COMMIT
+Resultado: 50. Deveria ser 20. O débito de 30 sumiu.
+```
+
+Quatro jeitos de resolver, do mais simples ao mais pesado:
+
+**1. Deixe o banco calcular** (o melhor, quando dá):
+
+```sql
+UPDATE contas SET saldo = saldo - 30 WHERE id = 7 AND saldo >= 30;
+```
+
+**2. Trave a linha ao ler** (bloqueio pessimista):
+
+```sql
+BEGIN;
+SELECT saldo FROM contas WHERE id = 7 FOR UPDATE;  -- outras transações esperam
+UPDATE contas SET saldo = 70 WHERE id = 7;
+COMMIT;
+```
+
+**3. Versão na linha** (bloqueio otimista, visto na trilha A brigada de cozinha): grave só se a versão for a que você leu, e avise se mudou.
+
+**4. Suba o isolamento** para `SERIALIZABLE` e tente de novo quando o banco cancelar.
+
+## Transações no código
+
+```python-exemplo
+# Python com psycopg: o bloco 'with' faz COMMIT no fim, ou ROLLBACK se der erro
+with conexao.transaction():
+    cursor.execute(
+        "UPDATE contas SET saldo = saldo - %s WHERE id = %s AND saldo >= %s",
+        (valor, origem, valor),
+    )
+    if cursor.rowcount == 0:
+        raise SaldoInsuficiente()
+    cursor.execute("UPDATE contas SET saldo = saldo + %s WHERE id = %s", (valor, destino))
+```
+
+Regras práticas que caem em entrevista e salvam em produção:
+
+- **Transação curta.** Nada de chamada de API, e-mail ou espera do usuário dentro dela.
+- **Efeito externo depois do `COMMIT`.** Se a transação for desfeita, o e-mail não pode ter saído.
+- **Mesma ordem ao atualizar várias linhas**, para evitar deadlock (a trilha de concorrência explica).
+- **Prepare-se para repetir**: deadlock e erro de serialização se resolvem tentando de novo.
+
+<Explique pergunta="Por que colocar a lógica dentro de uma transação não impede, sozinho, a atualização perdida?">
+
+Porque, nos níveis de isolamento padrão (como o Read Committed), duas transações podem ler o mesmo valor ao mesmo tempo, calcular cada uma o seu resultado e gravar. A transação garante que as mudanças de cada uma entram inteiras, mas não impede que a segunda grave por cima da primeira. Para evitar, é preciso deixar o banco fazer o cálculo numa operação só, travar a linha na leitura (FOR UPDATE), usar uma versão na linha ou subir o isolamento.
+
+</Explique>
+
+<Tarefa titulo="A transferência entre contas">
+
+Escreva, em SQL, uma transferência de R$ 30 da conta 7 para a conta 9 que:
+
+1. Nunca deixe a conta 7 negativa.
+2. Não perca dinheiro se duas transferências rodarem ao mesmo tempo.
+3. Não fique pela metade se o servidor cair no meio.
+
+Depois, diga qual letra do ACID cuida de cada um dos três pontos.
+
+<Dica>
+
+Um `UPDATE` que confere o saldo na própria condição resolve o primeiro e o segundo ponto. A transação resolve o terceiro.
+
+</Dica>
+
+<Resposta>
+
+```sql
+BEGIN;
+
+UPDATE contas SET saldo = saldo - 30
+ WHERE id = 7 AND saldo >= 30;
+-- no código: se nenhuma linha foi alterada, ROLLBACK e "saldo insuficiente"
+
+UPDATE contas SET saldo = saldo + 30
+ WHERE id = 9;
+
+COMMIT;
+```
+
+E, como garantia extra, `CHECK (saldo >= 0)` na tabela.
+
+1. Saldo nunca negativo: a condição `saldo >= 30` e o `CHECK`, ou seja, **consistência**.
+2. Nada perdido com transferências simultâneas: o banco calcula `saldo - 30` sobre o valor atual, travando a linha durante o `UPDATE`, ou seja, **isolamento**.
+3. Nada pela metade: **atomicidade** (e, depois do `COMMIT`, **durabilidade**).
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual é o nível de isolamento padrão do PostgreSQL?"
+  opcoes={["Read Uncommitted", "Read Committed", "Serializable"]}
+  correta={1}
+  explicacao="Read Committed: você nunca lê dado não confirmado, mas leituras repetidas na mesma transação podem mudar."
+/>
+
+<Quiz
+  pergunta="O que o SELECT ... FOR UPDATE faz?"
+  opcoes={["Atualiza todas as linhas", "Trava as linhas lidas até o fim da transação, fazendo as outras esperarem", "Cria um índice"]}
+  correta={1}
+  explicacao="É o bloqueio pessimista: ninguém mais altera aquelas linhas até você confirmar ou desfazer."
+/>
+
+<Cartoes itens={[
+  { frente: "ACID", verso: "Atomicidade, Consistência, Isolamento e Durabilidade." },
+  { frente: "Leitura suja", verso: "Ler o que outra transação escreveu e ainda não confirmou." },
+  { frente: "Leitura fantasma", verso: "Repetir a consulta e aparecerem ou sumirem linhas." },
+  { frente: "Atualização perdida", verso: "Duas transações leem, calculam e gravam; uma apaga a gravação da outra." },
+  { frente: "Os quatro níveis de isolamento", verso: "Read Uncommitted, Read Committed, Repeatable Read e Serializable." },
+  { frente: "Como evitar a atualização perdida", verso: "O banco calcula (saldo = saldo - 30), FOR UPDATE, versão na linha ou Serializable." },
+]} />
+
+## Resumindo
+
+- **ACID**: tudo ou nada, regras sempre valem, transações isoladas e confirmado é para sempre.
+- **Consistência** depende das restrições que você declara (`CHECK`, `UNIQUE`, chaves).
+- **Isolamento** tem níveis: o padrão costuma ser **Read Committed**, que permite atualização perdida.
+- Contra ela: **o banco calcula**, `FOR UPDATE`, **versão** ou `SERIALIZABLE` com nova tentativa.
+- Transação **curta**, efeito externo **depois** do commit e código pronto para **repetir**.

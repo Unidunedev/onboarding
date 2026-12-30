@@ -24,13 +24,15 @@ export const METAS: Meta[] = [
     nome: "Base de aço",
     curto: "Base de aço",
     emoji: "🧱",
-    texto: "Lógica, fundamentos, algoritmos e Git, sem pular etapa.",
+    texto: "Lógica, fundamentos, algoritmos, redes, concorrência e Git, sem pular etapa.",
     porque:
       "A IA escreve rápido, mas é a base que te deixa saber se o que ela escreveu está certo.",
     cafe: [
       ["fundamentos", "Café coado"],
       ["logica", "Chocolate quente"],
       ["algoritmos", "Café moído na hora"],
+      ["redes", "Café no delivery"],
+      ["concorrencia", "Espresso duplo"],
       ["git", "Prato e talheres"],
     ],
   },
@@ -114,6 +116,7 @@ export const METAS: Meta[] = [
       ["carreira", "Virar chef"],
       ["linkedin", "A vitrine da fachada"],
       ["ingles", "O cardápio bilíngue"],
+      ["design-de-sistemas", "A hora do rush"],
     ],
   },
 ];

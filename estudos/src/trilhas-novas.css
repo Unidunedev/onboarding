@@ -108,6 +108,22 @@
     linear-gradient(160deg, #241818 0%, #3a2524 55%, #4a3328 100%);
 }
 
+[data-trilha="redes"] {
+  --t-acento: #8cc4f0;
+  --t-tinta: #2a6a99;
+  --t-suave: #e3f0fb;
+  --t-hero:
+    radial-gradient(circle at 80% 10%, rgba(140, 196, 240, 0.2), transparent 45%),
+    linear-gradient(160deg, #151d26 0%, #22303d 55%, #4a3328 100%);
+}
+[data-trilha="concorrencia"] {
+  --t-acento: #c9a8f0;
+  --t-tinta: #6a3fa0;
+  --t-suave: #f0e8fb;
+  --t-hero:
+    radial-gradient(circle at 80% 10%, rgba(201, 168, 240, 0.2), transparent 45%),
+    linear-gradient(160deg, #1c1726 0%, #2b2339 55%, #4a3328 100%);
+}
 [data-trilha="legado"] {
   --t-acento: #f2d66b;
   --t-tinta: #8a6a1a;

@@ -1,0 +1,133 @@
+<Chute pergunta="Concorrência e paralelismo são a mesma coisa: fazer várias coisas ao mesmo tempo?">
+
+Parecidas, mas não iguais, e essa diferença é pergunta clássica de entrevista. **Concorrência** é *lidar* com várias tarefas ao mesmo tempo, alternando entre elas. **Paralelismo** é *executar* várias tarefas literalmente no mesmo instante, em processadores diferentes. Dá para ter concorrência sem paralelismo (um barista atendendo três pedidos, alternando) e paralelismo sem muita concorrência (três baristas, cada um fazendo um café do começo ao fim).
+
+</Chute>
+
+## Um barista, três pedidos
+
+<Nota tipo="analogia" titulo="Pensa assim: a hora do café da manhã">
+
+**Concorrência**: um barista só. Ele coloca o leite para vaporizar, enquanto isso tira o espresso, enquanto o espresso sai ele corta o pão. Nenhuma tarefa acontece exatamente junto da outra, mas ele aproveita cada espera para adiantar outra coisa. Os três pedidos andam juntos.
+
+**Paralelismo**: três baristas, três máquinas. Cada um faz um pedido inteiro, todos ao mesmo tempo, de verdade.
+
+O melhor café da manhã usa os dois: vários baristas (paralelismo), e cada um aproveitando as esperas (concorrência).
+
+</Nota>
+
+| | Concorrência | Paralelismo |
+| --- | --- | --- |
+| Ideia | estruturar o programa para lidar com várias coisas | executar várias coisas no mesmo instante |
+| Precisa de vários núcleos? | não | sim |
+| Ajuda quando... | o programa **espera** muito (rede, disco, banco) | o programa **calcula** muito |
+| Exemplo | um servidor atendendo mil conexões | redimensionar mil imagens usando 8 núcleos |
+
+## Esperar ou calcular?
+
+Essa é a pergunta que decide a ferramenta. Toda tarefa demorada é de um destes tipos:
+
+- **Limitada por E/S** (*I/O-bound*): passa a maior parte do tempo **esperando**: a resposta da API, o banco, o disco, o usuário. O processador fica parado. A solução é **concorrência**: enquanto uma espera, adiante outra.
+- **Limitada por CPU** (*CPU-bound*): passa o tempo **calculando**: comprimir vídeo, treinar um modelo, processar uma planilha enorme. A solução é **paralelismo**: dividir o trabalho entre núcleos.
+
+<Nota tipo="dica" titulo="A maioria dos sistemas web espera">
+
+Uma API típica gasta milissegundos calculando e dezenas de milissegundos esperando banco e outros serviços. Por isso servidores web são, antes de tudo, problemas de **concorrência**. Se o seu servidor está lento, desconfie primeiro das esperas, não do cálculo.
+
+</Nota>
+
+## Os núcleos do processador
+
+Um processador moderno tem vários **núcleos**: cada um executa uma sequência de instruções por vez. Um notebook comum tem de 4 a 16; um servidor, dezenas ou centenas. Quando você roda mais tarefas do que há núcleos, o sistema operacional **alterna** entre elas muito rápido (milhares de vezes por segundo), e parece que tudo acontece junto. Isso já é concorrência.
+
+```terminal
+nproc                # Linux: quantos núcleos
+sysctl -n hw.ncpu    # macOS
+```
+
+## Paralelizar não é dividir por oito
+
+Se uma tarefa leva 80 segundos num núcleo, com 8 núcleos ela leva 10? Quase nunca. Sempre existe uma parte que **não** dá para dividir: ler o arquivo de entrada, juntar os resultados no fim. Essa observação tem nome, **lei de Amdahl**:
+
+> O ganho máximo do paralelismo é limitado pela parte do trabalho que continua sequencial.
+
+| Parte que não divide | Ganho máximo, com núcleos infinitos |
+| --- | --- |
+| 50% | 2 vezes mais rápido |
+| 10% | 10 vezes |
+| 5% | 20 vezes |
+
+Além disso, dividir custa: criar threads, mandar dados entre elas, juntar os resultados. Para tarefas pequenas, a versão paralela pode ser **mais lenta**.
+
+## O preço da concorrência
+
+Concorrência resolve espera, mas traz uma classe nova de bugs: os que dependem da **ordem** em que as coisas acontecem. Eles aparecem uma vez em mil, só em produção, só com muitos usuários, e somem quando você coloca um `print` para investigar. Nas próximas aulas:
+
+- como as linguagens organizam isso (processos, threads, event loop);
+- a **condição de corrida** e os **locks**;
+- `async`/`await` e o event loop;
+- como sistemas de verdade evitam a maior parte desses problemas.
+
+<Explique pergunta="Por que uma API lenta que passa a maior parte do tempo esperando o banco não melhora com mais núcleos de processador?">
+
+Porque o gargalo não é o cálculo: o processador já fica quase parado, esperando a resposta do banco. Mais núcleos não fazem o banco responder mais rápido. O que ajuda é concorrência (atender outros pedidos enquanto um espera), consultas mais rápidas, cache ou fazer várias esperas independentes ao mesmo tempo em vez de uma depois da outra.
+
+</Explique>
+
+<Tarefa titulo="Esperar ou calcular?">
+
+Classifique cada tarefa como limitada por E/S ou por CPU, e diga se ajuda mais concorrência ou paralelismo:
+
+1. Baixar 200 imagens de um servidor.
+2. Aplicar um filtro em 200 imagens já baixadas.
+3. Um servidor de chat com 10 mil pessoas conectadas.
+4. Calcular o hash de senha de um login (bcrypt).
+5. Chamar três APIs diferentes para montar a tela inicial do app.
+
+<Dica>
+
+Pergunte: durante a tarefa, o processador está trabalhando ou esperando alguém responder?
+
+</Dica>
+
+<Resposta>
+
+1. **E/S**: a maior parte é esperar a rede. **Concorrência**: baixar várias ao mesmo tempo.
+2. **CPU**: é cálculo puro. **Paralelismo**: dividir as imagens entre os núcleos.
+3. **E/S**: as conexões passam quase todo o tempo paradas, esperando mensagens. **Concorrência**.
+4. **CPU**, de propósito: o bcrypt é lento para dificultar ataques. Em servidores com muito login, vale mandar esse cálculo para um grupo de threads, para não travar o resto.
+5. **E/S**: **concorrência**, fazendo as três chamadas ao mesmo tempo em vez de uma depois da outra (a aula 4 mostra como).
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual a diferença entre concorrência e paralelismo?"
+  opcoes={["Não há diferença", "Concorrência é lidar com várias tarefas alternando; paralelismo é executar várias no mesmo instante", "Paralelismo só existe em celulares"]}
+  correta={1}
+  explicacao="Dá para ter concorrência com um núcleo só. Paralelismo exige vários núcleos trabalhando juntos."
+/>
+
+<Quiz
+  pergunta="Uma tarefa tem 10% de trabalho que não dá para dividir. Qual o ganho máximo com paralelismo?"
+  opcoes={["Infinito", "Cerca de 10 vezes", "Exatamente o número de núcleos"]}
+  correta={1}
+  explicacao="Pela lei de Amdahl, a parte sequencial limita o ganho: com 10% sequencial, no máximo 10 vezes mais rápido."
+/>
+
+<Cartoes itens={[
+  { frente: "Concorrência", verso: "Lidar com várias tarefas ao mesmo tempo, alternando e aproveitando as esperas." },
+  { frente: "Paralelismo", verso: "Executar várias tarefas no mesmo instante, em núcleos diferentes." },
+  { frente: "Limitada por E/S", verso: "Passa o tempo esperando (rede, banco, disco). Pede concorrência." },
+  { frente: "Limitada por CPU", verso: "Passa o tempo calculando. Pede paralelismo." },
+  { frente: "Lei de Amdahl", verso: "O ganho do paralelismo é limitado pela parte do trabalho que continua sequencial." },
+]} />
+
+## Resumindo
+
+- **Concorrência** é lidar com várias coisas; **paralelismo** é fazer várias coisas no mesmo instante.
+- Pergunte se a tarefa **espera** (E/S → concorrência) ou **calcula** (CPU → paralelismo).
+- Sistemas web são, antes de tudo, problemas de **espera**.
+- A **lei de Amdahl** limita o ganho do paralelismo.
+- Concorrência traz bugs de **ordem**, o assunto das próximas aulas.

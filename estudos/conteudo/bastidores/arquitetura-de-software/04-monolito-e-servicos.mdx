@@ -125,6 +125,8 @@ Pedido confirmado
 
 Se o pagamento falha, o sistema executa a compensação do que já passou. Funciona — e repare no custo: existe um intervalo em que o estoque está reservado e o pagamento ainda não aconteceu. Esse "meio do caminho" não existia no monolito, e agora precisa ser previsto, testado e explicado para o pessoal do negócio.
 
+Um detalhe que derruba muita saga: o serviço precisa **salvar no próprio banco e avisar os outros** ("pedido confirmado"). Se salvar e cair antes de publicar a mensagem, ninguém fica sabendo; se publicar e cair antes de salvar, os outros agem sobre um pedido que não existe. A solução do mercado é a **caixa de saída** (*outbox*): na **mesma transação** em que grava o pedido, o serviço grava a mensagem numa tabela `outbox`; um processo separado lê essa tabela e publica na fila. Como as duas gravações são atômicas, ou acontecem as duas ou nenhuma. A trilha **A hora do rush** tem uma aula inteira sobre transações distribuídas, com saga orquestrada, coreografada e a outbox passo a passo.
+
 ## Como dividir, quando dividir
 
 A pior forma de dividir é **por camada técnica** (um serviço de front, um de regra, um de banco): você ganha toda a conta da rede e nenhum dos benefícios.

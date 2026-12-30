@@ -1,0 +1,169 @@
+<Aquecimento perguntas={[
+  { p: "Quantas pessoas foram demitidas em empresas de tecnologia em 2026, segundo o Layoffs.fyi?", r: "Cerca de 165 mil, uns 35% a mais que em 2025." },
+  { p: "Para onde a régua subiu em 2027?", r: "Arquitetura, design de sistemas, segurança e saber conferir o que a IA faz." },
+  { p: "Qual a diferença entre meta e prato nas metas de 2027?", r: "Front, back e mobile são o prato; arquitetura, segurança, IA com juízo e manutenção são a meta." },
+]} />
+
+Esta aula é um mapa. Entrevistas técnicas cobram coisas diferentes de quem está entrando, de quem já é pleno e de quem quer a vaga sênior. Aqui está o que costuma cair em cada nível, as perguntas típicas e **a aula do Café que prepara para cada uma**. Use como checklist antes de um processo seletivo.
+
+<Chute pergunta="Para passar numa entrevista sênior, basta saber programar muito bem?">
+
+Não. Do júnior se espera que **resolva o problema** com uma base sólida. Do pleno, que **faça funcionar em produção** e com escala. Do sênior, que **decida**: desenhe o sistema, escolha as trocas, antecipe falhas e explique tudo para a equipe e para o negócio. Código bom é o mínimo em todos os níveis; o que muda é o tamanho das decisões.
+
+</Chute>
+
+## A régua de cada nível
+
+| Nível | A pergunta por trás da entrevista | O que você precisa mostrar |
+| --- | --- | --- |
+| **Júnior** | "essa pessoa tem base e aprende?" | fundamentos, código limpo, saber testar e pedir ajuda |
+| **Pleno** | "essa pessoa entrega sozinha, em produção?" | escala, banco, falhas, deploy, revisão de código |
+| **Sênior** | "essa pessoa decide bem e leva o time junto?" | design de sistemas, arquitetura, trocas, migrações, comunicação |
+
+Cada nível **inclui** o anterior. Um sênior que não sabe explicar a diferença entre TCP e UDP perde pontos, mesmo desenhando bem.
+
+## Júnior: a base
+
+**Redes e HTTP.** A pergunta clássica: *o que acontece quando você digita um endereço e aperta Enter?*
+
+- [A viagem de um pacote](/redes/a-viagem-de-um-pacote): IP, portas, camadas.
+- [TCP e UDP](/redes/tcp-e-udp): o aperto de mão e quando usar cada um.
+- [DNS](/redes/dns): do nome ao IP, cache e TTL.
+- [HTTP a fundo](/redes/http-a-fundo): métodos, idempotência, códigos de status.
+- [HTTPS, cache e a pergunta clássica](/redes/https-cache-e-a-pergunta-classica): TLS, cache, CORS e a resposta completa.
+
+**Concorrência e paralelismo.** Perguntas típicas: *qual a diferença entre concorrência e paralelismo? O que é uma condição de corrida? Como evitar deadlock?*
+
+- [Concorrência e paralelismo](/concorrencia/concorrencia-e-paralelismo): E/S × CPU e a lei de Amdahl.
+- [Processos e threads](/concorrencia/processos-e-threads): o modelo de cada linguagem.
+- [Condição de corrida e locks](/concorrencia/condicao-de-corrida-e-locks): seção crítica e deadlock.
+- [Async e event loop](/concorrencia/async-e-event-loop): como uma thread atende milhares.
+
+**Transações no banco.** Perguntas típicas: *o que é ACID? O que são níveis de isolamento? Como evitar que duas pessoas comprem o último item?*
+
+- [Criando e mudando dados](/sql/criando-e-mudando-dados): transação, tudo ou nada.
+- [ACID e níveis de isolamento](/sql/acid-e-isolamento): as quatro letras, as anomalias e a atualização perdida.
+- [Modelagem, índices e SQL no código](/sql/modelagem-indices-e-codigo): índice e consulta com parâmetros.
+
+**E o que sempre cai:** estruturas de dados e complexidade ([Café moído na hora](/algoritmos/eficiencia)), orientação a objetos ([Cubos de açúcar](/poo/por-que-objetos)), Git e Pull Request ([Prato e talheres](/git/pull-request-em-equipe)) e testes ([O primeiro teste automatizado](/testes/o-primeiro-teste)).
+
+## Pleno: em produção, com escala
+
+**Escalabilidade vertical e horizontal.** *Seu servidor não aguenta mais: o que você faz?*
+
+- [Do app ao sistema](/design-de-sistemas/do-app-ao-sistema): requisitos e trocas.
+- [Fazer as contas de cabeça](/design-de-sistemas/fazer-as-contas): pedidos por segundo e armazenamento.
+- [Mais caixas, mais baristas](/design-de-sistemas/escalar-servidor-e-banco): vertical × horizontal, servidor sem estado, réplicas.
+
+**Balanceador e elasticidade.** *Como o balanceador escolhe o servidor? O que é elasticidade? Qual métrica você usaria para escalar?*
+
+- [Balanceador e elasticidade](/design-de-sistemas/balanceador-e-elasticidade): algoritmos, camada 4 × 7, health checks e escala automática.
+
+**Cache, filas e falhas.** *Onde você colocaria cache? Como invalidar? O que acontece se o serviço de pagamento ficar lento?*
+
+- [Cache e filas](/design-de-sistemas/cache-e-filas) e [Quando algo cai](/design-de-sistemas/quando-algo-cai).
+
+**Produção.** *Como você faz deploy sem medo? O que você monitora?*
+
+- [Deploy sem medo](/producao/deploy-sem-medo), [Logs, métricas e alertas](/producao/logs-metricas-e-alertas) e [Backup que você já restaurou](/producao/backup-de-verdade).
+
+**Segurança no dia a dia.** *Como você guarda senhas? O que é injeção de SQL?*
+
+- [Senhas e autenticação](/seguranca/senhas-e-autenticacao), [Injeção e validação](/seguranca/injecao-e-validacao) e [OWASP Top 10](/seguranca/owasp-e-engenharia-social).
+
+## Sênior: decidir e liderar
+
+**Design de sistemas.** *Desenhe um chat, um encurtador de links, um feed.* É a etapa que mais pesa.
+
+- [Na prática: desenhar o chat da Unidunedev](/design-de-sistemas/desenhando-o-chat): uma entrevista inteira, passo a passo.
+
+**Arquitetura de software.** *Como você organiza um sistema para continuar fácil de mudar? Como registra uma decisão?*
+
+- [O que é arquitetura](/arquitetura/o-que-e-arquitetura), [Acoplamento e coesão](/arquitetura/acoplamento-e-coesao), [Camadas e fronteiras](/arquitetura/camadas-e-fronteiras) e [Decidir, documentar e evoluir](/arquitetura/decidir-e-documentar).
+
+**Transações distribuídas.** *Como garantir consistência entre serviços? O que é saga? E o 2PC? Como evitar mensagem perdida?*
+
+- [Transações distribuídas](/design-de-sistemas/transacoes-distribuidas): 2PC, saga orquestrada e coreografada, outbox e inbox.
+- [Dados, cache e consistência](/arquitetura/dados-cache-e-consistencia): consistência forte × eventual.
+
+**Do monolito aos microsserviços.** *Como você migraria este monolito? Quando não migraria?*
+
+- [Monolito, módulos e serviços](/arquitetura/monolito-e-servicos): o que cada um custa.
+- [Do monolito aos serviços](/design-de-sistemas/do-monolito-aos-servicos): o roteiro completo de migração.
+- [Migrar sem fechar a cafeteria](/legado/migrar-sem-parar): figueira-estranguladora, flags e expandir e contrair.
+
+**E o que separa o sênior:** cuidar de legado ([A receita da vó](/legado/o-que-e-legado)), conduzir incidentes ([Deu ruim: incidente e postmortem](/producao/incidente-e-postmortem)), segurança da cadeia de suprimentos e da criptografia ([Dependências](/seguranca/cadeia-de-suprimentos), [Criptografia e a virada pós-quântica](/seguranca/criptografia-e-o-futuro)) e saber liderar o uso de IA no time ([A IA em 2027](/ia/a-ia-em-2027)).
+
+## Como estudar com este mapa
+
+<Passos itens={[
+  { icone: "🎯", titulo: "1. Ache o seu nível", texto: "o da vaga que você quer, não o do seu crachá" },
+  { icone: "✅", titulo: "2. Faça o checklist", texto: "consegue explicar cada pergunta em voz alta?" },
+  { icone: "📚", titulo: "3. Estude o que travou", texto: "a aula do Café de cada item" },
+  { icone: "🗣️", titulo: "4. Treine falando", texto: "com alguém da sua casa fazendo o papel de entrevistador" },
+]} />
+
+<Nota tipo="dica" titulo="Treine a resposta, não só o conteúdo">
+
+Saber o assunto e saber **explicar** numa entrevista são coisas diferentes. Para cada pergunta do checklist, treine uma resposta de dois minutos: a ideia em uma frase, um exemplo concreto (de preferência seu) e uma troca ou limitação. A aula [O processo seletivo hoje](/carreira/o-processo-seletivo-hoje) mostra como pensar em voz alta e o método STAR para as perguntas de comportamento.
+
+</Nota>
+
+<Explique pergunta="Por que uma entrevista sênior cobra mais decisão e troca do que código?">
+
+Porque o impacto de uma pessoa sênior está nas decisões que afetam o sistema inteiro e a equipe: como dividir o sistema, onde guardar os dados, o que fazer quando algo falha, quando migrar e quando não migrar. Um erro nessas decisões custa meses; um erro num trecho de código custa horas. Por isso a entrevista testa se a pessoa pergunta antes, pensa nos números, enxerga as trocas e consegue explicar a escolha para quem vai conviver com ela.
+
+</Explique>
+
+<Tarefa titulo="O seu checklist de entrevista">
+
+Escolha o nível da vaga que você quer e, para cada bloco daquele nível (e dos anteriores), dê uma nota de 0 a 2:
+
+- **0**: não sei explicar.
+- **1**: sei, mas travaria numa entrevista.
+- **2**: explico em voz alta, com exemplo.
+
+Depois, monte um plano de quatro semanas atacando primeiro os zeros. Marque uma simulação de entrevista com alguém da comunidade no fim.
+
+<Dica>
+
+Seja honesto com os uns: "eu sei o que é" não é o mesmo que "eu explico com exemplo em dois minutos".
+
+</Dica>
+
+<Resposta>
+
+Um exemplo para uma vaga **pleno** de back-end: Redes 1, Concorrência 0, Transações 1, Escala 1, Balanceador 0, Cache e filas 1, Produção 0, Segurança 2. Plano: semana 1, [Concorrência](/concorrencia/concorrencia-e-paralelismo) inteira; semana 2, [Balanceador e elasticidade](/design-de-sistemas/balanceador-e-elasticidade) e [Deploy sem medo](/producao/deploy-sem-medo); semana 3, [ACID e isolamento](/sql/acid-e-isolamento) e [HTTP a fundo](/redes/http-a-fundo); semana 4, revisar os "uns" e simular a entrevista com alguém da casa.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual tema costuma ser o mais pesado numa entrevista sênior?"
+  opcoes={["Sintaxe de uma linguagem", "Design de sistemas, com as trocas explicadas", "Atalhos do editor"]}
+  correta={1}
+  explicacao="Desenhar um sistema conversando, com números, falhas e trocas, é a etapa que mais separa os níveis."
+/>
+
+<Quiz
+  pergunta="Uma vaga pleno pergunta como escalar um servidor que não aguenta mais. Qual destes temas é central?"
+  opcoes={["Vertical × horizontal, servidor sem estado, balanceador e elasticidade", "Herança múltipla", "Como fazer o primeiro commit"]}
+  correta={0}
+  explicacao="É o núcleo do nível pleno: fazer o sistema aguentar mais gente em produção."
+/>
+
+<Cartoes itens={[
+  { frente: "Júnior, em uma frase", verso: "Base sólida e aprende: redes e HTTP, concorrência, transações, estruturas de dados, Git e testes." },
+  { frente: "Pleno, em uma frase", verso: "Entrega em produção: escala vertical e horizontal, balanceador, elasticidade, cache, filas, falhas e deploy." },
+  { frente: "Sênior, em uma frase", verso: "Decide e lidera: design de sistemas, arquitetura, transações distribuídas e migrações." },
+  { frente: "A pergunta clássica do júnior", verso: "O que acontece quando você digita uma URL e aperta Enter?" },
+  { frente: "A pergunta clássica do sênior", verso: "Como você migraria este monolito para serviços, e quando não migraria?" },
+]} />
+
+## Resumindo
+
+- **Júnior**: redes e HTTP, concorrência, ACID, estruturas de dados, Git e testes.
+- **Pleno**: escala vertical e horizontal, **balanceador e elasticidade**, cache, filas, falhas e produção.
+- **Sênior**: **design de sistemas**, arquitetura, **transações distribuídas** e **do monolito aos serviços**.
+- Cada nível **inclui** o anterior. Faça o checklist, estude o que travou e **treine falando**.

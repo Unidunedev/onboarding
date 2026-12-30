@@ -1,0 +1,154 @@
+<Aquecimento perguntas={[
+  { p: "Qual a diferença entre TCP e UDP?", r: "TCP tem conexão, entrega garantida e em ordem; UDP não garante nada, mas é rápido." },
+  { p: "Quanto custa o aperto de mão do TCP?", r: "Uma ida e volta inteira antes do primeiro dado útil." },
+  { p: "Para que serve o pool de conexões?", r: "Reaproveitar conexões abertas em vez de abrir uma nova a cada pedido." },
+]} />
+
+Você digita `unidunedev.com`, mas a rede só entende endereços IP. Quem faz a tradução é o **DNS**, a agenda telefônica da internet. É uma peça tão central que, entre quem trabalha com infraestrutura, existe a piada: "não é DNS... não pode ser DNS... foi o DNS".
+
+<Chute pergunta="Mudei o IP do meu site no painel do domínio. A mudança vale para todo mundo na hora?">
+
+Não. As respostas do DNS ficam guardadas em **cache** por um tempo, definido pelo **TTL** de cada registro. Quem consultou o nome há pouco continua usando o IP antigo até o cache expirar: minutos, horas, às vezes até um dia. Por isso migrações de servidor começam baixando o TTL **dias antes**.
+
+</Chute>
+
+## A agenda da cafeteria
+
+<Nota tipo="analogia" titulo="Pensa assim: o número do fornecedor">
+
+Ninguém decora o telefone de todos os fornecedores. Você procura "Padaria do Zé" na agenda e liga. Se a padaria mudar de número, quem anotou o número antigo num papel na geladeira vai ligar errado até atualizar o papel.
+
+O nome é o domínio, o número é o IP, a agenda é o DNS e o papel na geladeira é o cache.
+
+</Nota>
+
+## Como uma consulta acontece
+
+Quando o navegador precisa do IP de `api.unidunedev.com`:
+
+<Passos itens={[
+  { icone: "💻", titulo: "1. Cache local", texto: "o navegador e o sistema já sabem? Se sim, acabou" },
+  { icone: "🏢", titulo: "2. Resolvedor", texto: "pergunta para o DNS da operadora ou um público (1.1.1.1, 8.8.8.8)" },
+  { icone: "🌍", titulo: "3. Raiz", texto: "'quem cuida de .com?'" },
+  { icone: "🏷️", titulo: "4. TLD", texto: "'quem cuida de unidunedev.com?'" },
+  { icone: "📇", titulo: "5. Autoritativo", texto: "'api.unidunedev.com é 104.21.5.10'" },
+]} />
+
+O resolvedor guarda cada resposta em cache. Na próxima vez, ninguém precisa perguntar para a raiz de novo. Na prática, a maioria das consultas é respondida pelo cache em poucos milissegundos.
+
+## Os registros que você vai configurar
+
+| Tipo | Para quê | Exemplo |
+| --- | --- | --- |
+| **A** | nome → IPv4 | `unidunedev.com → 104.21.5.10` |
+| **AAAA** | nome → IPv6 | `unidunedev.com → 2606:4700::6815` |
+| **CNAME** | nome → outro nome (apelido) | `www → unidunedev.com` |
+| **MX** | servidor de e-mail do domínio | `@ → mx.provedor.com` |
+| **TXT** | texto livre: verificação de domínio, regras anti-spam (SPF, DKIM) | `"v=spf1 include:..."` |
+| **NS** | quais servidores respondem pelo domínio | `ns1.cloudflare.com` |
+
+<Nota tipo="dica" titulo="TTL: o tempo do papel na geladeira">
+
+Cada registro tem um **TTL** em segundos. `3600` quer dizer que caches podem guardar a resposta por uma hora. Antes de trocar um servidor de lugar, baixe o TTL (para 300, por exemplo) com um ou dois dias de antecedência. Depois da troca, todo mundo atualiza rápido. Quando tudo estabilizar, suba o TTL de novo.
+
+</Nota>
+
+## Investigando com o terminal
+
+```terminal
+dig unidunedev.com
+dig unidunedev.com AAAA
+dig +short www.unidunedev.com CNAME
+nslookup unidunedev.com
+```
+
+O `dig` mostra a resposta, o tipo, o TTL que sobrou e quem respondeu. Quando um site "funciona para mim e não para você", comparar o `dig` das duas máquinas costuma revelar que uma delas está com cache velho.
+
+## Quando é DNS
+
+Sintomas típicos de problema de DNS:
+
+- `ENOTFOUND`, `getaddrinfo failed`, "não foi possível encontrar o servidor".
+- O site funciona por IP, mas não pelo nome.
+- Funciona em uma rede (4G) e não em outra (Wi-Fi do escritório).
+- Depois de uma migração, metade dos usuários vê o site novo e metade o antigo.
+- E-mails do sistema caindo no spam (registros SPF e DKIM faltando ou errados).
+
+<Nota tipo="cuidado" titulo="DNS também é alvo">
+
+Quem controla o DNS do seu domínio controla para onde os usuários vão. Proteja a conta do registrador de domínio com autenticação em dois fatores e ative o bloqueio de transferência. Um domínio sequestrado pode mandar os seus clientes para uma página falsa que parece a sua.
+
+</Nota>
+
+## DNS e desempenho
+
+- A primeira visita a um site paga a consulta DNS; as próximas usam o cache.
+- Cada domínio diferente numa página (fontes, scripts, imagens de outro servidor) é mais uma consulta.
+- Serviços como Cloudflare e grandes CDNs também usam o DNS para mandar cada usuário para o servidor **mais perto** dele.
+
+<Explique pergunta="Por que uma mudança de IP no DNS não vale para todo mundo imediatamente?">
+
+Porque as respostas do DNS ficam em cache nos resolvedores, nos sistemas operacionais e nos navegadores, pelo tempo definido no TTL do registro. Quem consultou antes da mudança continua usando o IP antigo até o cache expirar. Por isso se baixa o TTL alguns dias antes de uma migração: assim, depois da troca, os caches expiram rápido e todos passam a ver o endereço novo.
+
+</Explique>
+
+<Tarefa titulo="Configure o domínio">
+
+Você comprou `cafedaesquina.com.br`. Precisa:
+
+1. O site principal num servidor com IP `203.0.113.10`.
+2. `www.cafedaesquina.com.br` abrindo o mesmo site.
+3. E-mails `@cafedaesquina.com.br` num provedor de e-mail que pede o servidor `mx1.provedor.com`.
+4. Provar ao Google que o domínio é seu (ele pediu um código de verificação).
+
+Escreva os registros (tipo, nome e valor). Depois, explique o que fazer antes de trocar o servidor do site para outro IP no ano que vem.
+
+<Dica>
+
+Quatro necessidades, quatro tipos de registro diferentes. E para a troca de servidor, pense no TTL.
+
+</Dica>
+
+<Resposta>
+
+| Tipo | Nome | Valor |
+| --- | --- | --- |
+| A | `@` (o próprio domínio) | `203.0.113.10` |
+| CNAME | `www` | `cafedaesquina.com.br` |
+| MX | `@` | `mx1.provedor.com` |
+| TXT | `@` | `google-site-verification=...` (o código que o Google deu) |
+
+Antes da troca: **baixar o TTL** do registro A (por exemplo, para 300 segundos) um ou dois dias antes, para que os caches expirem rápido. Trocar o IP, conferir com `dig` em redes diferentes, manter o servidor antigo ligado até o tráfego zerar nele e, depois, subir o TTL de novo.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual registro DNS aponta um nome para um endereço IPv4?"
+  opcoes={["MX", "A", "TXT"]}
+  correta={1}
+  explicacao="A liga nome a IPv4 (AAAA para IPv6). MX é e-mail e TXT é texto livre, como verificações."
+/>
+
+<Quiz
+  pergunta="O que é o TTL de um registro DNS?"
+  opcoes={["O tempo que o site leva para carregar", "Por quanto tempo a resposta pode ficar guardada em cache", "O número de servidores do domínio"]}
+  correta={1}
+  explicacao="Quanto maior o TTL, mais tempo as mudanças levam para chegar a todo mundo."
+/>
+
+<Cartoes itens={[
+  { frente: "DNS", verso: "A agenda da internet: traduz nomes de domínio em endereços IP." },
+  { frente: "O caminho de uma consulta", verso: "Cache local, resolvedor, raiz, TLD (.com) e servidor autoritativo." },
+  { frente: "A, AAAA, CNAME", verso: "Nome para IPv4, nome para IPv6 e nome para outro nome." },
+  { frente: "MX e TXT", verso: "Servidor de e-mail do domínio e texto livre (verificação, SPF, DKIM)." },
+  { frente: "Antes de migrar o servidor", verso: "Baixar o TTL dias antes, para os caches expirarem rápido depois da troca." },
+]} />
+
+## Resumindo
+
+- **DNS** traduz nome em IP, passando por cache, resolvedor, raiz, TLD e autoritativo.
+- Respostas ficam em **cache** pelo **TTL**: mudanças não são instantâneas.
+- Registros do dia a dia: **A, AAAA, CNAME, MX, TXT**.
+- `dig` e `nslookup` são as lanternas. E proteja a conta do domínio.

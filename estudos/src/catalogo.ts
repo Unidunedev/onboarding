@@ -8,6 +8,8 @@ export type TrilhaId =
   | "fundamentos"
   | "logica"
   | "algoritmos"
+  | "redes"
+  | "concorrencia"
   | "c"
   | "python"
   | "java"
@@ -375,6 +377,167 @@ export const TRILHAS: Trilha[] = [
         titulo: "Recursão e como resolver problemas",
         resumo: "Bonecas russas e o método da entrevista técnica.",
         minutos: 25,
+      },
+    ],
+  },
+  {
+    id: "redes",
+    nome: "Redes e HTTP",
+    pasta: "disciplinas/redes-e-http",
+    grupo: "disciplinas",
+    bebida: "Café no delivery",
+    emoji: "🛵",
+    frase: "O pedido só chega quente se o caminho até a sua porta for bem feito.",
+    pratica: {
+      titulo: "Abra o capô de um pedido",
+      texto:
+        "Escolha três sites que você usa e investigue cada um com dig, curl -v e a aba Network do navegador: o IP, o certificado, a versão do HTTP, os cabeçalhos de cache. Depois responda em voz alta a pergunta clássica: o que acontece quando você digita o endereço e aperta Enter?",
+      url: "https://developer.mozilla.org/pt-BR/docs/Web/HTTP",
+      rotulo: "Abrir o guia de HTTP da MDN",
+    },
+    documentacao: [
+      {
+        titulo: "MDN: HTTP",
+        url: "https://developer.mozilla.org/pt-BR/docs/Web/HTTP",
+        texto:
+          "A referência de métodos, cabeçalhos, códigos de status, cache e CORS, em português.",
+      },
+      {
+        titulo: "How DNS Works",
+        url: "https://howdns.works/",
+        texto: "Uma história em quadrinhos que explica a resolução de nomes passo a passo.",
+      },
+      {
+        titulo: "High Performance Browser Networking",
+        url: "https://hpbn.co/",
+        texto: "O livro gratuito de referência sobre TCP, TLS, HTTP/2 e desempenho na rede.",
+      },
+    ],
+    sobre:
+      "Quase todo sistema conversa pela rede, e quase toda entrevista para júnior pergunta o que acontece quando você digita um endereço no navegador. Esta trilha abre o caminho de um pedido do começo ao fim: endereços IP e portas, TCP e UDP, DNS, o HTTP a fundo (métodos, idempotência, códigos e cabeçalhos), HTTPS, cache e CORS. No fim, você responde a pergunta clássica inteira, e sabe em qual camada procurar quando algo dá errado.",
+    aprender: [
+      "IP, portas, localhost, NAT e as camadas da rede",
+      "TCP e UDP: o aperto de mão, a confiabilidade e quando usar cada um",
+      "DNS: do nome ao IP, registros, cache e TTL",
+      "HTTP a fundo: métodos seguros e idempotentes, códigos e cabeçalhos",
+      "HTTPS e certificados, cache do HTTP e CORS",
+      "A resposta completa para 'o que acontece quando você digita uma URL'",
+    ],
+    aulas: [
+      {
+        slug: "a-viagem-de-um-pacote",
+        arquivo: "01-a-viagem-de-um-pacote",
+        titulo: "A viagem de um pacote",
+        resumo: "O delivery: endereço IP, porta, roteadores e as camadas da rede.",
+        minutos: 20,
+      },
+      {
+        slug: "tcp-e-udp",
+        arquivo: "02-tcp-e-udp",
+        titulo: "TCP e UDP",
+        resumo: "A entrega com assinatura e o panfleto na caixa de correio.",
+        minutos: 20,
+      },
+      {
+        slug: "dns",
+        arquivo: "03-dns",
+        titulo: "DNS: a agenda da internet",
+        resumo: "Do nome ao IP, os registros do dia a dia e por que a mudança demora.",
+        minutos: 20,
+      },
+      {
+        slug: "http-a-fundo",
+        arquivo: "04-http-a-fundo",
+        titulo: "HTTP a fundo",
+        resumo: "Cabeçalhos, métodos seguros e idempotentes, códigos de status e versões.",
+        minutos: 26,
+      },
+      {
+        slug: "https-cache-e-a-pergunta-classica",
+        arquivo: "05-https-cache-e-a-pergunta-classica",
+        titulo: "HTTPS, cache e a pergunta clássica",
+        resumo: "TLS, cache do HTTP, CORS e o que acontece quando você digita uma URL.",
+        minutos: 28,
+      },
+    ],
+  },
+  {
+    id: "concorrencia",
+    nome: "Concorrência e paralelismo",
+    pasta: "disciplinas/concorrencia-e-paralelismo",
+    grupo: "disciplinas",
+    bebida: "Espresso duplo",
+    emoji: "🔀",
+    frase: "Dois cafés ao mesmo tempo, sem derramar nenhum.",
+    pratica: {
+      titulo: "Provoque uma corrida (de propósito)",
+      texto:
+        "Escreva um endpoint que vende o último ingresso com um if no código, dispare 50 pedidos ao mesmo tempo com Promise.all ou com o k6 e conte quantas vendas passaram. Depois corrija com uma operação atômica no banco e rode de novo até só uma passar.",
+      url: "https://grafana.com/docs/k6/latest/",
+      rotulo: "Conhecer o k6",
+    },
+    documentacao: [
+      {
+        titulo: "Python: concurrent.futures e asyncio",
+        url: "https://docs.python.org/pt-br/3/library/concurrency.html",
+        texto: "Threads, processos e programação assíncrona na documentação oficial.",
+      },
+      {
+        titulo: "MDN: o event loop do JavaScript",
+        url: "https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Event_loop",
+        texto: "Como o JavaScript roda o código, a fila de tarefas e por que não bloquear.",
+      },
+      {
+        titulo: "Dart: concorrência e isolates",
+        url: "https://dart.dev/language/concurrency",
+        texto:
+          "O event loop do Dart e como tirar trabalho pesado da thread da interface no Flutter.",
+      },
+    ],
+    sobre:
+      "Todo servidor atende várias pessoas ao mesmo tempo, todo app mobile desenha a tela enquanto espera a rede, e toda entrevista pergunta a diferença entre concorrência e paralelismo. Esta trilha explica processos, threads e o modelo de cada linguagem (o GIL do Python, o event loop do JavaScript e do Dart, as threads do Java, as goroutines do Go), a condição de corrida, os locks e o deadlock, o async e await de verdade e os padrões que os sistemas reais usam para não cair nessas armadilhas.",
+    aprender: [
+      "Concorrência × paralelismo, tarefas de E/S × de CPU e a lei de Amdahl",
+      "Processos e threads, e o modelo de cada linguagem",
+      "Condição de corrida, seção crítica, locks e deadlock",
+      "Async, await e o event loop, sem bloquear",
+      "Os padrões do mundo real e o checklist de código concorrente",
+    ],
+    aulas: [
+      {
+        slug: "concorrencia-e-paralelismo",
+        arquivo: "01-concorrencia-e-paralelismo",
+        titulo: "Concorrência e paralelismo",
+        resumo: "Um barista alternando ou três baristas ao mesmo tempo.",
+        minutos: 18,
+      },
+      {
+        slug: "processos-e-threads",
+        arquivo: "02-processos-e-threads",
+        titulo: "Processos e threads",
+        resumo: "Cafeterias e baristas, e o modelo de cada linguagem.",
+        minutos: 24,
+      },
+      {
+        slug: "condicao-de-corrida-e-locks",
+        arquivo: "03-condicao-de-corrida-e-locks",
+        titulo: "Condição de corrida e locks",
+        resumo: "A última fatia de bolo, a seção crítica e o abraço travado.",
+        minutos: 26,
+      },
+      {
+        slug: "async-e-event-loop",
+        arquivo: "04-async-e-event-loop",
+        titulo: "Async e event loop",
+        resumo: "O barista que nunca espera parado.",
+        minutos: 24,
+      },
+      {
+        slug: "concorrencia-no-mundo-real",
+        arquivo: "05-concorrencia-no-mundo-real",
+        titulo: "Concorrência no mundo real",
+        resumo: "Os padrões que resolvem quase tudo e as perguntas de entrevista.",
+        minutos: 22,
       },
     ],
   },
@@ -1518,6 +1681,7 @@ export const TRILHAS: Trilha[] = [
       "JOIN entre várias tabelas",
       "COUNT, SUM, AVG, GROUP BY e HAVING",
       "Modelagem, índices e consultas com parâmetros no código",
+      "ACID, níveis de isolamento e como evitar a atualização perdida",
     ],
     aulas: [
       {
@@ -1561,6 +1725,13 @@ export const TRILHAS: Trilha[] = [
         titulo: "Modelagem, índices e SQL no código",
         resumo: "Cada coisa na sua prateleira, o sumário do livro e parâmetros.",
         minutos: 25,
+      },
+      {
+        slug: "acid-e-isolamento",
+        arquivo: "07-acid-e-isolamento",
+        titulo: "ACID e níveis de isolamento",
+        resumo: "As quatro garantias, as anomalias e a atualização perdida.",
+        minutos: 26,
       },
     ],
   },
@@ -1944,13 +2115,16 @@ export const TRILHAS: Trilha[] = [
     emoji: "⏰",
     frase: "Um café para dez é fácil. Para dez mil, ao mesmo tempo, é outra receita.",
     sobre:
-      "Arquitetura diz como organizar o código. Design de sistemas diz como o sistema inteiro aguenta gente de verdade: muitos usuários, muitos dados, peças que caem. É também a etapa que mais pesa nas entrevistas para vagas sênior e para fora do país. Esta trilha ensina a levantar requisitos, fazer as contas de cabeça, escalar servidor e banco, usar cache e fila, sobreviver a falhas e, no fim, desenhar o chat da Unidunedev do zero, como numa entrevista.",
+      "Arquitetura diz como organizar o código. Design de sistemas diz como o sistema inteiro aguenta gente de verdade: muitos usuários, muitos dados, peças que caem. É também a etapa que mais pesa nas entrevistas para vagas sênior e para fora do país. Esta trilha ensina a levantar requisitos, fazer as contas de cabeça, escalar servidor e banco, entender o balanceador e a elasticidade, usar cache e fila, sobreviver a falhas, manter a consistência entre serviços, migrar um monolito e, no fim, desenhar o chat da Unidunedev do zero, como numa entrevista.",
     aprender: [
       "Requisitos funcionais e não funcionais: o que o sistema faz e o quanto aguenta",
       "Estimativas de cabeça: usuários, pedidos por segundo e armazenamento",
-      "Escalar: servidor sem estado, balanceador, réplicas e partições",
+      "Escalar: vertical e horizontal, servidor sem estado, réplicas e partições",
+      "Balanceador por dentro, health checks e elasticidade (escala automática)",
       "Cache e fila: a vitrine e a comanda",
       "Falhas: timeout, nova tentativa, idempotência e degradar com elegância",
+      "Transações distribuídas: 2PC, saga, outbox e inbox",
+      "Do monolito aos microsserviços: quando, onde cortar e como migrar os dados",
       "Uma entrevista de design de sistemas completa, do zero ao desenho",
     ],
     pratica: {
@@ -2001,22 +2175,43 @@ export const TRILHAS: Trilha[] = [
         minutos: 28,
       },
       {
+        slug: "balanceador-e-elasticidade",
+        arquivo: "04-balanceador-e-elasticidade",
+        titulo: "Balanceador e elasticidade",
+        resumo: "A recepcionista na porta e a equipe que cresce e encolhe com o movimento.",
+        minutos: 26,
+      },
+      {
         slug: "cache-e-filas",
-        arquivo: "04-cache-e-filas",
+        arquivo: "05-cache-e-filas",
         titulo: "Cache e filas",
         resumo: "A vitrine de pão pronto e a comanda na parede.",
         minutos: 28,
       },
       {
         slug: "quando-algo-cai",
-        arquivo: "05-quando-algo-cai",
+        arquivo: "06-quando-algo-cai",
         titulo: "Quando algo cai",
         resumo: "Timeout, nova tentativa com espera, idempotência e degradar com elegância.",
         minutos: 26,
       },
       {
+        slug: "transacoes-distribuidas",
+        arquivo: "07-transacoes-distribuidas",
+        titulo: "Transações distribuídas",
+        resumo: "2PC, saga orquestrada e coreografada, outbox e inbox.",
+        minutos: 30,
+      },
+      {
+        slug: "do-monolito-aos-servicos",
+        arquivo: "08-do-monolito-aos-servicos",
+        titulo: "Do monolito aos serviços",
+        resumo: "Por que migrar, onde cortar e como separar os dados sem parar a empresa.",
+        minutos: 30,
+      },
+      {
         slug: "desenhando-o-chat",
-        arquivo: "06-desenhando-o-chat",
+        arquivo: "09-desenhando-o-chat",
         titulo: "Na prática: desenhar o chat da Unidunedev",
         resumo: "Uma entrevista inteira, do requisito ao desenho final.",
         minutos: 32,
@@ -2609,6 +2804,7 @@ export const TRILHAS: Trilha[] = [
       "Um plano de seis meses para o primeiro emprego",
       "Como são as entrevistas hoje, incluindo o uso de IA nelas",
       "O mercado de 2027: o que 2026 ensinou e para onde a régua subiu",
+      "O roteiro de entrevista para júnior, pleno e sênior",
     ],
     pratica: {
       titulo: "Monte o seu plano",
@@ -2683,6 +2879,13 @@ export const TRILHAS: Trilha[] = [
         titulo: "O mercado de 2027",
         resumo: "Os números de 2026, as previsões e as metas de 2027 da Unidunedev.",
         minutos: 20,
+      },
+      {
+        slug: "roteiro-por-senioridade",
+        arquivo: "08-roteiro-por-senioridade",
+        titulo: "Roteiro de entrevista por senioridade",
+        resumo: "O que cai para júnior, pleno e sênior, com a aula do Café de cada tema.",
+        minutos: 18,
       },
     ],
   },

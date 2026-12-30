@@ -639,6 +639,74 @@ export function Bebida({ trilha, tamanho = 120 }: { trilha: TrilhaId; tamanho?: 
         </g>
       )}
 
+      {/* Café no delivery: a moto com a caixa térmica e o sinal de Wi-Fi no caminho. */}
+      {trilha === "redes" && (
+        <g>
+          <ellipse cx="60" cy="104" rx="44" ry="5" fill="#000" opacity="0.1" />
+          <rect x="58" y="44" width="34" height="28" rx="4" fill="#c96a3a" />
+          <rect x="62" y="50" width="26" height="6" rx="2" fill="#f3e6d3" />
+          <path d="M30 80h50l10-8H44z" fill="#2f6b8f" />
+          <path
+            d="M40 72l-8-22h-8"
+            fill="none"
+            stroke="#2f4a63"
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+          <circle cx="32" cy="88" r="12" fill="#3d2a20" />
+          <circle cx="32" cy="88" r="5" fill="#d9c8b4" />
+          <circle cx="88" cy="88" r="12" fill="#3d2a20" />
+          <circle cx="88" cy="88" r="5" fill="#d9c8b4" />
+          <g className="com-respira">
+            <path
+              d="M18 34a20 20 0 0 1 28 0"
+              fill="none"
+              stroke="#5c8dd6"
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M24 40a11 11 0 0 1 16 0"
+              fill="none"
+              stroke="#5c8dd6"
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
+            <circle cx="32" cy="46" r="3" fill="#5c8dd6" />
+          </g>
+        </g>
+      )}
+
+      {/* Espresso duplo: a máquina de dois grupos, duas xícaras enchendo juntas. */}
+      {trilha === "concorrencia" && (
+        <g>
+          <ellipse cx="60" cy="106" rx="44" ry="5" fill="#000" opacity="0.1" />
+          <rect x="14" y="18" width="92" height="30" rx="6" fill="#6b6b75" />
+          <rect x="20" y="24" width="80" height="6" rx="3" fill="#8a8a94" />
+          <rect x="28" y="48" width="18" height="10" rx="2" fill="#3d3d45" />
+          <rect x="74" y="48" width="18" height="10" rx="2" fill="#3d3d45" />
+          <path
+            className="beb-vapor beb-v1"
+            d="M37 60v14"
+            stroke="#6b3a2a"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <path
+            className="beb-vapor beb-v2"
+            d="M83 60v14"
+            stroke="#6b3a2a"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <path d="M26 78h22v10a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8z" fill="#fffaf3" />
+          <path d="M72 78h22v10a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8z" fill="#fffaf3" />
+          <ellipse cx="37" cy="79" rx="10" ry="2.4" fill="#6b3a2a" />
+          <ellipse cx="83" cy="79" rx="10" ry="2.4" fill="#6b3a2a" />
+          <rect x="10" y="98" width="100" height="4" rx="2" fill="#8a8a94" />
+        </g>
+      )}
+
       {/* A receita da vó: o caderno velho, manchado de café, com um bilhete colado. */}
       {trilha === "legado" && (
         <g>
@@ -816,6 +884,8 @@ const ITENS: Record<TrilhaId, string[]> = {
   funcional: ["map", "λ", "filter", "=>", "reduce", "pure", "const", "λ", "compose", "[ ]"],
   arquitetura: ["→", "▭", "camada", "▭→▭", "fila", "ADR", "API", "▭", "cache", "→"],
   "design-system": ["◯", "token", "▢", "--cor", "4px", "Aa", "◯", "estado", "AA", "▢"],
+  redes: ["GET", "200", "DNS", "443", "TCP", "SYN", "ACK", "TLS", "127.0.0.1", "304"],
+  concorrencia: ["async", "await", "lock", "thread", "∥", "mutex", "race", "pool", "⇄", "join"],
   legado: [
     "// TODO",
     "v1.2",

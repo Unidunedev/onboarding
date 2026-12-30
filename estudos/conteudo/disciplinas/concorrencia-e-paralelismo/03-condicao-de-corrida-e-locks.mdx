@@ -1,0 +1,206 @@
+<Aquecimento perguntas={[
+  { p: "Qual a diferença entre processo e thread?", r: "Processo tem memória própria; threads do mesmo processo compartilham a memória." },
+  { p: "Por que threads em Python não aceleram cálculo pesado?", r: "Por causa do GIL, que deixa só uma thread executar código Python por vez." },
+  { p: "Por que não fazer cálculo pesado na thread da interface?", r: "Porque a tela congela enquanto ele não termina." },
+]} />
+
+Threads compartilham memória. Isso é ótimo para velocidade e é a origem dos bugs mais traiçoeiros da programação: aqueles que aparecem uma vez em mil execuções e somem quando você tenta investigar. Esta aula é sobre o mais famoso deles, a **condição de corrida**, e sobre as ferramentas para evitá-la.
+
+<Chute pergunta="A linha `contador = contador + 1` é uma operação só. Duas threads executando ela ao mesmo tempo, mil vezes cada, terminam com o contador em 2000?">
+
+Não necessariamente. Para o processador, essa linha são **três** passos: ler o valor, somar um, escrever de volta. Se as duas threads leem o mesmo valor antes de qualquer uma escrever, as duas escrevem o mesmo resultado, e um incremento **some**. O contador termina com menos de 2000, e um número diferente a cada execução.
+
+</Chute>
+
+## A última fatia de bolo
+
+<Nota tipo="analogia" titulo="Pensa assim: dois garçons e a vitrine">
+
+Dois garçons olham a vitrine ao mesmo tempo: "tem uma fatia de bolo, pode vender". Os dois anotam o pedido. Os dois voltam para pegar. Só tem uma fatia. Um cliente fica sem bolo, e o sistema de estoque diz que vendeu duas.
+
+O problema não é nenhum dos garçons ter errado. É **olhar e pegar** serem dois passos separados, com tempo entre eles para outra pessoa entrar no meio.
+
+</Nota>
+
+## Vendo a corrida acontecer
+
+```python
+import threading
+
+contador = 0
+
+def somar():
+    global contador
+    for _ in range(100_000):
+        atual = contador        # 1. ler
+        atual = atual + 1       # 2. somar
+        contador = atual        # 3. escrever
+
+threads = [threading.Thread(target=somar) for _ in range(4)]
+for t in threads: t.start()
+for t in threads: t.join()
+
+print(contador)   # deveria ser 400000
+```
+
+Rode algumas vezes. Em muitas execuções, o resultado fica abaixo de 400 mil, e muda a cada vez. Isso é uma **condição de corrida**: o resultado depende de qual thread chega primeiro, numa ordem que ninguém controla.
+
+## A seção crítica e o lock
+
+O trecho que lê e escreve o dado compartilhado é a **seção crítica**: só uma thread pode estar dentro dela por vez. A ferramenta mais comum para garantir isso é o **lock** (ou *mutex*, de "exclusão mútua"):
+
+```python
+trava = threading.Lock()
+
+def somar():
+    global contador
+    for _ in range(100_000):
+        with trava:             # só uma thread por vez aqui dentro
+            contador = contador + 1
+```
+
+Agora o resultado é sempre 400 mil. O `with trava` pega o lock na entrada e solta na saída, mesmo se der erro no meio.
+
+<Nota tipo="dica" titulo="Segure o lock pelo menor tempo possível">
+
+Enquanto uma thread segura o lock, as outras ficam esperando. Se dentro da seção crítica tiver uma chamada de rede ou uma consulta ao banco, todo mundo para junto. Regra: dentro do lock, só a leitura e a escrita do dado compartilhado. Prepare tudo antes, e faça o resto depois.
+
+</Nota>
+
+## Outras ferramentas
+
+| Ferramenta | Para quê |
+| --- | --- |
+| **Lock / mutex** | uma thread por vez na seção crítica |
+| **Operação atômica** | um passo indivisível que o processador garante (`AtomicInteger` no Java, `atomic` no Go) |
+| **Semáforo** | no máximo N threads ao mesmo tempo (ex.: só 5 conexões com o banco) |
+| **Fila segura para threads** | uma thread coloca, outra tira, sem precisar de lock manual |
+| **Imutabilidade** | dado que nunca muda não tem corrida (a trilha funcional, o Mel, mostra isso) |
+
+## Deadlock: o abraço travado
+
+Locks resolvem a corrida e trazem um problema novo. Imagine:
+
+```texto
+Thread A: pega a trava do ESTOQUE ... agora quer a trava do CAIXA
+Thread B: pega a trava do CAIXA   ... agora quer a trava do ESTOQUE
+```
+
+A espera B soltar o caixa. B espera A soltar o estoque. Ninguém solta. O programa **para para sempre**, sem erro e sem log. Isso é um **deadlock**.
+
+<Nota tipo="analogia" titulo="Pensa assim: a porta estreita">
+
+Dois garçons com bandejas se encontram na porta estreita da cozinha. Cada um espera o outro passar primeiro. Se ninguém ceder, ninguém passa nunca.
+
+</Nota>
+
+Para acontecer um deadlock, quatro condições precisam existir juntas (as **condições de Coffman**): exclusão mútua, segurar um recurso enquanto espera outro, ninguém tirar o recurso à força e uma espera circular. Quebre qualquer uma e o deadlock some. Na prática:
+
+- **Sempre pegue os locks na mesma ordem.** Se todo mundo pega primeiro o estoque e depois o caixa, a espera circular não existe.
+- **Use tempo limite**: tente pegar o lock por, no máximo, alguns segundos; se não conseguir, desista e tente de novo depois.
+- **Evite segurar dois locks** sempre que der.
+
+<Nota tipo="curiosidade" titulo="O banco de dados também tem isso">
+
+Duas transações atualizando as mesmas linhas em ordem diferente também entram em deadlock. Os bancos detectam e cancelam uma delas, com um erro do tipo `deadlock detected`. O código precisa estar preparado para tentar de novo. A aula de ACID, na trilha A despensa, volta nisso.
+
+</Nota>
+
+## Como os profissionais evitam
+
+Lock bem colocado funciona, mas é fácil errar. Por isso, sistemas maduros tentam **não compartilhar** dado mutável:
+
+- Cada tarefa trabalha nos **próprios dados** e devolve um resultado, que é juntado no fim.
+- Threads conversam por **filas e mensagens** em vez de mexer na mesma variável. O Go resume isso numa frase: "não comunique compartilhando memória; compartilhe memória comunicando".
+- O dado compartilhado de verdade fica no **banco**, que já tem transações, travas e restrições feitas para isso.
+
+<Explique pergunta="Por que uma condição de corrida pode passar em todos os testes e aparecer só em produção?">
+
+Porque ela depende da ordem exata em que as threads executam, e essa ordem muda a cada execução. Nos testes, com pouca carga, é raro duas threads entrarem na seção crítica no mesmo instante. Em produção, com muitos usuários e muitos núcleos, a coincidência acontece com frequência. Para piorar, colocar um print ou um depurador muda o tempo das threads e pode fazer o bug sumir enquanto você investiga.
+
+</Explique>
+
+<Tarefa titulo="Ache e corrija a corrida">
+
+Esta função de um sistema de ingressos roda em várias threads ao mesmo tempo, uma por pedido. Ache o problema e proponha duas correções: uma com lock no código e outra que nem precisa de lock.
+
+```python-exemplo
+ingressos_restantes = 100
+
+def comprar(usuario):
+    global ingressos_restantes
+    if ingressos_restantes > 0:
+        registrar_venda(usuario)          # grava no banco, demora ~50 ms
+        ingressos_restantes -= 1
+        return "ok"
+    return "esgotado"
+```
+
+<Dica>
+
+O `if` e o `-= 1` são passos separados, com uma espera de 50 ms no meio. E pense: onde o número de ingressos deveria morar, se vários servidores vendem ao mesmo tempo?
+
+</Dica>
+
+<Resposta>
+
+O problema: várias threads passam pelo `if` enquanto o primeiro `registrar_venda` ainda está demorando. Com o último ingresso, dez pessoas podem comprar.
+
+**Correção 1, com lock**: reservar o ingresso dentro do lock, e deixar a parte demorada fora dele.
+
+```python-exemplo
+trava = threading.Lock()
+
+def comprar(usuario):
+    global ingressos_restantes
+    with trava:
+        if ingressos_restantes <= 0:
+            return "esgotado"
+        ingressos_restantes -= 1          # reserva na hora
+    registrar_venda(usuario)              # demorado, fora do lock
+    return "ok"
+```
+
+**Correção 2, sem lock no código**: deixar o banco decidir, numa operação só. Isso funciona até com vários servidores, o que o lock no código não resolve.
+
+```sql
+UPDATE eventos
+   SET restantes = restantes - 1
+ WHERE id = 42 AND restantes > 0;
+-- se nenhuma linha foi alterada, esgotou
+```
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que é uma condição de corrida?"
+  opcoes={["Um teste de velocidade", "Um bug em que o resultado depende da ordem em que threads acessam um dado compartilhado", "Um tipo de loop infinito"]}
+  correta={1}
+  explicacao="Como a ordem muda a cada execução, o resultado também muda, e o bug aparece de vez em quando."
+/>
+
+<Quiz
+  pergunta="Qual é a forma mais simples de evitar deadlock com dois locks?"
+  opcoes={["Usar mais locks", "Sempre pegar os locks na mesma ordem", "Desligar o lock em produção"]}
+  correta={1}
+  explicacao="Com a mesma ordem, não há espera circular, e uma das quatro condições do deadlock deixa de existir."
+/>
+
+<Cartoes itens={[
+  { frente: "Condição de corrida", verso: "O resultado depende de qual thread chega primeiro num dado compartilhado." },
+  { frente: "Seção crítica", verso: "O trecho que lê e escreve o dado compartilhado: uma thread por vez." },
+  { frente: "Lock (mutex)", verso: "Garante exclusão mútua na seção crítica. Segure pelo menor tempo possível." },
+  { frente: "Deadlock", verso: "Threads esperando umas pelas outras para sempre, cada uma segurando o que a outra quer." },
+  { frente: "Como evitar deadlock", verso: "Locks sempre na mesma ordem, tempo limite e evitar segurar dois ao mesmo tempo." },
+  { frente: "A saída dos profissionais", verso: "Não compartilhar dado mutável: filas, mensagens, imutabilidade e o banco para o que é compartilhado." },
+]} />
+
+## Resumindo
+
+- `x = x + 1` são **três passos**; duas threads no meio deles perdem dados.
+- **Condição de corrida**: o resultado depende da ordem. Proteja a **seção crítica** com **lock**.
+- Segure o lock pelo **menor tempo** possível, sem rede dentro.
+- **Deadlock**: locks na **mesma ordem**, com **tempo limite**.
+- Melhor ainda: **não compartilhe** dado mutável; deixe o compartilhado com o **banco**.

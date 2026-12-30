@@ -1,7 +1,7 @@
 <Aquecimento perguntas={[
-  { p: "Por que servidores precisam ser sem estado para escalar horizontalmente?", r: "Porque qualquer servidor pode receber qualquer pedido; o que fica na memória de um não existe para os outros." },
-  { p: "O que é uma réplica de leitura?", r: "Uma cópia do banco principal que atende leituras, e pode chegar um pouco atrasada." },
-  { p: "Qual é o último remédio de escala do banco?", r: "Particionar (sharding)." },
+  { p: "Qual a diferença entre escalabilidade e elasticidade?", r: "Escalabilidade é aguentar mais carga com mais recursos; elasticidade é acrescentar e tirar recursos automaticamente com a demanda." },
+  { p: "Por que separar os health checks de 'vivo' e 'pronto'?", r: "Para uma dependência lenta não fazer o balanceador tirar todos os servidores da roda ao mesmo tempo." },
+  { p: "Por que evitar sessão grudada?", r: "Se o servidor cair o usuário perde a sessão, a carga fica desigual e desligar servidores fica difícil." },
 ]} />
 
 Dois truques resolvem a maior parte dos problemas de escala do dia a dia: guardar perto o que se pede muito (**cache**) e anotar o que pode esperar para fazer depois (**fila**). Toda cafeteria cheia usa os dois.

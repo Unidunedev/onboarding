@@ -1,0 +1,160 @@
+<Aquecimento perguntas={[
+  { p: "O que o await faz com o resto do programa?", r: "Nada: só aquela função pausa, e o event loop atende outras tarefas." },
+  { p: "Por que async não é o mesmo que paralelo?", r: "Porque o código continua numa thread só; cálculo pesado bloqueia o loop do mesmo jeito." },
+  { p: "Como limitar quantas tarefas rodam ao mesmo tempo?", r: "Com um semáforo (ou uma biblioteca como p-limit)." },
+]} />
+
+Última aula da trilha. Até aqui você viu as peças: threads, locks, event loop. No dia a dia, quase ninguém monta concorrência peça por peça. Esta aula mostra os **padrões** que os sistemas de verdade usam, onde a concorrência aparece sem você perceber, e as perguntas que caem em entrevista.
+
+<Chute pergunta="Um servidor web que roda com 4 processos e várias threads cada precisa de lock em toda variável global?">
+
+O certo é que o servidor **não tenha** estado mutável compartilhado em variável global. Cada pedido trabalha com os próprios dados, e o que precisa ser compartilhado (sessões, contadores, estoque) fica no **banco** ou num **cache compartilhado**. Lock em variável global não resolve nem o básico: com 4 processos (ou 4 servidores), cada um tem a sua própria cópia da variável.
+
+</Chute>
+
+## Os padrões que resolvem 90% dos casos
+
+<Passos itens={[
+  { icone: "🧺", titulo: "Grupo de trabalhadores", texto: "N threads ou processos pegando tarefas de uma fila" },
+  { icone: "📨", titulo: "Produtor e consumidor", texto: "quem gera trabalho põe na fila; quem faz, tira" },
+  { icone: "🗺️", titulo: "Dividir e juntar", texto: "parte os dados, processa em paralelo, junta no fim" },
+  { icone: "🏦", titulo: "O banco decide", texto: "o dado compartilhado com transação e restrição" },
+]} />
+
+**Grupo de trabalhadores** (*worker pool*): você já viu o `ThreadPoolExecutor`, o `Executors` do Java, as goroutines lendo de um channel. O número de trabalhadores é o seu controle de carga.
+
+**Produtor e consumidor**: uma parte do sistema gera tarefas (pedidos de e-mail, imagens para processar) e coloca numa fila; outra parte consome no seu ritmo. Dentro de um programa, a fila é uma estrutura segura para threads; entre servidores, é uma fila de verdade (a trilha A hora do rush, aula de cache e filas).
+
+**Dividir e juntar** (*map/reduce*): para cálculo pesado, cada pedaço dos dados é processado separadamente, sem compartilhar nada, e os resultados são combinados no fim. Sem dado compartilhado, não há corrida.
+
+**O banco decide**: o estoque, o saldo, a vaga do ingresso. Em vez de travar no código, a operação vai inteira para o banco, que tem transações, travas e restrições feitas exatamente para isso.
+
+## Onde a concorrência aparece sem você pedir
+
+- **Servidor web**: cada pedido chega numa thread, processo ou tarefa diferente. Dois cliques no mesmo botão são dois pedidos concorrentes.
+- **Banco de dados**: centenas de transações ao mesmo tempo, mexendo nas mesmas tabelas.
+- **Vários servidores**: com balanceador, o mesmo usuário pode estar em dois servidores ao mesmo tempo (duas abas).
+- **Filas**: dois trabalhadores podem receber a mesma mensagem (entrega "pelo menos uma vez").
+- **App mobile**: a interface, as respostas da API e as notificações chegando em momentos imprevisíveis.
+- **Front-end**: o usuário digita na busca e três respostas voltam fora de ordem, a mais antiga por último, sobrescrevendo a mais nova.
+
+<Nota tipo="dica" titulo="A busca que mostra o resultado errado">
+
+O último caso acima é muito comum. O usuário digita "caf", depois "café". As duas buscas vão para a API; a de "caf" demora mais e chega por último, e a tela mostra o resultado errado. Soluções: cancelar o pedido anterior (`AbortController` no JavaScript), ou ignorar respostas que não são da busca mais recente. E esperar o usuário parar de digitar por uns 300 ms antes de buscar (*debounce*).
+
+</Nota>
+
+## Checklist de código concorrente
+
+Antes de aprovar um código que roda em paralelo, pergunte:
+
+| Pergunta | Se a resposta for "sim"... |
+| --- | --- |
+| Duas execuções podem mexer no mesmo dado? | proteja (lock, atômico) ou leve para o banco |
+| Existe "olhar e depois fazer" em dois passos? | transforme num passo só |
+| Tem espera (rede, banco) dentro de um lock? | tire a espera de dentro |
+| Pega mais de um lock? | sempre na mesma ordem, com tempo limite |
+| Pode rodar duas vezes a mesma tarefa? | deixe idempotente |
+| Dispara muitas tarefas ao mesmo tempo? | limite com semáforo ou grupo |
+| Tem cálculo pesado no event loop ou na thread da interface? | mande para fora |
+
+## Testar concorrência
+
+Bugs de concorrência são difíceis de pegar com teste comum. O que ajuda:
+
+- **Teste de carga**: disparar o mesmo pedido centenas de vezes ao mesmo tempo (ferramentas como k6 ou o próprio `Promise.all` num script) e conferir o resultado. Ex.: 100 compras simultâneas do último ingresso; só uma pode passar.
+- **Detectores de corrida**: o Go tem `go test -race`; o Java e o C++ têm ferramentas parecidas.
+- **Revisão com o checklist acima**: muitas corridas se acham lendo o código com a pergunta "e se duas pessoas fizerem isso ao mesmo tempo?".
+
+<Nota tipo="ia" titulo="A IA e a concorrência">
+
+Código gerado por IA costuma funcionar perfeitamente com **um** usuário e quebrar com vários: o "olhar e depois fazer" em dois passos, a variável global de contador, o `await` em sequência. Quando a IA escrever algo que mexe com estoque, saldo, vagas ou contadores, faça a pergunta do checklist: **e se dois pedidos chegarem juntos?**
+
+</Nota>
+
+## Perguntas que caem em entrevista
+
+| Pergunta | O que mostrar |
+| --- | --- |
+| Diferença entre concorrência e paralelismo | lidar × executar ao mesmo tempo; E/S × CPU |
+| Processo × thread | memória isolada × compartilhada |
+| O que é condição de corrida? Dê um exemplo | o contador ou o último ingresso, e a correção |
+| Como evitar deadlock? | ordem fixa de locks, tempo limite, condições de Coffman |
+| Como o Node atende muitas conexões com uma thread? | event loop e esperas não bloqueantes |
+| Duas pessoas compram o último produto: como garantir? | operação atômica no banco ou restrição, não `if` no código |
+
+<Explique pergunta="Por que um lock numa variável global não resolve a concorrência num sistema com vários servidores?">
+
+Porque cada servidor (e cada processo) tem a sua própria memória e, portanto, a sua própria cópia da variável e do lock. O lock só impede que threads do mesmo processo entrem juntas na seção crítica. Dois pedidos que caem em servidores diferentes nem enxergam o lock um do outro. Por isso o dado compartilhado de verdade fica num lugar que todos acessam e que sabe lidar com concorrência: o banco de dados, com transações e restrições, ou um cache compartilhado com operações atômicas.
+
+</Explique>
+
+<Tarefa titulo="O cupom de uso único">
+
+Uma loja tem cupons de uso único. O código é:
+
+```javascript-exemplo
+async function usarCupom(codigo, pedidoId) {
+  const cupom = await db.cupons.buscar(codigo);
+  if (cupom.usado) throw new Error("cupom já usado");
+  await db.pedidos.aplicarDesconto(pedidoId, cupom.valor);
+  await db.cupons.marcarUsado(codigo);
+}
+```
+
+Num sábado de promoção, um cliente usou o mesmo cupom em cinco pedidos, abrindo cinco abas e clicando ao mesmo tempo. Explique por quê e corrija.
+
+<Dica>
+
+Onde está o "olhar e depois fazer"? E qual operação única no banco pode marcar o cupom e dizer se deu certo?
+
+</Dica>
+
+<Resposta>
+
+Os cinco pedidos chegam juntos (talvez em servidores diferentes), os cinco leem `usado = false` antes de qualquer um marcar, e os cinco aplicam o desconto. É o "olhar e depois fazer" em passos separados.
+
+A correção é marcar o cupom **numa operação atômica** e só aplicar o desconto se ela deu certo, tudo numa transação:
+
+```sql
+UPDATE cupons
+   SET usado = true, pedido_id = $2
+ WHERE codigo = $1 AND usado = false;
+-- se nenhuma linha foi alterada: cupom já usado, desfaz a transação
+```
+
+Em seguida, aplicar o desconto na mesma transação. Assim, só um dos cinco pedidos consegue alterar a linha, sem nenhum lock no código e funcionando com quantos servidores existirem. Um teste de carga com cinco chamadas simultâneas prova a correção.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O usuário digita rápido na busca e a tela mostra o resultado de um termo antigo. Qual a causa?"
+  opcoes={["A API está fora do ar", "Respostas voltaram fora de ordem, e a mais antiga chegou por último", "O banco está lento"]}
+  correta={1}
+  explicacao="Cancele o pedido anterior ou ignore respostas que não são da busca mais recente, e use debounce."
+/>
+
+<Quiz
+  pergunta="Qual a forma mais segura de garantir que só uma pessoa compre o último ingresso, com vários servidores?"
+  opcoes={["Um if no código antes de vender", "Uma operação atômica no banco (UPDATE ... WHERE restantes > 0) ou uma restrição", "Um lock numa variável global"]}
+  correta={1}
+  explicacao="O banco é o único lugar que todos os servidores compartilham, e ele sabe fazer a operação de forma atômica."
+/>
+
+<Cartoes itens={[
+  { frente: "Grupo de trabalhadores", verso: "N threads ou processos pegando tarefas de uma fila." },
+  { frente: "Produtor e consumidor", verso: "Quem gera trabalho põe na fila; quem faz, tira no seu ritmo." },
+  { frente: "Dividir e juntar", verso: "Processar pedaços separados, sem compartilhar nada, e combinar no fim." },
+  { frente: "A pergunta do checklist", verso: "E se dois pedidos chegarem juntos?" },
+  { frente: "Respostas fora de ordem no front", verso: "Cancelar o pedido anterior (AbortController), ignorar os velhos e usar debounce." },
+]} />
+
+## Resumindo
+
+- Use **padrões**: grupo de trabalhadores, produtor e consumidor, dividir e juntar.
+- O dado **compartilhado** de verdade fica no **banco**, com operações atômicas.
+- Concorrência aparece **sem você pedir**: servidor, banco, filas, app, front.
+- Revise com a pergunta: **e se dois pedidos chegarem juntos?**
+- Teste com **carga simultânea** e detectores de corrida.

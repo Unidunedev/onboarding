@@ -1,0 +1,175 @@
+<Aquecimento perguntas={[
+  { p: "Qual a diferença entre escalar vertical e horizontalmente?", r: "Vertical é uma máquina maior; horizontal é mais máquinas iguais, com balanceador." },
+  { p: "Por que os servidores precisam ser sem estado para escalar horizontalmente?", r: "Porque qualquer servidor pode receber qualquer pedido; o que fica na memória de um não existe para os outros." },
+  { p: "O que é uma réplica de leitura?", r: "Uma cópia do banco principal que atende leituras, e pode chegar um pouco atrasada." },
+]} />
+
+A aula anterior colocou o balanceador na frente dos servidores, como uma caixa preta. Esta abre a caixa: como ele escolhe para quem mandar cada pedido, o que acontece quando um servidor adoece e como o número de servidores pode **crescer e encolher sozinho** com o movimento. Esse último ponto tem nome: **elasticidade**, assunto certo nas entrevistas de nível pleno.
+
+<Chute pergunta="Escalabilidade e elasticidade são a mesma coisa?">
+
+Não. **Escalabilidade** é a capacidade de aguentar mais carga quando você acrescenta recursos. **Elasticidade** é acrescentar e **tirar** recursos **automaticamente**, acompanhando a demanda: mais servidores no almoço, menos de madrugada. Um sistema pode ser escalável e nada elástico (alguém precisa subir servidor na mão toda Black Friday).
+
+</Chute>
+
+## O balanceador, por dentro
+
+<Nota tipo="analogia" titulo="Pensa assim: a recepcionista da cafeteria">
+
+Na hora do rush, uma recepcionista na porta encaminha cada cliente para um caixa. Ela pode simplesmente revezar ("você no caixa 1, você no 2, você no 3"), mandar para o caixa com **menos fila**, ou sempre mandar o mesmo cliente para o mesmo caixa. E, se um caixa travar, ela para de mandar gente para lá.
+
+</Nota>
+
+Os jeitos mais comuns de escolher:
+
+| Algoritmo | Como escolhe | Bom quando |
+| --- | --- | --- |
+| **Rodízio** (*round robin*) | um de cada vez, em ordem | servidores iguais e pedidos parecidos |
+| **Rodízio com peso** | servidores maiores recebem mais | máquinas de tamanhos diferentes |
+| **Menos conexões** | quem está mais livre agora | pedidos com durações muito diferentes |
+| **Hash** (do IP ou de uma chave) | o mesmo cliente sempre no mesmo servidor | cache local por servidor, conexões longas |
+
+## Camada 4 ou camada 7
+
+Lembra das camadas da trilha de redes? O balanceador pode trabalhar em duas delas:
+
+| | Camada 4 (transporte) | Camada 7 (aplicação) |
+| --- | --- | --- |
+| Enxerga | IP e porta | o pedido HTTP inteiro: rota, cabeçalhos, cookies |
+| Pode decidir por | conexão | rota (`/api` vai para um grupo, `/imagens` para outro) |
+| Velocidade | mais rápido | um pouco mais de trabalho |
+| Extras | quase nenhum | terminar o HTTPS, comprimir, limitar taxa, cache |
+
+A maioria dos sistemas web usa um balanceador de camada 7 (como os da nuvem, o Nginx ou o da Cloudflare), que também **termina o HTTPS**: o certificado fica nele, e o tráfego até os servidores segue dentro da rede interna (de preferência, também cifrado).
+
+## Health checks: quem está doente sai da roda
+
+O balanceador chama periodicamente uma rota de saúde em cada servidor:
+
+```javascript-exemplo
+app.get("/saude", async (req, res) => {
+  const bancoOk = await db.ping().then(() => true).catch(() => false);
+  res.status(bancoOk ? 200 : 503).json({ banco: bancoOk });
+});
+```
+
+Se um servidor falha algumas vezes seguidas, sai da roda; quando volta a responder bem, entra de novo.
+
+<Nota tipo="cuidado" titulo="A saúde que derruba tudo">
+
+Se o health check depende do banco e o **banco** fica lento, **todos** os servidores falham no check ao mesmo tempo, e o balanceador tira todos da roda: o site cai inteiro, mesmo com servidores funcionando. Por isso muitas equipes separam dois checks: **"estou vivo"** (o processo responde, sem dependências) e **"estou pronto"** (consigo atender, com dependências), e usam com cuidado o segundo para tirar servidores da roda.
+
+</Nota>
+
+## Sessão grudada: tentação e problema
+
+Com **sessão grudada** (*sticky session*), o balanceador manda o mesmo usuário sempre para o mesmo servidor, normalmente por um cookie. Resolve rápido quando a sessão está na memória do servidor, mas:
+
+- Se aquele servidor cair, o usuário perde a sessão.
+- A carga fica desigual (um servidor com os usuários mais ativos).
+- Desligar servidores para economizar fica difícil.
+
+A solução de verdade é a da aula anterior: **servidor sem estado**, com a sessão num token ou num armazenamento compartilhado. A exceção comum são conexões longas, como WebSocket, que naturalmente ficam presas a um servidor enquanto durarem.
+
+## Elasticidade: crescer e encolher sozinho
+
+Na nuvem, um **grupo com escala automática** (*autoscaling*) liga e desliga servidores seguindo uma regra:
+
+```texto
+Mínimo: 2 servidores    Máximo: 20 servidores
+Se a CPU média passar de 65% por 3 minutos: +2 servidores
+Se a CPU média ficar abaixo de 30% por 15 minutos: -1 servidor
+```
+
+As decisões que importam:
+
+| Decisão | Por quê |
+| --- | --- |
+| **Qual métrica** | CPU funciona para cálculo; para APIs que esperam muito, **pedidos por segundo** ou **tamanho da fila** refletem melhor a carga |
+| **Mínimo** | nunca menos de 2, para sobreviver à queda de um |
+| **Máximo** | um teto protege a sua conta (e o banco, que não escala junto) |
+| **Subir rápido, descer devagar** | se descer rápido demais, o sistema fica ligando e desligando sem parar |
+| **Tempo para ficar pronto** | um servidor novo leva de segundos a minutos para iniciar; o pico pode chegar antes dele |
+
+<Nota tipo="dica" titulo="Quando o pico tem hora marcada">
+
+Se você sabe que o movimento explode às 8h ou no começo da Black Friday, não espere a métrica subir: **agende** a escala para aumentar antes. A escala por métrica é para o imprevisto; a agendada, para o previsível.
+
+</Nota>
+
+## Escala até zero (e o preço de começar frio)
+
+Plataformas **serverless** (como Cloudflare Workers, AWS Lambda e Cloud Run) levam a elasticidade ao extremo: sem movimento, **zero** servidores e quase zero de custo; com movimento, quantas cópias precisar. O preço é a **partida a frio** (*cold start*): o primeiro pedido depois de um tempo parado pode demorar mais, enquanto a cópia é criada. Para APIs muito sensíveis a latência, algumas equipes mantêm um mínimo sempre ligado.
+
+## O que não escala junto
+
+Escalar os servidores de aplicação é fácil. O resto nem sempre acompanha:
+
+- O **banco** tem limite de conexões: 20 servidores com 50 conexões cada são mil conexões. Por isso existe o pool (e ferramentas como o PgBouncer, que juntam conexões).
+- **Serviços de terceiros** têm limite de pedidos.
+- **Custo**: escala automática sem teto, num ataque ou num bug que repete pedidos, vira uma conta enorme.
+
+<Explique pergunta="Por que é comum a escala automática subir rápido e descer devagar?">
+
+Porque errar para cima custa só um pouco de dinheiro por alguns minutos, enquanto errar para baixo derruba o atendimento. Se o grupo desliga servidores logo que a carga cai um pouco, e a carga volta, ele precisa ligar de novo, e os servidores novos levam tempo para ficar prontos. O resultado é um sistema que fica oscilando e falha justamente nos picos. Subindo rápido e descendo devagar, ele acompanha os picos e só economiza quando a queda é real.
+
+</Explique>
+
+<Tarefa titulo="Configure a escala do app de delivery">
+
+O app de delivery de uma rede de cafeterias tem picos fortes no café da manhã (7h às 9h) e no almoço (11h30 às 13h30), e quase nada de madrugada. A API passa a maior parte do tempo esperando o banco e serviços de pagamento. Cada servidor novo leva 90 segundos para ficar pronto. Defina:
+
+1. Mínimo e máximo de servidores, e por quê.
+2. A métrica para escalar.
+3. As regras de subir e descer.
+4. O que fazer pelos horários de pico conhecidos.
+5. Um cuidado com o banco de dados.
+
+<Dica>
+
+A API espera mais do que calcula: a CPU pode ficar baixa mesmo sobrecarregada. E 90 segundos de partida é muito para um pico súbito.
+
+</Dica>
+
+<Resposta>
+
+1. **Mínimo de 2** (sobreviver à queda de um); **máximo** calculado pelo que o banco e o orçamento aguentam, por exemplo 16.
+2. **Pedidos por segundo por servidor** (ou tempo de resposta), não CPU, porque a API espera mais do que calcula.
+3. Subir 2 servidores quando passar de 70% da capacidade medida por 2 minutos; descer 1 quando ficar abaixo de 30% por 15 minutos.
+4. **Escala agendada**: aumentar para uns 8 servidores às 6h45 e às 11h15, antes dos picos, compensando os 90 segundos de partida.
+5. Limitar as conexões de cada servidor e usar um **pool compartilhado** (como o PgBouncer), para que 16 servidores não estourem o limite de conexões do banco.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual a diferença entre escalabilidade e elasticidade?"
+  opcoes={["São a mesma coisa", "Escalabilidade é aguentar mais carga com mais recursos; elasticidade é acrescentar e tirar recursos automaticamente com a demanda", "Elasticidade é só para bancos de dados"]}
+  correta={1}
+  explicacao="Um sistema escalável pode depender de alguém subir servidores na mão. O elástico faz isso sozinho, nos dois sentidos."
+/>
+
+<Quiz
+  pergunta="Para uma API que passa a maior parte do tempo esperando o banco, qual métrica costuma ser melhor para a escala automática?"
+  opcoes={["Uso de CPU", "Pedidos por segundo ou tempo de resposta", "Espaço em disco"]}
+  correta={1}
+  explicacao="A CPU fica baixa enquanto o servidor espera, mesmo sobrecarregado. Pedidos e latência mostram a carga real."
+/>
+
+<Cartoes itens={[
+  { frente: "Rodízio, menos conexões e hash", verso: "Revezar; mandar para quem está mais livre; mandar o mesmo cliente sempre para o mesmo servidor." },
+  { frente: "Balanceador de camada 7", verso: "Enxerga o HTTP: decide por rota, termina o HTTPS, limita taxa." },
+  { frente: "Vivo × pronto", verso: "Dois health checks: o processo responde; e consegue atender, com as dependências." },
+  { frente: "Sessão grudada", verso: "O mesmo usuário sempre no mesmo servidor. Resolve rápido, mas atrapalha quedas e escala." },
+  { frente: "Elasticidade", verso: "Ligar e desligar servidores automaticamente com a demanda, com mínimo e máximo." },
+  { frente: "Partida a frio (cold start)", verso: "A demora do primeiro pedido quando uma cópia precisa ser criada do zero." },
+]} />
+
+## Resumindo
+
+- O balanceador escolhe por **rodízio, menos conexões ou hash**; o de **camada 7** enxerga o HTTP e termina o HTTPS.
+- **Health checks** tiram doentes da roda; separe **vivo** de **pronto**.
+- Evite **sessão grudada**: prefira servidor sem estado.
+- **Elasticidade**: mínimo, máximo, a **métrica certa**, subir rápido e descer devagar, e escala **agendada** para picos conhecidos.
+- O **banco** e o **custo** não escalam sozinhos.

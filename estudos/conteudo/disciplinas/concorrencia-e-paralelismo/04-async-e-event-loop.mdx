@@ -1,0 +1,226 @@
+<Aquecimento perguntas={[
+  { p: "O que é uma condição de corrida?", r: "Um bug em que o resultado depende da ordem em que threads acessam um dado compartilhado." },
+  { p: "Qual é a forma mais simples de evitar deadlock?", r: "Sempre pegar os locks na mesma ordem (e usar tempo limite)." },
+  { p: "Por que segurar o lock pelo menor tempo possível?", r: "Porque enquanto uma thread segura, todas as outras que precisam dele ficam paradas." },
+]} />
+
+JavaScript, Dart e o `asyncio` do Python fazem milhares de coisas ao mesmo tempo com **uma thread só**. Parece mágica, mas é uma ideia simples: nunca ficar parado esperando. Esta aula explica o **event loop** e o `async`/`await`, que você usa todo dia, às vezes sem perceber o que acontece por baixo.
+
+<Chute pergunta="Quando você escreve `await fetch(url)`, o programa inteiro fica parado esperando a resposta?">
+
+Não. Só **aquela função** pausa. O `await` diz: "quando a resposta chegar, continue daqui". Enquanto isso, o event loop volta a atender outras coisas: outros cliques, outros pedidos, outras respostas que chegaram. É por isso que um servidor Node com uma thread atende milhares de conexões.
+
+</Chute>
+
+## O barista que nunca espera parado
+
+<Nota tipo="analogia" titulo="Pensa assim: o barista com o caderninho">
+
+Um barista sozinho atende o balcão. Ele coloca o leite para vaporizar e, em vez de ficar olhando, anota no caderninho: "quando o leite ficar pronto, fazer o cappuccino da mesa 3". Vai atender o próximo cliente. Quando a jarra apita, ele consulta o caderninho e continua de onde parou.
+
+O **event loop** é esse barista. O **caderninho** é a fila de tarefas. Cada `await` é uma anotação: "continue daqui quando isso ficar pronto".
+
+</Nota>
+
+## Como o event loop funciona
+
+<Passos itens={[
+  { icone: "▶️", titulo: "Executa", texto: "roda o código até chegar num await" },
+  { icone: "📝", titulo: "Anota", texto: "pede a espera ao sistema (rede, disco, timer) e guarda onde parou" },
+  { icone: "🔁", titulo: "Atende outro", texto: "pega a próxima tarefa pronta da fila" },
+  { icone: "🔔", titulo: "Chegou", texto: "a resposta volta e a continuação entra na fila" },
+]} />
+
+A espera de verdade (a rede, o disco) é feita pelo sistema operacional, fora do seu código. O event loop só é avisado quando termina. Assim, uma thread aguenta milhares de esperas ao mesmo tempo.
+
+## Em sequência ou ao mesmo tempo
+
+O erro mais comum com `async`/`await` é esperar uma coisa de cada vez quando elas não dependem uma da outra:
+
+<Abas>
+<Aba rotulo="JavaScript">
+
+```javascript-exemplo
+// Em sequência: ~300 ms (100 + 100 + 100)
+const usuario = await buscarUsuario(id);
+const pedidos = await buscarPedidos(id);
+const cupons = await buscarCupons(id);
+
+// Ao mesmo tempo: ~100 ms (a mais lenta)
+const [usuario2, pedidos2, cupons2] = await Promise.all([
+  buscarUsuario(id),
+  buscarPedidos(id),
+  buscarCupons(id),
+]);
+```
+
+Se uma falhar e você quiser as outras mesmo assim, use `Promise.allSettled`.
+
+</Aba>
+<Aba rotulo="Python">
+
+```python-exemplo
+import asyncio
+
+# Em sequência: ~300 ms
+usuario = await buscar_usuario(id)
+pedidos = await buscar_pedidos(id)
+
+# Ao mesmo tempo: ~100 ms
+usuario, pedidos, cupons = await asyncio.gather(
+    buscar_usuario(id),
+    buscar_pedidos(id),
+    buscar_cupons(id),
+)
+```
+
+</Aba>
+<Aba rotulo="Dart">
+
+```dart-exemplo
+// Ao mesmo tempo, como o Promise.all
+final resultados = await Future.wait([
+  buscarUsuario(id),
+  buscarPedidos(id),
+  buscarCupons(id),
+]);
+```
+
+</Aba>
+</Abas>
+
+Só deixe em sequência quando uma depende da outra (precisa do usuário para saber quais pedidos buscar).
+
+## O pecado capital: bloquear o loop
+
+O event loop só funciona se **ninguém segurar ele**. Um cálculo pesado ou uma função bloqueante no meio trava **tudo**: nenhum outro pedido é atendido, nenhum clique responde.
+
+```javascript-exemplo
+app.get("/relatorio", (req, res) => {
+  const pdf = gerarPdfGigante(dados);   // 3 segundos de cálculo
+  res.send(pdf);                        // nesses 3 s, o servidor INTEIRO parou
+});
+```
+
+O que trava o loop:
+
+- Cálculo pesado (criptografia, imagem, JSON enorme, laços longos).
+- Funções síncronas de disco ou rede (`fs.readFileSync` num servidor, `time.sleep` dentro de código `asyncio`, `requests.get` dentro de uma função `async` no Python).
+
+<Nota tipo="cuidado" titulo="async não é paralelo">
+
+Marcar uma função como `async` não faz ela rodar em outro núcleo. Se ela calcula sem parar, sem nenhum `await` de espera de verdade, ela bloqueia o loop do mesmo jeito. Para cálculo, mande para fora: worker thread no Node, `Isolate.run` no Dart, um grupo de processos no Python, ou uma fila com trabalhadores separados.
+
+</Nota>
+
+## Corrida também acontece com uma thread só
+
+Uma thread, nenhuma corrida? Não exatamente. Entre um `await` e outro, outras tarefas podem mudar o mesmo dado:
+
+```javascript-exemplo
+async function reservar(produtoId) {
+  const estoque = await lerEstoque(produtoId);   // lê 1
+  if (estoque > 0) {
+    await gravarEstoque(produtoId, estoque - 1); // outro pedido leu 1 enquanto isso
+  }
+}
+```
+
+Dois pedidos leem `1`, os dois gravam `0`, dois produtos vendidos com um no estoque. A correção é a mesma da aula anterior: deixar o banco fazer numa operação só (`estoque = estoque - 1 WHERE estoque > 0`).
+
+## Limitar a concorrência
+
+Fazer **tudo** ao mesmo tempo também é um erro: disparar 10 mil `fetch` de uma vez derruba o serviço do outro lado (ou te bloqueia por excesso de pedidos). O certo é limitar: no máximo 10 ou 20 ao mesmo tempo.
+
+```python-exemplo
+limite = asyncio.Semaphore(10)
+
+async def baixar_com_limite(url):
+    async with limite:          # no máximo 10 dentro daqui ao mesmo tempo
+        return await baixar(url)
+
+resultados = await asyncio.gather(*(baixar_com_limite(u) for u in urls))
+```
+
+No JavaScript, bibliotecas como a `p-limit` fazem o mesmo.
+
+<Explique pergunta="Como um servidor com uma thread só consegue atender milhares de conexões ao mesmo tempo?">
+
+Porque quase todo o tempo de uma conexão é espera: pela rede, pelo banco, por outro serviço. O event loop nunca espera parado: quando o código chega num await, ele registra a espera no sistema operacional e vai atender outra tarefa. Quando a resposta chega, a continuação entra na fila. Como a thread só trabalha quando há algo pronto para fazer, ela consegue alternar entre milhares de conexões, desde que ninguém faça cálculo pesado e bloqueie o loop.
+
+</Explique>
+
+<Tarefa titulo="Conserte a tela inicial">
+
+A tela inicial de um app de cafeteria carrega em 1,2 segundo. O código é este:
+
+```javascript-exemplo
+async function carregarInicio(usuarioId) {
+  const perfil = await api.perfil(usuarioId);          // 200 ms
+  const cardapio = await api.cardapio();               // 300 ms
+  const promocoes = await api.promocoes();             // 250 ms
+  const pedidos = await api.pedidos(usuarioId);        // 200 ms
+  const recomendados = await api.recomendar(perfil.gostos); // 250 ms
+  return { perfil, cardapio, promocoes, pedidos, recomendados };
+}
+```
+
+Reescreva para carregar o mais rápido possível. Quanto tempo vai levar, mais ou menos?
+
+<Dica>
+
+Só uma chamada depende de outra. Monte dois grupos: o que pode sair já e o que precisa esperar o perfil.
+
+</Dica>
+
+<Resposta>
+
+```javascript-exemplo
+async function carregarInicio(usuarioId) {
+  const [perfil, cardapio, promocoes, pedidos] = await Promise.all([
+    api.perfil(usuarioId),
+    api.cardapio(),
+    api.promocoes(),
+    api.pedidos(usuarioId),
+  ]);
+  const recomendados = await api.recomendar(perfil.gostos);
+  return { perfil, cardapio, promocoes, pedidos, recomendados };
+}
+```
+
+Melhor ainda: começar as recomendações assim que o perfil chegar, sem esperar o cardápio. Mesmo na versão acima, o tempo cai para uns **550 ms** (300 ms do grupo mais lento + 250 ms das recomendações), menos da metade. E, se as promoções falharem, vale usar `Promise.allSettled` para a tela abrir mesmo assim.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que acontece quando o código chega num await de uma chamada de rede?"
+  opcoes={["O programa inteiro para até a resposta chegar", "Aquela função pausa e o event loop vai atender outras tarefas", "A chamada é cancelada"]}
+  correta={1}
+  explicacao="O await registra onde continuar. A thread fica livre para o resto até a resposta voltar."
+/>
+
+<Quiz
+  pergunta="Uma função async faz um cálculo pesado sem nenhum await. O que acontece num servidor Node?"
+  opcoes={["Ela roda em outro núcleo automaticamente", "Ela bloqueia o event loop, e nenhum outro pedido é atendido enquanto isso", "Nada, async resolve"]}
+  correta={1}
+  explicacao="async não é paralelo. Cálculo pesado precisa ir para uma worker thread ou para fora do servidor."
+/>
+
+<Cartoes itens={[
+  { frente: "Event loop", verso: "Uma thread que roda o que está pronto e nunca espera parada: as esperas ficam com o sistema operacional." },
+  { frente: "O que o await faz", verso: "Pausa só aquela função e marca onde continuar quando a espera terminar." },
+  { frente: "Promise.all / asyncio.gather / Future.wait", verso: "Disparar esperas independentes ao mesmo tempo e esperar todas." },
+  { frente: "Bloquear o loop", verso: "Cálculo pesado ou função síncrona no meio: trava tudo." },
+  { frente: "async não é paralelo", verso: "Cálculo continua usando uma thread só; mande para worker, isolate ou processo." },
+  { frente: "Semáforo", verso: "Limita quantas tarefas rodam ao mesmo tempo (ex.: no máximo 10 downloads)." },
+]} />
+
+## Resumindo
+
+- O **event loop** roda o que está pronto e deixa as esperas com o sistema operacional.
+- `await` pausa **só aquela função**.
+- Esperas independentes: **ao mesmo tempo** (`Promise.all`, `gather`, `Future.wait`).
+- **Nunca bloqueie o loop**: cálculo pesado vai para fora.
+- Corrida existe até com uma thread: o banco resolve. E **limite** quantas coisas rodam juntas.

@@ -54,3 +54,28 @@ describe("metas de 2027 da carta", () => {
     }
   });
 });
+
+describe("links entre aulas", () => {
+  const textos = import.meta.glob<string>("../conteudo/**/*.mdx", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  });
+
+  it("todo link interno de uma aula aponta para uma aula que existe", () => {
+    const existentes = new Set(
+      TRILHAS.flatMap((t) => [`/${t.id}`, ...t.aulas.map((a) => `/${t.id}/${a.slug}`)]),
+    );
+    const quebrados: string[] = [];
+    for (const t of TRILHAS) {
+      for (const a of t.aulas) {
+        const texto = textos[`../conteudo/${t.pasta}/${a.arquivo}.mdx`] ?? "";
+        for (const [, alvo] of texto.matchAll(/\]\((\/[^)\s#]*)\)/g)) {
+          if (!existentes.has(alvo!)) quebrados.push(`${t.id}/${a.slug} -> ${alvo}`);
+        }
+      }
+    }
+    expect(Object.keys(textos).length).toBeGreaterThan(100);
+    expect(quebrados).toEqual([]);
+  });
+});
