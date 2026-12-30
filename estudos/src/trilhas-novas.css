@@ -357,6 +357,40 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
 }
 
+/* As duas pastas da base lado a lado, e as outras disciplinas na largura das duas */
+@media (min-width: 761px) {
+  .cardapio-base {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.cardapio-base-mais {
+  grid-column: 1 / -1;
+  margin-top: -20px;
+}
+
+/* Card sozinho na última linha: estica para ocupar a linha inteira.
+   A grade mede a própria largura para saber quantas colunas tem. */
+.cardapio-grade {
+  container-type: inline-size;
+}
+@container (min-width: 696px) and (max-width: 1051px) {
+  .cardapio-grade:not(.cardapio-grade--larga):not(:has([data-trilha="produto"]))
+    > .cartao-trilha:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@container (min-width: 1052px) {
+  .cardapio-grade:not(.cardapio-grade--larga):not(:has([data-trilha="produto"]))
+    > .cartao-trilha:last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+}
+@container (min-width: 976px) {
+  .cardapio-grade--larga > .cartao-trilha:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
 /* JavaScript (lata de cola), TypeScript (cola zero), Dart (smoothie) e Go (energético) */
 [data-trilha="javascript"] {
   --t-acento: #f7df1e;
