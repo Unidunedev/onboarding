@@ -12,7 +12,7 @@ export function Cabecalho() {
   return (
     <header className={naHome ? "cabecalho cabecalho--home" : "cabecalho"}>
       <Link to="/" className="cabecalho-marca" aria-label="Estudos Unidunedev, início">
-        <Logo size={36} />
+        <Logo edicao="escola-2027" size={36} />
         <span className="cabecalho-selo">estudos</span>
       </Link>
       <div className="cabecalho-ferramentas" role="group" aria-label="Ferramentas de estudo">

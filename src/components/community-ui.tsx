@@ -21,7 +21,7 @@ export function Header() {
         aria-label="Escola UniduneDev, o portão"
         onClick={voltarAoInicio}
       >
-        <Logo variant="icone" size={44} />
+        <Logo variant="icone" edicao="escola-2027" size={44} />
         <span className="brand-escola">
           <span className="brand-escola-nome">Escola UniduneDev</span>
           <span className="brand-escola-sub">de Código e Encantamentos</span>
