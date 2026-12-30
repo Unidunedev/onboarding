@@ -36,7 +36,10 @@ export type TrilhaId =
   | "testes"
   | "funcional"
   | "arquitetura"
-  | "design-system";
+  | "design-system"
+  | "legado"
+  | "design-de-sistemas"
+  | "producao";
 
 export type Aula = {
   /** Parte final da URL: /c/ponteiros */
@@ -1229,6 +1232,8 @@ export const TRILHAS: Trilha[] = [
       "Engenharia de contexto: escolher o que a IA vê, e o que deixar de fora",
       "Agentes, ferramentas e MCP, com os limites que você precisa impor",
       "Uma tarefa de verdade do começo ao fim, com revisão e Pull Request",
+      "Do vibe coding à produção: o checklist e o teste das duas contas",
+      "A IA em 2027: o que muda, o paradoxo de Jevons e o alerta da criptografia",
     ],
     aulas: [
       {
@@ -1293,6 +1298,21 @@ export const TRILHAS: Trilha[] = [
         titulo: "Uma tarefa de verdade, do pedido ao Pull Request",
         resumo: "Tudo junto num exemplo completo: spec, contexto, execução, revisão e PR.",
         minutos: 30,
+      },
+      {
+        slug: "do-vibe-coding-a-producao",
+        arquivo: "10-do-vibe-coding-a-producao",
+        titulo: "Do vibe coding à produção",
+        resumo: "Por que tantos apps feitos com IA vazaram dados, e o checklist antes de publicar.",
+        minutos: 24,
+      },
+      {
+        slug: "a-ia-em-2027",
+        arquivo: "11-a-ia-em-2027",
+        titulo: "A IA em 2027: o que muda para quem programa",
+        resumo:
+          "Agentes, Jevons, a criptografia 'pós-IA' e o que continua sendo trabalho de gente.",
+        minutos: 22,
       },
     ],
   },
@@ -1577,7 +1597,7 @@ export const TRILHAS: Trilha[] = [
       },
     ],
     sobre:
-      "Segurança não é só trabalho da equipe de segurança: a maioria das falhas nasce em código comum. Esta trilha mostra o que todo dev precisa saber para não deixar portas abertas: pensar como quem ataca, guardar senhas do jeito certo, manter segredos fora do código, desconfiar da entrada do usuário, proteger o navegador e usar o OWASP Top 10 como checklist. Sem ensinar a invadir: ensinando a fechar as portas.",
+      "Segurança não é só trabalho da equipe de segurança: a maioria das falhas nasce em código comum. Esta trilha mostra o que todo dev precisa saber para não deixar portas abertas: pensar como quem ataca, guardar senhas do jeito certo, manter segredos fora do código, desconfiar da entrada do usuário, proteger o navegador, usar o OWASP Top 10 como checklist, cuidar dos pacotes que você instala e se preparar para a troca da criptografia que começa em 2027. Sem ensinar a invadir: ensinando a fechar as portas.",
     aprender: [
       "Os três pilares e a modelagem de ameaças",
       "Senhas com hash e sal, 2FA e um login bem feito",
@@ -1585,6 +1605,8 @@ export const TRILHAS: Trilha[] = [
       "Injeção de SQL, validação de entrada e lista de permitidos",
       "XSS, cookies de sessão e HTTPS",
       "OWASP Top 10, controle de acesso e engenharia social",
+      "Cadeia de suprimentos: pacotes sequestrados, worms no npm e como se proteger",
+      "Criptografia e a virada pós-quântica (e pós-IA) que começa em 2027",
     ],
     aulas: [
       {
@@ -1628,6 +1650,21 @@ export const TRILHAS: Trilha[] = [
         titulo: "OWASP Top 10 e engenharia social",
         resumo: "O checklist do mercado e o ataque às pessoas.",
         minutos: 22,
+      },
+      {
+        slug: "cadeia-de-suprimentos",
+        arquivo: "07-cadeia-de-suprimentos",
+        titulo: "Dependências: a cadeia de suprimentos",
+        resumo: "O fornecedor de farinha contaminado: worms no npm, nomes falsos e lockfile.",
+        minutos: 24,
+      },
+      {
+        slug: "criptografia-e-o-futuro",
+        arquivo: "08-criptografia-e-o-futuro",
+        titulo: "Criptografia e a virada pós-quântica",
+        resumo:
+          "RSA e curvas elípticas de saída: o alerta de dezembro de 2026 e o que fazer em 2027.",
+        minutos: 26,
       },
     ],
   },
@@ -1805,6 +1842,272 @@ export const TRILHAS: Trilha[] = [
         titulo: "Documentar e manter vivo",
         resumo: "Versão, depreciação, governança e por que a maioria dos sistemas morre.",
         minutos: 25,
+      },
+    ],
+  },
+  {
+    id: "legado",
+    nome: "Código legado e manutenção",
+    pasta: "bastidores/codigo-legado",
+    grupo: "cozinha",
+    bebida: "A receita da vó",
+    emoji: "📜",
+    frase: "Ninguém sabe por que leva aquela pitada, mas se tirar, desanda.",
+    sobre:
+      "A maior parte do trabalho de quem programa não é começar projeto novo: é entrar num sistema que já está no ar, que alguém escreveu com pressa e que paga as contas da empresa. Depois de 2025 e 2026, com muito código feito às pressas (por gente e por IA), esse trabalho só cresce. Esta trilha ensina a ler código que você não escreveu, prender o comportamento com testes antes de mexer, refatorar em passos pequenos, pagar a dívida técnica, atualizar dependências velhas e migrar sem parar a operação.",
+    aprender: [
+      "O que é código legado e por que ele vale dinheiro",
+      "Ler um sistema desconhecido sem se perder (e usar a IA como guia, não como oráculo)",
+      "Testes de caracterização: prender o que o código faz hoje",
+      "Refatorar em passos pequenos, sem misturar com funcionalidade nova",
+      "Dívida técnica e dependências velhas: medir, priorizar e pagar",
+      "Migrar aos poucos com o padrão figueira-estranguladora, flags e volta rápida",
+    ],
+    pratica: {
+      titulo: "Pratique com a Gilded Rose",
+      texto:
+        "A Gilded Rose é um código legado de propósito: confuso, sem testes e com uma regra nova para colocar. Escreva os testes de caracterização primeiro, refatore em passos pequenos e só depois adicione a regra.",
+      url: "https://github.com/emilybache/GildedRose-Refactoring-Kata",
+      rotulo: "Abrir a Gilded Rose",
+    },
+    documentacao: [
+      {
+        titulo: "Catálogo de refatorações (Martin Fowler)",
+        url: "https://refactoring.com/catalog/",
+        texto:
+          "Cada refatoração com nome, motivo e passo a passo: extrair função, renomear, mover.",
+      },
+      {
+        titulo: "Strangler Fig Application",
+        url: "https://martinfowler.com/bliki/StranglerFigApplication.html",
+        texto:
+          "O artigo original sobre trocar um sistema velho aos poucos, sem a reescrita gigante.",
+      },
+      {
+        titulo: "Dependabot (GitHub)",
+        url: "https://docs.github.com/pt/code-security/dependabot",
+        texto:
+          "Pull requests automáticos para atualizar dependências e corrigir falhas conhecidas.",
+      },
+    ],
+    aulas: [
+      {
+        slug: "o-que-e-legado",
+        arquivo: "01-o-que-e-legado",
+        titulo: "O que é código legado",
+        resumo: "A receita da vó: o código que funciona, ninguém entende e paga as contas.",
+        minutos: 18,
+      },
+      {
+        slug: "ler-codigo-dos-outros",
+        arquivo: "02-ler-codigo-dos-outros",
+        titulo: "Ler código que você não escreveu",
+        resumo: "Rodar, achar a porta de entrada, seguir um pedido e anotar o mapa.",
+        minutos: 24,
+      },
+      {
+        slug: "testes-de-caracterizacao",
+        arquivo: "03-testes-de-caracterizacao",
+        titulo: "Prender o comportamento antes de mexer",
+        resumo: "Testes de caracterização: anotar o gosto da receita antes de mudar o tempero.",
+        minutos: 24,
+      },
+      {
+        slug: "refatorar-sem-quebrar",
+        arquivo: "04-refatorar-sem-quebrar",
+        titulo: "Refatorar sem quebrar",
+        resumo: "Passos pequenos, um commit por passo e nunca refatorar junto com funcionalidade.",
+        minutos: 26,
+      },
+      {
+        slug: "divida-e-dependencias",
+        arquivo: "05-divida-e-dependencias",
+        titulo: "Dívida técnica e dependência velha",
+        resumo: "Que dívida vale pagar, quando, e como atualizar pacotes sem medo.",
+        minutos: 24,
+      },
+      {
+        slug: "migrar-sem-parar",
+        arquivo: "06-migrar-sem-parar",
+        titulo: "Migrar sem fechar a cafeteria",
+        resumo: "Figueira-estranguladora, feature flag, rodar em paralelo e voltar rápido.",
+        minutos: 26,
+      },
+    ],
+  },
+  {
+    id: "design-de-sistemas",
+    nome: "Design de sistemas",
+    pasta: "bastidores/design-de-sistemas",
+    grupo: "cozinha",
+    bebida: "A hora do rush",
+    emoji: "⏰",
+    frase: "Um café para dez é fácil. Para dez mil, ao mesmo tempo, é outra receita.",
+    sobre:
+      "Arquitetura diz como organizar o código. Design de sistemas diz como o sistema inteiro aguenta gente de verdade: muitos usuários, muitos dados, peças que caem. É também a etapa que mais pesa nas entrevistas para vagas sênior e para fora do país. Esta trilha ensina a levantar requisitos, fazer as contas de cabeça, escalar servidor e banco, usar cache e fila, sobreviver a falhas e, no fim, desenhar o chat da Unidunedev do zero, como numa entrevista.",
+    aprender: [
+      "Requisitos funcionais e não funcionais: o que o sistema faz e o quanto aguenta",
+      "Estimativas de cabeça: usuários, pedidos por segundo e armazenamento",
+      "Escalar: servidor sem estado, balanceador, réplicas e partições",
+      "Cache e fila: a vitrine e a comanda",
+      "Falhas: timeout, nova tentativa, idempotência e degradar com elegância",
+      "Uma entrevista de design de sistemas completa, do zero ao desenho",
+    ],
+    pratica: {
+      titulo: "Treine como na entrevista",
+      texto:
+        "O System Design Primer reúne exercícios clássicos (encurtador de links, feed, chat) com soluções comentadas. Faça um por semana: requisitos, contas, desenho e gargalos, nessa ordem.",
+      url: "https://github.com/donnemartin/system-design-primer",
+      rotulo: "Abrir o System Design Primer",
+    },
+    documentacao: [
+      {
+        titulo: "System Design Primer",
+        url: "https://github.com/donnemartin/system-design-primer",
+        texto: "O guia aberto mais usado para estudar design de sistemas, com exercícios.",
+      },
+      {
+        titulo: "AWS Well-Architected",
+        url: "https://aws.amazon.com/architecture/well-architected/",
+        texto:
+          "Os pilares de um sistema bem desenhado: confiabilidade, segurança, custo e desempenho.",
+      },
+      {
+        titulo: "Designing Data-Intensive Applications",
+        url: "https://dataintensive.net/",
+        texto: "O livro de referência sobre dados, réplicas, partições e consistência.",
+      },
+    ],
+    aulas: [
+      {
+        slug: "do-app-ao-sistema",
+        arquivo: "01-do-app-ao-sistema",
+        titulo: "Do app ao sistema",
+        resumo: "O que muda quando a cafeteria enche, e como é a entrevista de design.",
+        minutos: 20,
+      },
+      {
+        slug: "fazer-as-contas",
+        arquivo: "02-fazer-as-contas",
+        titulo: "Fazer as contas de cabeça",
+        resumo: "Usuários, pedidos por segundo e bytes: estimar antes de desenhar.",
+        minutos: 24,
+      },
+      {
+        slug: "escalar-servidor-e-banco",
+        arquivo: "03-escalar-servidor-e-banco",
+        titulo: "Mais caixas, mais baristas",
+        resumo: "Servidor sem estado, balanceador, réplicas de leitura e partições.",
+        minutos: 28,
+      },
+      {
+        slug: "cache-e-filas",
+        arquivo: "04-cache-e-filas",
+        titulo: "Cache e filas",
+        resumo: "A vitrine de pão pronto e a comanda na parede.",
+        minutos: 28,
+      },
+      {
+        slug: "quando-algo-cai",
+        arquivo: "05-quando-algo-cai",
+        titulo: "Quando algo cai",
+        resumo: "Timeout, nova tentativa com espera, idempotência e degradar com elegância.",
+        minutos: 26,
+      },
+      {
+        slug: "desenhando-o-chat",
+        arquivo: "06-desenhando-o-chat",
+        titulo: "Na prática: desenhar o chat da Unidunedev",
+        resumo: "Uma entrevista inteira, do requisito ao desenho final.",
+        minutos: 32,
+      },
+    ],
+  },
+  {
+    id: "producao",
+    nome: "Produção sem desastre",
+    pasta: "bastidores/producao-sem-desastre",
+    grupo: "cozinha",
+    bebida: "O alarme de fumaça",
+    emoji: "🚨",
+    frase: "Ninguém lembra dele, até o dia em que ele salva a cozinha.",
+    sobre:
+      "Em abril de 2026, um agente de IA apagou o banco de produção de uma empresa e todos os backups em 9 segundos. A IA errou, mas o desastre só foi possível porque a produção estava aberta demais. Esta trilha é sobre o que separa um projeto de faculdade de um sistema em que as pessoas confiam: ambientes separados, permissão mínima para gente e para agente, backup que já foi restaurado, logs e alertas, deploy com volta e o que fazer (e não fazer) quando dá ruim.",
+    aprender: [
+      "Desenvolvimento, homologação e produção: por que separar",
+      "Permissão mínima para pessoas, chaves e agentes de IA",
+      "Backup de verdade: 3-2-1, isolado e testado com restauração",
+      "Logs, métricas e alertas que ajudam (e não só fazem barulho)",
+      "Deploy aos poucos, migração de banco segura e botão de voltar",
+      "Incidente, comunicação e postmortem sem culpados",
+    ],
+    pratica: {
+      titulo: "Faça um simulado de incêndio",
+      texto:
+        "Escolha um projeto seu com banco de dados. Faça um backup, apague uma cópia de teste do banco e restaure a partir do backup, cronometrando. Depois escreva um postmortem de uma página: o que aconteceu, quanto tempo levou e o que você mudaria. O capítulo do Google sobre postmortem é o modelo.",
+      url: "https://sre.google/sre-book/postmortem-culture/",
+      rotulo: "Ler sobre postmortem no livro de SRE",
+    },
+    documentacao: [
+      {
+        titulo: "Livros de SRE do Google",
+        url: "https://sre.google/books/",
+        texto:
+          "Os livros gratuitos sobre manter sistemas no ar: alertas, incidentes e confiabilidade.",
+      },
+      {
+        titulo: "OpenTelemetry",
+        url: "https://opentelemetry.io/docs/",
+        texto: "O padrão aberto para logs, métricas e rastros, em várias linguagens.",
+      },
+      {
+        titulo: "The Twelve-Factor App",
+        url: "https://12factor.net/pt_br/",
+        texto: "Configuração, logs, ambientes e deploy do jeito que a nuvem espera.",
+      },
+    ],
+    aulas: [
+      {
+        slug: "producao-nao-e-o-seu-computador",
+        arquivo: "01-producao-nao-e-o-seu-computador",
+        titulo: "Produção não é o seu computador",
+        resumo: "Ambientes separados e o caso dos 9 segundos.",
+        minutos: 20,
+      },
+      {
+        slug: "permissao-minima",
+        arquivo: "02-permissao-minima",
+        titulo: "Permissão mínima, para gente e para agente",
+        resumo: "Cada um com a chave só da porta que precisa abrir.",
+        minutos: 24,
+      },
+      {
+        slug: "backup-de-verdade",
+        arquivo: "03-backup-de-verdade",
+        titulo: "Backup que você já restaurou",
+        resumo: "A regra 3-2-1, backup isolado e o simulado de restauração.",
+        minutos: 22,
+      },
+      {
+        slug: "logs-metricas-e-alertas",
+        arquivo: "04-logs-metricas-e-alertas",
+        titulo: "Logs, métricas e alertas",
+        resumo: "O alarme de fumaça que toca na hora certa e não a cada torrada.",
+        minutos: 24,
+      },
+      {
+        slug: "deploy-sem-medo",
+        arquivo: "05-deploy-sem-medo",
+        titulo: "Deploy sem medo",
+        resumo: "Aos poucos, com migração segura, flag e botão de voltar.",
+        minutos: 24,
+      },
+      {
+        slug: "incidente-e-postmortem",
+        arquivo: "06-incidente-e-postmortem",
+        titulo: "Deu ruim: incidente e postmortem",
+        resumo: "Apagar o fogo, avisar quem precisa e aprender sem caçar culpados.",
+        minutos: 22,
       },
     ],
   },
@@ -2305,6 +2608,7 @@ export const TRILHAS: Trilha[] = [
       "As profissões novas que apareceram com a IA",
       "Um plano de seis meses para o primeiro emprego",
       "Como são as entrevistas hoje, incluindo o uso de IA nelas",
+      "O mercado de 2027: o que 2026 ensinou e para onde a régua subiu",
     ],
     pratica: {
       titulo: "Monte o seu plano",
@@ -2372,6 +2676,13 @@ export const TRILHAS: Trilha[] = [
         titulo: "O processo seletivo hoje",
         resumo: "Triagem, teste técnico, pareado, comportamental e IA nas entrevistas.",
         minutos: 25,
+      },
+      {
+        slug: "o-mercado-de-2027",
+        arquivo: "07-o-mercado-de-2027",
+        titulo: "O mercado de 2027",
+        resumo: "Os números de 2026, as previsões e as metas de 2027 da Unidunedev.",
+        minutos: 20,
       },
     ],
   },

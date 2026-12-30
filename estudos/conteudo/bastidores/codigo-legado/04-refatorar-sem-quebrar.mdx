@@ -1,0 +1,184 @@
+<Aquecimento perguntas={[
+  { p: "O que um teste de caracterização registra?", r: "O que o código faz hoje, certo ou errado, para detectar mudanças." },
+  { p: "Qual é o truque para descobrir o valor real num teste de caracterização?", r: "Escrever um valor qualquer, rodar e copiar o valor que aparece na falha." },
+  { p: "O que é uma costura (seam)?", r: "Um ponto onde dá para trocar uma parte difícil de controlar (data, banco, API) por uma versão controlada." },
+]} />
+
+Com os testes prendendo o comportamento, agora dá para mexer. Mas "mexer" tem um jeito certo: **refatorar** é mudar a estrutura do código **sem mudar o que ele faz**. É limpar a bancada sem trocar a receita.
+
+<Chute pergunta="Já que você vai refatorar a função do desconto, aproveita e corrige o bug e adiciona o desconto novo de Black Friday no mesmo commit?">
+
+Não. Misturar refatoração com mudança de comportamento é o erro mais comum. Se um teste quebrar, você não sabe se foi a limpeza ou a regra nova. E quem revisa o Pull Request não consegue separar uma coisa da outra. A regra: **ou você refatora, ou você muda comportamento. Nunca os dois no mesmo passo.**
+
+</Chute>
+
+## Os dois chapéus
+
+Kent Beck, criador do TDD, descreve o trabalho com dois chapéus:
+
+| Chapéu | O que você faz | Os testes... |
+| --- | --- | --- |
+| 🧹 **Refatorar** | muda a estrutura, mantém o comportamento | continuam passando, sem mudar nenhum |
+| ✨ **Funcionalidade** | muda o comportamento | mudam ou ganham novos casos |
+
+Você troca de chapéu várias vezes por dia, mas **nunca usa os dois ao mesmo tempo**. Um jeito comum de trabalhar: primeiro refatora para deixar o código fácil de mudar, depois faz a mudança, que ficou fácil.
+
+## Passos pequenos
+
+Refatorar bem é andar de passo em passo, com os testes verdes no fim de cada um:
+
+<Passos itens={[
+  { icone: "✅", titulo: "Verde", texto: "os testes passam antes de começar" },
+  { icone: "🔧", titulo: "Um passo", texto: "uma única transformação pequena" },
+  { icone: "▶️", titulo: "Rode", texto: "os testes de novo" },
+  { icone: "💾", titulo: "Commit", texto: "se passou, salva; se quebrou, desfaz" },
+]} />
+
+Se um passo quebrou e você não entende por quê em dois minutos, **desfaça** (`git checkout -- arquivo` ou `git restore arquivo`) e faça um passo menor. Isso é muito mais rápido que ficar caçando o que deu errado num passo grande.
+
+## As refatorações que você mais vai usar
+
+**Renomear.** O nome `d` vira `desconto`, `calc2` vira `calcular_frete_expresso`. É a refatoração mais barata e a que mais ajuda quem lê depois.
+
+**Extrair função.** Um pedaço que faz uma coisa só vira uma função com um bom nome:
+
+```python-exemplo
+# Antes
+def calcular_desconto(cliente, total):
+    d = 0
+    if cliente["plano"] == "ouro":
+        d = total * 0.1
+        if total > 500:
+            d = d + 20
+    elif cliente["plano"] == "prata" and total > 200:
+        d = 15
+    if cliente.get("aniversario_hoje"):
+        d = d + total * 0.05
+    if d > total * 0.3:
+        d = total * 0.3
+    return round(d, 2)
+
+# Depois (mesmo comportamento, os mesmos testes passam)
+TETO = 0.3
+
+def desconto_do_plano(plano, total):
+    if plano == "ouro":
+        return total * 0.1 + (20 if total > 500 else 0)
+    if plano == "prata" and total > 200:
+        return 15
+    return 0
+
+def desconto_de_aniversario(cliente, total):
+    return total * 0.05 if cliente.get("aniversario_hoje") else 0
+
+def calcular_desconto(cliente, total):
+    desconto = desconto_do_plano(cliente["plano"], total) + desconto_de_aniversario(cliente, total)
+    return round(min(desconto, total * TETO), 2)
+```
+
+Agora a função principal se lê como uma frase. E colocar o desconto de Black Friday (no outro chapéu, depois) vira acrescentar uma função, não mais um `if` dentro de outro.
+
+**Trocar número mágico por nome.** O `0.3` vira `TETO`. Quem ler sabe o que é, e muda num lugar só.
+
+**Retorno antecipado.** Em vez de `if` dentro de `if`, saia da função cedo nos casos simples. O código fica reto, sem escadinha.
+
+**Mover.** Uma função que só mexe com dados do cliente provavelmente mora melhor junto do cliente.
+
+<Nota tipo="dica" titulo="Deixe o editor fazer o trabalho">
+
+Renomear, extrair função e mover são ações automáticas no VS Code, IntelliJ e Android Studio (botão direito, *Refactor*, ou F2 para renomear). O editor atualiza todos os lugares que usam aquele nome. É mais seguro que buscar e substituir na mão.
+
+</Nota>
+
+## A regra do escoteiro
+
+> Deixe o acampamento um pouco mais limpo do que encontrou.
+
+Você não vai arrumar o sistema inteiro. Mas toda vez que passa por um arquivo para fazer uma tarefa, deixe ele um pouquinho melhor: um nome bom, uma função extraída, um teste a mais. Em seis meses de equipe fazendo isso, o legado melhora sem nunca ter tido um "projeto de refatoração".
+
+## Refatorar com IA
+
+Agentes de IA refatoram rápido, e é exatamente aí que mora o risco: eles tendem a mudar muita coisa de uma vez e, às vezes, "melhoram" o comportamento sem avisar. Para usar bem:
+
+- Peça **uma** refatoração por vez e diga o nome dela ("extraia a regra do plano numa função `desconto_do_plano`, sem mudar comportamento").
+- Diga que os **testes não podem mudar**. Se a IA mexer num teste, desconfie.
+- Rode os testes você mesmo e leia o diff inteiro antes de aceitar.
+
+<Explique pergunta="Por que é melhor fazer dez commits pequenos de refatoração do que um commit grande?">
+
+Porque cada passo pequeno é fácil de verificar e de desfazer. Se um teste quebrar, você sabe exatamente qual mudança causou. Quem revisa entende cada commit em segundos. E, se algo der errado em produção, dá para reverter só o passo problemático sem perder o resto do trabalho.
+
+</Explique>
+
+<Tarefa titulo="Refatore em três passos">
+
+Refatore esta função em três commits separados, sem mudar o comportamento: (1) renomear, (2) trocar números mágicos por constantes, (3) usar retorno antecipado.
+
+```python-exemplo
+def f(u, v):
+    if u is not None:
+        if u["ativo"]:
+            if v > 100:
+                return v * 0.95
+            else:
+                return v
+        else:
+            return 0
+    else:
+        return 0
+```
+
+<Dica>
+
+`u` parece ser um usuário e `v` um valor de compra. O `0.95` é um desconto de 5% para compras acima de 100. Os dois casos que retornam zero podem virar uma única saída antecipada.
+
+</Dica>
+
+<Resposta>
+
+```python-exemplo
+LIMITE_PARA_DESCONTO = 100
+FATOR_COM_DESCONTO = 0.95
+
+def valor_a_cobrar(usuario, valor):
+    if usuario is None or not usuario["ativo"]:
+        return 0
+    if valor > LIMITE_PARA_DESCONTO:
+        return valor * FATOR_COM_DESCONTO
+    return valor
+```
+
+Três commits: `refactor: renomear f para valor_a_cobrar`, `refactor: nomear limite e fator do desconto`, `refactor: retorno antecipado para usuário ausente ou inativo`. Os testes de caracterização (que você escreveria antes) passam igual nos três.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que é refatorar?"
+  opcoes={["Mudar a estrutura do código sem mudar o comportamento", "Reescrever o sistema em outra linguagem", "Corrigir bugs"]}
+  correta={0}
+  explicacao="Refatorar é limpar e organizar. Mudar comportamento (corrigir bug, adicionar regra) é outro chapéu."
+/>
+
+<Quiz
+  pergunta="Um passo de refatoração quebrou um teste e você não sabe por quê. O que fazer?"
+  opcoes={["Mudar o teste para passar", "Desfazer o passo e tentar um passo menor", "Seguir em frente e ver depois"]}
+  correta={1}
+  explicacao="Desfazer e dar um passo menor é mais rápido e mais seguro que caçar o erro num passo grande."
+/>
+
+<Cartoes itens={[
+  { frente: "Os dois chapéus", verso: "Refatorar (estrutura muda, comportamento não) ou funcionalidade (comportamento muda). Nunca os dois juntos." },
+  { frente: "O ciclo da refatoração", verso: "Verde, um passo pequeno, rodar os testes, commit (ou desfazer)." },
+  { frente: "As refatorações mais usadas", verso: "Renomear, extrair função, nomear número mágico, retorno antecipado e mover." },
+  { frente: "A regra do escoteiro", verso: "Deixe cada arquivo um pouco melhor do que encontrou." },
+]} />
+
+## Resumindo
+
+- Refatorar é mudar a **estrutura**, nunca o **comportamento**.
+- **Um chapéu por vez**: ou limpa, ou muda a regra.
+- Passos **pequenos**, testes verdes e **um commit por passo**.
+- Use as refatorações automáticas do editor e a **regra do escoteiro**.
+- Com IA: uma refatoração por pedido, testes intocados e diff lido inteiro.

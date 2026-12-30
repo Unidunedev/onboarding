@@ -1,0 +1,205 @@
+<Aquecimento perguntas={[
+  { p: "Qual é o primeiro passo ao entrar num projeto desconhecido?", r: "Fazer rodar, anotando tudo que travou." },
+  { p: "Como entender um sistema grande sem ler tudo?", r: "Seguir um único caminho, do começo ao fim, desenhando o mapa." },
+  { p: "Qual comando mostra quem mudou cada linha e em qual commit?", r: "git blame." },
+]} />
+
+Você achou a função do desconto. Ela tem 120 linhas, seis `if` aninhados e nenhum teste. Antes de corrigir o bug, você precisa de uma rede de segurança. Mas como escrever teste para um código que você nem sabe o que deveria fazer?
+
+<Chute pergunta="Para testar um código legado, você precisa primeiro descobrir qual é o comportamento CERTO?">
+
+Não. Esse é o truque dos **testes de caracterização**: eles registram o que o código faz **hoje**, certo ou errado. O objetivo não é provar que está certo, é **perceber se algo mudou** quando você mexer. Você anota o gosto do bolo antes de trocar o tempero, para saber se mudou o sabor sem querer.
+
+</Chute>
+
+## A ideia em uma frase
+
+Um teste de caracterização diz: "para esta entrada, o código hoje responde isto". Se depois da sua mudança a resposta for outra, o teste avisa, e aí você decide se a mudança era a intenção ou um acidente.
+
+<Nota tipo="analogia" titulo="Pensa assim: provar o bolo antes de mexer na receita">
+
+Antes de mudar qualquer coisa na receita da vó, você faz o bolo exatamente como está no caderno e anota: altura, cor, gosto, textura. Depois, a cada mudança, compara com a anotação. Se ficou diferente e você não queria, desfaz. Se ficou diferente e era essa a ideia (menos açúcar, por exemplo), atualiza a anotação.
+
+</Nota>
+
+## Passo a passo
+
+<Passos itens={[
+  { icone: "🎯", titulo: "1. Escolha o alvo", texto: "só a função que você vai mexer" },
+  { icone: "❓", titulo: "2. Chute errado de propósito", texto: "escreva o teste com um valor qualquer" },
+  { icone: "👀", titulo: "3. Leia a falha", texto: "o erro mostra o valor real" },
+  { icone: "📌", titulo: "4. Cole o valor real", texto: "agora o teste prende o comportamento" },
+  { icone: "🔁", titulo: "5. Varie a entrada", texto: "cubra os caminhos dos if" },
+]} />
+
+Veja na prática. Este é o código legado (simplificado):
+
+```python-exemplo
+def calcular_desconto(cliente, total):
+    d = 0
+    if cliente["plano"] == "ouro":
+        d = total * 0.1
+        if total > 500:
+            d = d + 20
+    elif cliente["plano"] == "prata" and total > 200:
+        d = 15
+    if cliente.get("aniversario_hoje"):
+        d = d + total * 0.05
+    if d > total * 0.3:
+        d = total * 0.3
+    return round(d, 2)
+```
+
+Você não sabe se "ouro acima de 500 ganha mais 20" é regra de negócio ou bug. Não importa agora. Escreva o teste chutando zero:
+
+```python-exemplo
+def test_ouro_acima_de_500():
+    cliente = {"plano": "ouro"}
+    assert calcular_desconto(cliente, 600) == 0   # chute de propósito
+```
+
+O teste falha e mostra o valor real:
+
+```saida
+AssertionError: assert 80.0 == 0
+```
+
+Agora você cola o valor real. O teste passou a **caracterizar** o comportamento:
+
+```python-exemplo
+def test_ouro_acima_de_500():
+    assert calcular_desconto({"plano": "ouro"}, 600) == 80.0
+
+def test_prata_abaixo_do_minimo():
+    assert calcular_desconto({"plano": "prata"}, 150) == 0
+
+def test_aniversario_soma_cinco_por_cento():
+    cliente = {"plano": "prata", "aniversario_hoje": True}
+    assert calcular_desconto(cliente, 300) == 30.0
+
+def test_teto_de_trinta_por_cento():
+    cliente = {"plano": "ouro", "aniversario_hoje": True}
+    assert calcular_desconto(cliente, 100) == 15.0
+```
+
+## Quantos testes escrever?
+
+O bastante para passar por **cada caminho** dos `if` da função que você vai mexer. Uma forma prática: para cada condição, escreva um caso em que ela é verdadeira e um em que é falsa. E inclua os limites (exatamente 500, exatamente 200), porque é ali que os bugs moram.
+
+<Nota tipo="dica" titulo="A cobertura ajuda a achar o que faltou">
+
+Rode os testes com medição de cobertura (`pytest --cov`, `vitest --coverage`, `jest --coverage`). As linhas que nunca rodaram são os caminhos que você ainda não prendeu. Não persiga 100% do projeto: persiga 100% **da função que vai mudar**.
+
+</Nota>
+
+## Quando o código é difícil de testar
+
+Às vezes a função mistura regra com coisas difíceis de controlar: lê a data de hoje, consulta o banco, chama uma API. Aí você cria uma **costura** (o termo de Feathers é *seam*): um ponto onde dá para trocar a parte difícil por uma versão controlada, sem mudar o comportamento.
+
+```python-exemplo
+# Antes: impossível testar o aniversário sem esperar o dia certo
+def eh_aniversario(cliente):
+    hoje = date.today()
+    return cliente.nascimento.month == hoje.month and cliente.nascimento.day == hoje.day
+
+# Depois: a data entra como parâmetro, com o mesmo padrão de antes
+def eh_aniversario(cliente, hoje=None):
+    hoje = hoje or date.today()
+    return cliente.nascimento.month == hoje.month and cliente.nascimento.day == hoje.day
+```
+
+Quem já chamava `eh_aniversario(cliente)` continua funcionando igual. E o teste agora pode passar a data que quiser. Esse tipo de mudança mínima, feita com muito cuidado, é a única que vale fazer **antes** de ter testes.
+
+## Achou um bug no meio do caminho?
+
+Vai acontecer: você escreve o teste e percebe que o comportamento atual parece errado. Não corrija na hora. Faça assim:
+
+1. Prenda o comportamento atual com o teste, mesmo errado, e escreva um comentário: `# parece bug: confirmar com o time`.
+2. Pergunte a quem entende do negócio. Às vezes o "bug" é regra (e algum cliente depende dele).
+3. Se for bug mesmo, corrija num commit separado, mudando o teste junto.
+
+<Explique pergunta="Por que um teste de caracterização registra o comportamento atual, mesmo que pareça errado?">
+
+Porque o objetivo é detectar mudanças, não julgar o código. Se o teste já assumir o comportamento "certo" que você imagina, ele vai falhar desde o início e não te ajuda a saber se a sua refatoração mudou algo sem querer. Além disso, o que parece bug pode ser uma regra de que algum cliente depende. Primeiro prende, depois confirma, e só então muda, de propósito.
+
+</Explique>
+
+<Tarefa titulo="Caracterize a função de frete">
+
+Escreva testes de caracterização para esta função, sem mudar nada nela. Cubra todos os caminhos e os limites.
+
+```python-exemplo
+def frete(peso_kg, cep, expresso=False):
+    if cep.startswith("0"):
+        base = 12
+    else:
+        base = 20
+    if peso_kg > 5:
+        base = base + (peso_kg - 5) * 3
+    if expresso:
+        base = base * 1.5
+    return round(base, 2)
+```
+
+<Dica>
+
+São três condições: CEP começando com 0, peso acima de 5 e expresso. Para cada uma, um caso verdadeiro e um falso. E teste o limite exato: 5 kg.
+
+</Dica>
+
+<Resposta>
+
+```python-exemplo
+def test_cep_comeca_com_zero():
+    assert frete(1, "01310") == 12
+
+def test_cep_de_fora():
+    assert frete(1, "60000") == 20
+
+def test_exatamente_cinco_quilos_nao_cobra_extra():
+    assert frete(5, "60000") == 20
+
+def test_acima_de_cinco_cobra_tres_por_quilo():
+    assert frete(7, "60000") == 26
+
+def test_expresso_multiplica_por_um_e_meio():
+    assert frete(1, "01310", expresso=True) == 18.0
+
+def test_tudo_junto():
+    assert frete(7, "01310", expresso=True) == 27.0
+```
+
+Repare no teste do limite (5 kg): ele prende que o `>` é "maior que", não "maior ou igual". Se alguém trocar sem querer, o teste avisa.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que um teste de caracterização garante?"
+  opcoes={["Que o código está correto", "Que o comportamento não mudou sem você perceber", "Que o código é rápido"]}
+  correta={1}
+  explicacao="Ele registra o que o código faz hoje. Se algo mudar, ele avisa, e você decide se era a intenção."
+/>
+
+<Quiz
+  pergunta="Você prendeu um comportamento que parece bug. O que fazer?"
+  opcoes={["Corrigir na mesma hora, junto com a refatoração", "Confirmar com o time e, se for bug, corrigir num commit separado", "Apagar o teste"]}
+  correta={1}
+  explicacao="O 'bug' pode ser regra de negócio. Confirmando antes e separando os commits, fica claro o que mudou e por quê."
+/>
+
+<Cartoes itens={[
+  { frente: "Teste de caracterização", verso: "Registra o que o código faz hoje, certo ou errado, para detectar mudanças." },
+  { frente: "O truque do chute errado", verso: "Escreva um valor qualquer, rode, e cole o valor real que aparece na falha." },
+  { frente: "Quantos testes?", verso: "Um caminho verdadeiro e um falso para cada condição, mais os limites." },
+  { frente: "O que é uma costura (seam)?", verso: "Um ponto onde dá para trocar a parte difícil (data, banco, API) por uma versão controlada." },
+]} />
+
+## Resumindo
+
+- Teste de caracterização prende o comportamento **atual**, não o "certo".
+- Chute um valor, leia a falha e **cole o valor real**.
+- Cubra **cada caminho** e os **limites** da função que vai mexer.
+- Código difícil de testar ganha uma **costura** mínima e cuidadosa.
+- Achou bug? Prenda, confirme e corrija **em commit separado**.

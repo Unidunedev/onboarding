@@ -1,0 +1,147 @@
+<Aquecimento perguntas={[
+  { p: "O que diz o princípio do menor privilégio?", r: "Cada pessoa, chave ou programa tem só o acesso necessário para sua tarefa." },
+  { p: "Qual é a proteção mais forte contra um agente apagar a produção?", r: "Não deixar credenciais de produção no ambiente dele." },
+  { p: "O que são 'duas chaves' em produção?", r: "Exigir aprovação de mais de uma pessoa para ações irreversíveis." },
+]} />
+
+Todo mundo diz que tem backup. Pouca gente já **restaurou** um. E backup que nunca foi restaurado é só uma esperança: você só descobre que não funciona no pior dia possível.
+
+<Chute pergunta="O provedor de nuvem faz backup automático do banco todo dia. Isso basta?">
+
+Talvez não. No caso dos 9 segundos, a empresa tinha backup automático, mas ele ficava **no mesmo volume** do banco: apagou um, apagou o outro. Para saber se o seu backup serve, responda três coisas: **onde ele fica**, **quem consegue apagá-lo** e **quando foi a última vez que alguém restaurou** a partir dele.
+
+</Chute>
+
+## A regra 3-2-1
+
+A regra mais antiga e mais útil de backup:
+
+<Passos itens={[
+  { icone: "3️⃣", titulo: "3 cópias", texto: "o dado original e mais duas cópias" },
+  { icone: "2️⃣", titulo: "2 tipos de lugar", texto: "por exemplo, o banco e um armazenamento de objetos" },
+  { icone: "1️⃣", titulo: "1 fora", texto: "pelo menos uma cópia em outra conta ou região" },
+]} />
+
+<Nota tipo="analogia" titulo="Pensa assim: a receita da vó, de novo">
+
+Se a receita mais importante da cafeteria só existe num caderno, um café derramado acaba com ela. Por isso tem uma foto no celular da dona e uma cópia impressa na casa da filha. Se a cafeteria pegar fogo, a receita sobrevive.
+
+</Nota>
+
+Hoje, muita gente acrescenta mais um item: uma cópia **imutável**, que ninguém consegue apagar por um período (nem o administrador, nem um invasor, nem um agente de IA). Muitos armazenamentos de objetos têm essa opção (bloqueio de objeto, retenção). É a defesa principal contra *ransomware*, o ataque que criptografa os dados e pede resgate.
+
+## Isolado de verdade
+
+A pergunta-chave: **o mesmo erro, ou o mesmo invasor, consegue apagar o dado e o backup?** Se sim, não é backup, é uma cópia que morre junto.
+
+| Situação | Isolado? |
+| --- | --- |
+| Backup no mesmo volume do banco | ❌ |
+| Backup na mesma conta, com a mesma chave que a aplicação usa | ❌ |
+| Backup em outra conta, que só um papel especial acessa | ✅ |
+| Backup com bloqueio de exclusão por 30 dias | ✅ |
+
+## Quanto dá para perder, e quanto tempo dá para ficar parado
+
+Duas siglas organizam a conversa com o negócio:
+
+| Sigla | Pergunta | Exemplo |
+| --- | --- | --- |
+| **RPO** (ponto de recuperação) | quanto dado, no máximo, a gente aceita perder? | "no máximo 1 hora de pedidos" |
+| **RTO** (tempo de recuperação) | quanto tempo, no máximo, dá para ficar fora do ar? | "voltar em até 4 horas" |
+
+Se o RPO é 1 hora, backup uma vez por dia não serve: você perderia até 24 horas. Bancos gerenciados costumam oferecer **recuperação para um ponto no tempo** (*point-in-time recovery*), que guarda as mudanças continuamente e deixa voltar para qualquer minuto dos últimos dias. Para dados importantes, ligue.
+
+## O simulado de restauração
+
+Um backup só existe de verdade depois que alguém o restaurou. Faça simulados com frequência (uma vez por mês é um bom começo):
+
+1. Pegue o backup mais recente.
+2. Restaure num ambiente separado (nunca por cima da produção).
+3. Confira: as tabelas estão lá? Os dados de ontem estão lá? A aplicação consegue ler?
+4. **Cronometre.** Esse é o seu RTO real, não o que você imaginava.
+5. Escreva o passo a passo num documento (o *runbook*), para quem precisar fazer às 3 da manhã.
+
+<Nota tipo="dica" titulo="No Postgres, por exemplo">
+
+Para um projeto pequeno, um backup lógico com o `pg_dump` já ensina muito:
+
+```terminal
+pg_dump "$URL_DO_BANCO" --format=custom --file=backup.dump
+pg_restore --dbname="$URL_DO_BANCO_DE_TESTE" --clean backup.dump
+```
+
+O primeiro comando gera o backup. O segundo restaura num **banco de teste**. Repare que a URL do banco de teste é outra variável: nunca a de produção.
+
+</Nota>
+
+## Não esqueça o que não é banco
+
+Backup não é só do banco de dados:
+
+- **Arquivos** que os usuários enviaram (fotos, documentos).
+- **Configurações** e variáveis de ambiente (de preferência, guardadas como código, em infraestrutura como código).
+- **Segredos** num cofre que também tenha cópia.
+- **O código** (o Git já cuida, se estiver num serviço como o GitHub, mas tenha certeza de que não depende de uma pessoa só).
+
+<Explique pergunta="Por que um backup que nunca foi restaurado não é confiável?">
+
+Porque muita coisa pode estar errada sem ninguém perceber: o backup pode estar incompleto, corrompido, faltar uma tabela, depender de uma senha que ninguém lembra ou demorar muito mais para restaurar do que o negócio aguenta. Só restaurando você descobre esses problemas, e é muito melhor descobrir num simulado tranquilo do que no dia em que os dados reais sumiram.
+
+</Explique>
+
+<Tarefa titulo="Plano de backup">
+
+Um app de agendamento para salões de beleza tem: um banco Postgres com clientes e horários, fotos dos trabalhos enviadas pelos salões e um painel administrativo. O dono diz: "se perder mais que 15 minutos de agendamentos, eu perco clientes; e posso ficar no máximo 2 horas fora do ar".
+
+1. Qual é o RPO e o RTO?
+2. Que tipo de backup o banco precisa?
+3. Onde ficam as cópias, segundo a regra 3-2-1?
+4. Como você comprova que o plano funciona?
+
+<Dica>
+
+Backup diário não atende 15 minutos de RPO. E não se esqueça das fotos.
+
+</Dica>
+
+<Resposta>
+
+1. **RPO de 15 minutos**, **RTO de 2 horas**.
+2. **Recuperação para um ponto no tempo** no banco (mudanças guardadas continuamente), mais um backup completo diário.
+3. Cópia 1: o banco. Cópia 2: os backups gerenciados do provedor. Cópia 3: o backup diário exportado para um **armazenamento de objetos em outra conta**, com **bloqueio de exclusão** de 30 dias. As fotos também vão para um bucket de backup em outra conta.
+4. **Simulado mensal**: restaurar num ambiente separado, conferir os dados, **cronometrar** (precisa ficar bem abaixo de 2 horas) e manter o runbook atualizado.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que diz a regra 3-2-1?"
+  opcoes={["3 servidores, 2 bancos, 1 cache", "3 cópias, em 2 tipos de lugar, com 1 fora (outra conta ou região)", "Backup a cada 3 dias, guardado por 2 semanas, por 1 pessoa"]}
+  correta={1}
+  explicacao="Várias cópias, em lugares diferentes e com uma isolada, sobrevivem a erro, falha e ataque."
+/>
+
+<Quiz
+  pergunta="O que é o RPO?"
+  opcoes={["Quanto dado, no máximo, pode ser perdido", "Quanto tempo o sistema pode ficar fora", "O nome de um banco de dados"]}
+  correta={0}
+  explicacao="RPO é o ponto de recuperação: o máximo de dados que o negócio aceita perder. RTO é o tempo fora do ar."
+/>
+
+<Cartoes itens={[
+  { frente: "Regra 3-2-1", verso: "3 cópias, 2 tipos de lugar, 1 fora (outra conta ou região)." },
+  { frente: "Backup isolado", verso: "O mesmo erro ou invasor não consegue apagar o dado e o backup." },
+  { frente: "RPO", verso: "Quanto dado, no máximo, dá para perder." },
+  { frente: "RTO", verso: "Quanto tempo, no máximo, dá para ficar fora do ar." },
+  { frente: "Simulado de restauração", verso: "Restaurar num ambiente separado, conferir e cronometrar. Backup só existe depois disso." },
+]} />
+
+## Resumindo
+
+- Backup que nunca foi **restaurado** é só esperança.
+- **3-2-1**, e de preferência uma cópia **imutável**.
+- **Isolado**: o mesmo erro não pode apagar o dado e o backup.
+- Defina **RPO e RTO** com o negócio e escolha o tipo de backup que atende.
+- Faça **simulados**, cronometre e escreva o **runbook**.

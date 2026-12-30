@@ -1,0 +1,161 @@
+<Aquecimento perguntas={[
+  { p: "Quem diz que uma tarefa feita com IA terminou?", r: "O teste, não a IA." },
+  { p: "Quais são os cinco esconderijos de bug no diff da IA?", r: "Data e hora, dinheiro e arredondamento, permissão, segunda chamada e lista vazia." },
+  { p: "Quais ações de um agente nunca devem ser automáticas?", r: "Apagar, alterar produção, enviar mensagem a cliente, pagar, publicar e push na branch principal." },
+]} />
+
+*Vibe coding* é descrever o que você quer e deixar a IA construir, sem olhar muito o código. Para um protótipo de fim de semana, é ótimo. O problema começa quando o protótipo vira produto, com clientes e dados reais, sem ninguém ter conferido o que está por trás da tela bonita.
+
+<Chute pergunta="Se o app feito com IA funciona, tem login e está no ar, ele é seguro?">
+
+Não dá para saber só olhando a tela. Ter uma **tela** de login não quer dizer que os **dados** estão protegidos: muitas vezes o banco responde a qualquer pessoa que saiba o endereço, com ou sem login. Foi exatamente isso que uma investigação de 2026 encontrou em milhares de apps.
+
+</Chute>
+
+## O que a Red Access encontrou
+
+Em maio de 2026, a empresa de segurança israelense Red Access publicou uma investigação sobre apps feitos com ferramentas de *vibe coding* como Lovable, Replit, Base44 e Netlify. Os números:
+
+- Cerca de **380 mil** endereços públicos criados com essas ferramentas.
+- Uns **5 mil** eram apps de empresas.
+- Desses, cerca de **40%** (mais de 2 mil) expunham **dados sensíveis**: conversas de pacientes, dados financeiros, documentos internos, escalas de funcionários.
+- Em muitos casos, **sem autenticação nenhuma**: bastava saber a URL. Alguns davam acesso de administrador a qualquer visitante.
+
+Boa parte desses apps foi feita por gente de outras áreas, sem saber que existia um problema. A ferramenta entregou o que foi pedido: algo que funciona. Ninguém pediu "e que só o dono veja os próprios dados".
+
+<Nota tipo="analogia" titulo="Pensa assim: a cafeteria montada em um dia">
+
+Dá para montar uma cafeteria em um dia: mesas, máquina, cardápio bonito. Mas ela só pode abrir depois da vigilância sanitária, do extintor, da tranca na porta do estoque e de alguém conferir a fiação. O cliente não vê nada disso, e é exatamente o que separa um negócio de um risco.
+
+</Nota>
+
+## O que a IA costuma esquecer
+
+Quando você pede "um app de agendamento", a IA prioriza fazer **funcionar**. Estas partes ficam de fora com frequência, a não ser que você peça e confira:
+
+| Ponto | O erro típico |
+| --- | --- |
+| **Autorização** | o login existe, mas qualquer usuário lê os dados de qualquer outro |
+| **Regras no banco** | RLS desligado no Supabase, ou regras do Firebase abertas |
+| **Segredos** | chave secreta no código do front-end |
+| **Validação** | o servidor confia em tudo que o navegador manda (preço, papel de admin) |
+| **Limite de uso** | nenhum limite de pedidos: um robô cria mil contas ou gasta toda a sua cota de IA |
+| **Dependências** | pacotes sugeridos sem conferir (veja a aula de cadeia de suprimentos) |
+| **Ambientes e backup** | um banco só, sem backup isolado |
+
+## O checklist antes de publicar
+
+Antes de qualquer app feito com IA receber dados de gente de verdade, passe por estas perguntas. Se alguma resposta for "não sei", é um "não".
+
+<Passos itens={[
+  { icone: "🔑", titulo: "Quem entra?", texto: "login de verdade, senhas com hash, 2FA para admins" },
+  { icone: "🚪", titulo: "Quem vê o quê?", texto: "cada usuário só lê e muda o que é dele, conferido no servidor" },
+  { icone: "🙈", titulo: "O que é público?", texto: "nenhuma chave secreta no front; abra o DevTools e confira" },
+  { icone: "🧪", titulo: "Testou o ataque?", texto: "tente ler os dados de outra conta; tente sem login" },
+  { icone: "💾", titulo: "E se der ruim?", texto: "backup isolado, ambientes separados, alguém avisado" },
+]} />
+
+O teste mais importante é o quarto: **tente invadir o seu próprio app**.
+
+1. Crie duas contas, A e B.
+2. Logado como A, abra o DevTools (aba Network) e veja as requisições que o app faz.
+3. Repita uma requisição trocando o id do recurso pelo de B. Se a resposta trouxer os dados de B, **o app está aberto**.
+4. Repita sem estar logado. Se ainda funcionar, está ainda mais aberto.
+
+<Nota tipo="dica" titulo="No Supabase, por exemplo">
+
+Toda tabela exposta precisa de **RLS ligado** e de políticas que comparem o dono da linha com o usuário logado (`auth.uid() = user_id`). O painel do Supabase avisa quando uma tabela está sem RLS: leve esse aviso a sério. E a chave `service_role` nunca vai para o navegador.
+
+</Nota>
+
+## Peça a segurança junto, e confira
+
+Você pode (e deve) pedir para a IA cuidar desses pontos. Um pedido melhor:
+
+```texto
+Crie a tabela de agendamentos no Supabase com RLS ligado.
+Regras: cada cliente só lê e altera os próprios agendamentos;
+o dono do salão lê os agendamentos do seu salão; ninguém sem login lê nada.
+Escreva as políticas e um teste que prove que o cliente A não lê os dados do cliente B.
+```
+
+Mas lembre da regra da trilha: **a IA pode errar a regra de segurança com a mesma confiança com que acerta**. O teste que tenta ler os dados de outra conta é o que diz se funcionou, não a resposta da IA.
+
+## Do protótipo ao produto
+
+| Protótipo (tudo bem) | Produto (obrigatório) |
+| --- | --- |
+| dados falsos | dados reais, com regras de acesso testadas |
+| um ambiente | desenvolvimento e produção separados |
+| sem backup | backup isolado e restaurado ao menos uma vez |
+| qualquer pacote | dependências conferidas e travadas |
+| "funciona na demo" | testes, logs e alguém que recebe o alerta |
+
+A trilha **O alarme de fumaça**, nos bastidores do Café, aprofunda cada linha da coluna da direita.
+
+<Explique pergunta="Por que ter uma tela de login não garante que os dados de um app estão protegidos?">
+
+Porque a tela de login só controla o que aparece na interface. Os dados ficam no servidor ou no banco, que respondem a requisições diretas, feitas por qualquer um que saiba o endereço. Se o servidor não verifica, em cada requisição, quem está pedindo e se aquela pessoa pode ver aquele dado, basta chamar a API diretamente (ou trocar um id na URL) para ler tudo, com ou sem login.
+
+</Explique>
+
+<Tarefa titulo="Audite o app gerado">
+
+Uma pessoa da comunidade fez com IA um app de controle financeiro para pequenos negócios e pediu revisão antes de divulgar. Você encontrou isto:
+
+```javascript-exemplo
+// src/supabase.js (roda no navegador)
+export const supabase = createClient(URL, "eyJ...service_role...");
+
+// src/pages/Extrato.jsx
+const { data } = await supabase.from("lancamentos").select("*").eq("empresa_id", empresaId);
+// empresaId vem da URL: /extrato?empresa=42
+```
+
+E no painel, a tabela `lancamentos` está com o aviso "RLS disabled". Liste os problemas e o que fazer, em ordem.
+
+<Dica>
+
+São três problemas que se somam. E um deles exige uma ação imediata que não tem a ver com código.
+
+</Dica>
+
+<Resposta>
+
+1. **Chave `service_role` no navegador**: dá acesso total ao banco para qualquer visitante. **Primeiro: revogar e gerar uma nova chave**, porque ela já pode ter sido copiada. Depois, usar a chave `anon` no front.
+2. **RLS desligado**: qualquer um com a chave pública lê a tabela inteira. Ligar o RLS com política do tipo "o usuário só vê lançamentos das empresas de que faz parte".
+3. **`empresa_id` vindo da URL**: trocar `?empresa=42` por `?empresa=43` mostraria o extrato de outra empresa. Com RLS, o servidor decide pelo usuário logado, não pelo que vem da URL.
+4. Depois de corrigir: **testar com duas contas** e tentar ler os dados da outra. Só divulgar quando falhar.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual é o teste mais direto para saber se um app expõe dados de outros usuários?"
+  opcoes={["Perguntar para a IA se o app é seguro", "Logar com uma conta e tentar ler os dados de outra trocando o id", "Ver se a tela de login aparece"]}
+  correta={1}
+  explicacao="Se trocar o id na requisição traz os dados de outra conta, a autorização está faltando no servidor."
+/>
+
+<Quiz
+  pergunta="Segundo a investigação da Red Access de 2026, qual era o problema mais comum nos apps de vibe coding expostos?"
+  opcoes={["Eram lentos demais", "Dados sensíveis acessíveis sem autenticação, só sabendo a URL", "Usavam a linguagem errada"]}
+  correta={1}
+  explicacao="Cerca de 40% dos apps corporativos encontrados expunham dados sensíveis, muitos sem nenhuma autenticação."
+/>
+
+<Cartoes itens={[
+  { frente: "Vibe coding", verso: "Descrever o que quer e deixar a IA construir, sem olhar muito o código. Ótimo para protótipo." },
+  { frente: "O que a IA mais esquece", verso: "Autorização, regras no banco, segredos fora do front, validação e limite de uso." },
+  { frente: "O teste das duas contas", verso: "Logado como A, tentar ler os dados de B. Se funcionar, o app está aberto." },
+  { frente: "Login na tela ≠ dados protegidos", verso: "Quem protege é o servidor (ou o RLS), verificando cada requisição." },
+]} />
+
+## Resumindo
+
+- *Vibe coding* é ótimo para **protótipo**; produto exige conferência.
+- Em 2026, cerca de **40%** dos apps corporativos de vibe coding encontrados **expunham dados sensíveis**.
+- A IA esquece **autorização, regras no banco, segredos, validação e limites**: peça e confira.
+- Antes de publicar: o **checklist** e o **teste das duas contas**.
+- Quem diz que está seguro é o **teste de ataque**, não a IA.

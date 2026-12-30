@@ -1,0 +1,158 @@
+<Aquecimento perguntas={[
+  { p: "Por que toda chamada de rede precisa de timeout?", r: "Porque um serviço lento prende cada pedido e a lentidão se espalha pelo sistema." },
+  { p: "O que faz um disjuntor aberto?", r: "Para de chamar o serviço com problema e usa o plano B na hora." },
+  { p: "O que é degradar com elegância?", r: "Quando uma parte não essencial falha, a página fica mais simples, mas não cai." },
+]} />
+
+Hora de juntar tudo numa entrevista completa. A pessoa entrevistadora diz: **"Desenhe um chat como o da Unidunedev, para 1 milhão de usuários ativos por dia."** Siga o roteiro da primeira aula, passo a passo.
+
+<Chute pergunta="A primeira coisa a dizer é 'vou usar WebSocket, Kafka e Cassandra'?">
+
+Não. Nomes de tecnologia antes de entender o problema mostram que você decorou, não que pensou. Comece perguntando. A tecnologia aparece no fim, como consequência das contas e das trocas.
+
+</Chute>
+
+## Passo 1: perguntar (5 minutos)
+
+Perguntas que valem fazer, e as respostas que vamos assumir:
+
+| Pergunta | Resposta assumida |
+| --- | --- |
+| Conversa entre duas pessoas, em grupo, ou os dois? | canais com até 500 pessoas e mensagens diretas |
+| Precisa ser em tempo real? | sim, chegar em menos de 1 segundo |
+| Guarda histórico? | sim, para sempre |
+| Imagens e arquivos? | sim, até 10 MB |
+| Mostra quem está online? | sim |
+| Notificação no celular quando o app está fechado? | sim |
+| Ordem das mensagens importa? | sim, dentro de cada canal |
+
+E os não funcionais: **disponibilidade alta** (chat fora do ar é muito visível), **nenhuma mensagem perdida** e **latência baixa** na entrega.
+
+## Passo 2: fazer as contas (5 minutos)
+
+Já fizemos essa conta na aula 2:
+
+- ~**200 mensagens por segundo** em média, ~**1.000 no pico**.
+- Cada mensagem chega a umas 30 pessoas: ~**30 mil entregas por segundo** no pico.
+- ~**7 TB por ano** de texto, mais as imagens.
+- Uns **300 mil usuários conectados** ao mesmo tempo no horário de pico.
+
+Conclusões: a escrita é moderada; a **entrega em tempo real** e as **conexões abertas** são o desafio.
+
+## Passo 3: o desenho mais simples que funciona (10 minutos)
+
+```texto
+app -> balanceador -> servidores de API ---> banco de mensagens
+  ↑                                     └--> armazenamento de arquivos
+  └──── conexão aberta (WebSocket) ──── servidores de tempo real
+```
+
+- **Servidores de API**: login, criar canal, buscar histórico (HTTP comum).
+- **Servidores de tempo real**: mantêm uma conexão aberta com cada app conectado (WebSocket), para empurrar mensagens novas na hora.
+- **Banco de mensagens**: guarda tudo, organizado por canal e por ordem.
+- **Armazenamento de objetos**: imagens e arquivos (o banco guarda só o endereço).
+
+O caminho de uma mensagem:
+
+<Passos itens={[
+  { icone: "✍️", titulo: "1. Envia", texto: "o app manda a mensagem pelo WebSocket" },
+  { icone: "💾", titulo: "2. Salva", texto: "o servidor grava no banco e recebe um id em ordem" },
+  { icone: "📣", titulo: "3. Publica", texto: "avisa 'mensagem nova no canal X'" },
+  { icone: "📲", titulo: "4. Entrega", texto: "cada servidor manda para os seus conectados daquele canal" },
+  { icone: "🔔", titulo: "5. Notifica", texto: "quem está offline recebe push, por uma fila" },
+]} />
+
+## Passo 4: aprofundar (15 minutos)
+
+**Como uma mensagem chega a quem está noutro servidor?** O usuário A está conectado no servidor de tempo real 1, e o B no servidor 3. Quando A manda, o servidor 1 precisa avisar o 3. A solução comum é um sistema de **publicação e assinatura** (*pub/sub*, como o Redis Pub/Sub ou um serviço de mensageria): cada servidor assina os canais que os seus usuários conectados acompanham, e recebe só o que interessa.
+
+**Como guardar as mensagens?** O acesso quase sempre é "as últimas 50 mensagens do canal X, e depois as anteriores". Então a chave é **(canal, momento)**. Isso funciona bem tanto num banco relacional bem indexado quanto em bancos feitos para muito volume de escrita. Com 7 TB por ano, dá para começar relacional e particionar por canal se precisar.
+
+**Ordem das mensagens.** Relógios de servidores diferentes não batem exatamente. Para garantir a ordem dentro de um canal, o id da mensagem é gerado em sequência por canal (ou com um gerador de ids ordenáveis no tempo), e o app ordena pelo id, não pela hora do celular.
+
+**Quem está online.** Cada conexão manda um sinal de vida a cada ~30 segundos. Um cache rápido guarda "usuário 42 visto às 10:31:05". Passou de um minuto sem sinal, está offline. Isso não precisa ser exato: pode errar por alguns segundos.
+
+**Notificações.** Mensagem para quem está offline vai para uma **fila**. Trabalhadores mandam o push pelos serviços da Apple e do Google. Se o serviço de push estiver lento, a fila segura, e o chat continua funcionando.
+
+**Arquivos.** O app pede um endereço de envio temporário, manda a imagem direto para o armazenamento de objetos, e só depois manda a mensagem com o link. Assim, imagem pesada não passa pelos servidores do chat. Uma CDN entrega as imagens perto de quem vê.
+
+## Passo 5: trocas e falhas (10 minutos)
+
+| Se cair... | O que acontece | O que fazemos |
+| --- | --- | --- |
+| Um servidor de tempo real | 1/N dos usuários perde a conexão | o app reconecta noutro e busca o que perdeu pela API |
+| O pub/sub | as mensagens são salvas, mas não chegam na hora | o app busca as novas pela API a cada poucos segundos (plano B) |
+| O serviço de push | ninguém offline é avisado | a fila acumula e manda quando voltar |
+| O banco principal | ninguém consegue enviar | réplica promovida; mensagens ficam pendentes no app e são reenviadas com o mesmo id (idempotência) |
+
+E as trocas que escolhemos, ditas em voz alta:
+
+- Preferimos **nenhuma mensagem perdida** a entrega instantânea sempre: se algo falhar, a mensagem chega um pouco depois, mas chega.
+- O status "online" pode errar por segundos: escolhemos **simplicidade** em vez de precisão.
+- Começamos com banco relacional: **simplicidade agora**, com o caminho para particionar documentado.
+
+<Nota tipo="dica" titulo="O que quem entrevista quer ver">
+
+Não é o desenho perfeito. É você perguntando antes de desenhar, usando os números para decidir, começando simples, aprofundando onde o problema é difícil (aqui, a entrega em tempo real) e dizendo claramente **o que sacrificou e por quê**. Treine falando em voz alta, de preferência com alguém da Unidunedev fazendo o papel de entrevistador.
+
+</Nota>
+
+<Explique pergunta="Por que, no chat, a mensagem é salva no banco antes de ser entregue aos outros usuários?">
+
+Porque o requisito mais importante é não perder mensagem. Se a entrega acontecesse primeiro e o servidor caísse antes de salvar, algumas pessoas teriam visto uma mensagem que não existe no histórico, e ela sumiria para sempre. Salvando antes, mesmo que a entrega em tempo real falhe, a mensagem existe e qualquer app pode buscá-la depois pela API.
+
+</Explique>
+
+<Tarefa titulo="Sua vez: o feed de missões">
+
+A Unidunedev quer um **feed de missões**: quando alguém conclui uma missão, os colegas da mesma casa veem no feed. São 200 mil usuários ativos por dia, cada um conclui umas 2 missões por dia, e cada casa tem uns 50 mil membros. Faça os cinco passos em uma página.
+
+<Dica>
+
+O desafio é o "espalhar": cada conclusão vai para dezenas de milhares de feeds. Pense em montar o feed na hora da leitura (buscar as últimas da casa) em vez de copiar para o feed de cada pessoa na hora da escrita. E pense em cache, já que todo mundo da casa vê quase o mesmo feed.
+
+</Dica>
+
+<Resposta>
+
+**Contas**: 400 mil conclusões por dia ÷ 100 mil ≈ 4 por segundo (pouca escrita). Cada casa tem 50 mil pessoas: copiar cada conclusão para 50 mil feeds seria 200 mil escritas por segundo, desnecessário.
+
+**Desenho**: como todo mundo da casa vê o **mesmo feed**, ele é montado **na leitura**: "as últimas 50 conclusões da casa X", com índice por (casa, momento). Um **cache por casa** com TTL de poucos segundos atende quase toda leitura, porque são só quatro feeds (um por casa). Novidade em tempo real, se quiser, vai por pub/sub para quem está com o feed aberto.
+
+**Trocas**: o feed pode atrasar alguns segundos (cache). Em troca, o sistema fica simples e barato.
+
+**Falhas**: se o cache cair, o banco aguenta um tempo (são só quatro consultas diferentes); se o pub/sub cair, o feed atualiza ao recarregar.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="No chat, para que serve o pub/sub entre os servidores de tempo real?"
+  opcoes={["Guardar o histórico", "Avisar os outros servidores que chegou mensagem num canal que os conectados deles acompanham", "Mandar e-mail"]}
+  correta={1}
+  explicacao="Cada usuário está conectado num servidor diferente. O pub/sub leva a mensagem até os servidores certos."
+/>
+
+<Quiz
+  pergunta="Por que as imagens vão direto para o armazenamento de objetos?"
+  opcoes={["Porque é obrigatório por lei", "Para não sobrecarregar os servidores do chat com arquivos pesados", "Porque o banco não aceita texto"]}
+  correta={1}
+  explicacao="O servidor do chat só lida com mensagens leves. O arquivo pesado vai direto para quem é feito para guardar arquivos, e a CDN entrega."
+/>
+
+<Cartoes itens={[
+  { frente: "WebSocket", verso: "Uma conexão que fica aberta, para o servidor empurrar mensagens na hora." },
+  { frente: "Pub/sub", verso: "Publicação e assinatura: cada servidor recebe só os eventos dos canais que interessam." },
+  { frente: "Ordem das mensagens", verso: "Ids em sequência por canal; o app ordena pelo id, não pela hora do celular." },
+  { frente: "Primeiro salva, depois entrega", verso: "Para nenhuma mensagem se perder se a entrega falhar." },
+  { frente: "O que mostrar na entrevista", verso: "Perguntas, contas, desenho simples, aprofundamento e trocas ditas em voz alta." },
+]} />
+
+## Resumindo
+
+- Comece **perguntando** e **fazendo as contas**: o desafio do chat é a **entrega em tempo real**.
+- Desenho simples: API, servidores de **tempo real**, **banco** e **armazenamento de objetos**.
+- **Pub/sub** liga os servidores; **fila** cuida das notificações.
+- **Salve antes de entregar**, ordene por **id**, e planeje cada falha.
+- Diga em voz alta **o que você sacrificou e por quê**.

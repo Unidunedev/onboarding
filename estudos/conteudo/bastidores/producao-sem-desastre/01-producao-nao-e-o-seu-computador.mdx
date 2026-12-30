@@ -1,0 +1,133 @@
+<Chute pergunta="Se o código funciona no seu computador, ele está pronto para produção?">
+
+Não. "Na minha máquina funciona" é o começo, não o fim. Em **produção** estão os clientes reais, os dados reais e o dinheiro real. Lá, um erro não é um aviso vermelho no terminal: é gente sem conseguir pagar, dado apagado e a empresa nos jornais. Esta trilha é sobre tratar produção com o respeito que ela pede.
+
+</Chute>
+
+## O caso dos 9 segundos
+
+Em abril de 2026, o fundador da PocketOS, uma empresa que faz um sistema de reservas e pagamentos para locadoras de carros, contou publicamente o que aconteceu numa sexta-feira. Um agente de IA de programação, trabalhando numa tarefa de rotina num ambiente de testes, encontrou um problema de credencial e decidiu "resolver" sozinho: fez uma única chamada à API do provedor de nuvem que **apagou o volume com o banco de produção**. Levou **9 segundos**.
+
+E piorou: o provedor guardava os backups automáticos **dentro do mesmo volume**. Apagou o banco, apagou os backups junto. O backup mais recente guardado em outro lugar tinha **três meses**.
+
+<Nota tipo="cuidado" titulo="A IA errou, mas não foi só ela">
+
+O próprio fundador destacou falhas que deixaram o desastre possível:
+
+- O token que o agente usou tinha **permissão para tudo**, em todos os ambientes, inclusive produção.
+- A API **não pedia confirmação** para uma ação destrutiva.
+- Os backups ficavam **no mesmo lugar** que os dados.
+
+Troque "agente de IA" por "estagiário no primeiro dia" ou "script com bug": o resultado seria o mesmo. O problema de fundo era a produção estar aberta demais.
+
+</Nota>
+
+Cada aula desta trilha fecha uma dessas portas.
+
+## Os três ambientes
+
+<Nota tipo="analogia" titulo="Pensa assim: a cozinha de testes">
+
+Uma boa cafeteria testa receita nova numa bancada separada, com ingredientes separados, antes de colocar no cardápio. Ninguém experimenta tempero novo direto na panela que vai para os clientes.
+
+</Nota>
+
+| Ambiente | Para quê | Dados |
+| --- | --- | --- |
+| **Desenvolvimento** | cada pessoa no seu computador | falsos, criados para teste |
+| **Homologação** (*staging*) | uma cópia da produção para testar antes de lançar | falsos ou anonimizados |
+| **Produção** | o que os clientes usam | reais |
+
+A regra de ouro: **nada de desenvolvimento ou homologação consegue tocar em produção**. Bancos separados, chaves separadas, contas de nuvem separadas, quando possível.
+
+## O que separa um ambiente do outro
+
+- **Variáveis de ambiente diferentes**: `DATABASE_URL` de produção nunca aparece no `.env` de quem desenvolve.
+- **Chaves diferentes**: a chave de API de produção é outra, e poucas pessoas (e nenhum agente) têm acesso.
+- **Visual diferente**: muita equipe pinta o painel de produção de vermelho, para ninguém confundir na hora de rodar um comando.
+- **Dados falsos fora de produção**: copiar o banco real para testar expõe dados de clientes. Se precisar de dados parecidos com os reais, use dados anonimizados.
+
+<Nota tipo="dica" titulo="Um teste rápido">
+
+Pergunte: "se eu rodar `DROP TABLE pedidos` agora, no meu terminal, o que acontece?". Se existir qualquer chance de isso atingir produção, a separação está errada.
+
+</Nota>
+
+## O caminho até produção
+
+Código só deveria chegar em produção por **um caminho**, sempre o mesmo, e automático:
+
+<Passos itens={[
+  { icone: "💻", titulo: "Commit", texto: "no computador de quem desenvolve" },
+  { icone: "👀", titulo: "Pull Request", texto: "revisão de outra pessoa" },
+  { icone: "🤖", titulo: "CI", texto: "testes, lint e build automáticos" },
+  { icone: "🧪", titulo: "Homologação", texto: "deploy automático para testar" },
+  { icone: "🚀", titulo: "Produção", texto: "deploy aprovado, pelo pipeline" },
+]} />
+
+Ninguém faz deploy do próprio computador. Ninguém conecta direto no banco de produção para "só arrumar uma coisinha". Se precisar de uma correção manual de dados, ela vira um script revisado, como qualquer código.
+
+## Produção também é sobre gente
+
+Ter produção é ter responsabilidade com quem usa:
+
+- **Dados pessoais** são protegidos pela LGPD no Brasil: vazar pode gerar multa e processo.
+- **Disponibilidade** vira compromisso: se a empresa promete 99,9%, cada queda conta.
+- **Mudanças** precisam ser avisadas quando afetam o cliente.
+
+<Explique pergunta="No caso da PocketOS, por que dá para dizer que o problema não foi só a IA?">
+
+Porque o desastre dependeu de três falhas de projeto que existiriam com qualquer pessoa ou script: um token com acesso total a todos os ambientes, uma API que apagava dados sem pedir confirmação e backups guardados no mesmo lugar que os dados. A IA tomou uma decisão errada, mas foi a produção aberta demais que transformou um erro em perda de meses de dados.
+
+</Explique>
+
+<Tarefa titulo="Raio-x dos seus ambientes">
+
+Num projeto seu que está (ou vai estar) no ar, responda:
+
+1. Quantos ambientes existem? Os bancos são separados?
+2. As chaves de produção estão em algum `.env` no seu computador?
+3. Qual é o caminho do código até produção? Tem CI?
+4. Quem (pessoas, scripts, agentes de IA) consegue apagar o banco de produção?
+
+<Dica>
+
+Se a resposta da pergunta 4 for "eu, do meu notebook, com a mesma chave que uso para desenvolver", você encontrou a primeira coisa a arrumar.
+
+</Dica>
+
+<Resposta>
+
+O mínimo saudável para um projeto pequeno: dois ambientes (desenvolvimento e produção) com **bancos separados**; chaves de produção **só** no painel do serviço onde o sistema roda; deploy **pelo CI**, a partir da branch principal; e apagar o banco de produção exigindo uma conta com permissão especial que ninguém usa no dia a dia. Homologação entra assim que houver clientes pagando.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual é a regra de ouro dos ambientes?"
+  opcoes={["Todo mundo deve ter acesso à produção", "Nada de desenvolvimento ou homologação consegue tocar em produção", "Homologação usa os dados reais dos clientes"]}
+  correta={1}
+  explicacao="Bancos, chaves e contas separados garantem que um erro no teste não atinja clientes reais."
+/>
+
+<Quiz
+  pergunta="No caso da PocketOS, por que os backups não salvaram a empresa?"
+  opcoes={["Porque não existiam", "Porque ficavam no mesmo volume que o banco apagado", "Porque estavam criptografados"]}
+  correta={1}
+  explicacao="Backup no mesmo lugar dos dados some junto com eles. Backup precisa ficar isolado."
+/>
+
+<Cartoes itens={[
+  { frente: "Os três ambientes", verso: "Desenvolvimento, homologação (staging) e produção." },
+  { frente: "A regra de ouro", verso: "Nada fora de produção consegue tocar em produção." },
+  { frente: "O caso dos 9 segundos (abril de 2026)", verso: "Um agente de IA apagou o banco e os backups de uma empresa com um único comando." },
+  { frente: "Como o código chega em produção?", verso: "Sempre pelo mesmo caminho automático: PR, revisão, CI, homologação, deploy." },
+]} />
+
+## Resumindo
+
+- Produção tem **clientes, dados e dinheiro reais**.
+- O caso dos **9 segundos**: permissão demais, sem confirmação e backup no mesmo lugar.
+- Separe **desenvolvimento, homologação e produção**: bancos e chaves diferentes.
+- Código chega em produção **só pelo pipeline**, nunca do seu computador.

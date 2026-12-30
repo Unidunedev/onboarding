@@ -108,6 +108,31 @@
     linear-gradient(160deg, #241818 0%, #3a2524 55%, #4a3328 100%);
 }
 
+[data-trilha="legado"] {
+  --t-acento: #f2d66b;
+  --t-tinta: #8a6a1a;
+  --t-suave: #faf1d3;
+  --t-hero:
+    radial-gradient(circle at 80% 10%, rgba(242, 214, 107, 0.2), transparent 45%),
+    linear-gradient(160deg, #231d12 0%, #3a2e1c 55%, #4a3328 100%);
+}
+[data-trilha="design-de-sistemas"] {
+  --t-acento: #9db8f0;
+  --t-tinta: #2f5a9e;
+  --t-suave: #e5edfb;
+  --t-hero:
+    radial-gradient(circle at 80% 10%, rgba(157, 184, 240, 0.2), transparent 45%),
+    linear-gradient(160deg, #161c2a 0%, #232b3e 55%, #4a3328 100%);
+}
+[data-trilha="producao"] {
+  --t-acento: #f08f80;
+  --t-tinta: #a8382a;
+  --t-suave: #fbe4e0;
+  --t-hero:
+    radial-gradient(circle at 80% 10%, rgba(240, 143, 128, 0.2), transparent 45%),
+    linear-gradient(160deg, #241716 0%, #3a2321 55%, #4a3328 100%);
+}
+
 .alg-manivela {
   transform-origin: 60px 36px;
   animation: alg-girar 4s linear infinite;

@@ -1,0 +1,162 @@
+<Aquecimento perguntas={[
+  { p: "Qual é a definição de código legado mais usada?", r: "Código sem testes (Michael Feathers)." },
+  { p: "Por que reescrever do zero quase nunca compensa?", r: "A reescrita esquece regras escondidas, persegue um sistema que continua mudando e passa meses sem entregar nada." },
+  { p: "Quais são os quatro passos para lidar com legado?", r: "Entender, prender com testes, melhorar e trocar aos poucos." },
+]} />
+
+Você entrou numa empresa e recebeu um repositório com 80 mil linhas. A tarefa: "o desconto de aniversário está errado, corrige". Ninguém tem tempo de te explicar o sistema. Esta aula é sobre achar o caminho sozinho, sem ler tudo.
+
+<Chute pergunta="Qual é o melhor jeito de começar a entender um sistema grande: ler os arquivos em ordem alfabética, do primeiro ao último?">
+
+Não. Ler tudo é impossível e inútil: você esquece o começo antes de chegar no fim. O jeito que funciona é **seguir um caminho só**: escolher uma ação concreta (um clique, uma requisição) e acompanhar por onde ela passa, do começo ao fim. Um caminho bem entendido ensina mais que mil arquivos folheados.
+
+</Chute>
+
+## Primeiro, faça rodar
+
+Antes de ler qualquer coisa, tente rodar o projeto no seu computador. Isso já ensina muito: quais serviços ele precisa (banco, fila, cache), quais variáveis de ambiente, qual versão da linguagem.
+
+<Nota tipo="dica" titulo="Anote o que travou">
+
+Tudo que travou para rodar (uma variável que faltava, um comando que o README não falava) vira uma anotação. No fim do dia, você abre um Pull Request melhorando o README. É a primeira contribuição mais útil que alguém novo pode fazer, e mostra cuidado logo de cara.
+
+</Nota>
+
+## Ache a porta de entrada
+
+Todo sistema tem um lugar onde o pedido chega. Dependendo do tipo:
+
+| Tipo de sistema | Onde procurar a porta |
+| --- | --- |
+| API web | o arquivo de rotas (`routes`, `urls.py`, `@Controller`, `app.get(...)`) |
+| App mobile | a tela, o botão e o método chamado no toque |
+| Site front-end | o componente da página e o evento de clique |
+| Tarefa agendada | o arquivo de cron ou o *job* |
+| Linha de comando | a função `main` |
+
+Para o desconto de aniversário, a busca começa pelo texto:
+
+```terminal
+git grep -n "aniversario"
+git grep -n -i "birthday"
+```
+
+O `git grep` procura só nos arquivos do repositório (ignora `node_modules` e afins) e é muito rápido. Procure também por textos que aparecem na tela, mensagens de erro e nomes de tabela do banco.
+
+## Siga um pedido do começo ao fim
+
+Escolhido o caminho, acompanhe a chamada camada por camada e **desenhe** enquanto lê:
+
+```texto
+POST /pedidos
+  -> PedidoController.criar()
+     -> CalculadoraDePreco.calcular(pedido)
+        -> Descontos.aplicar(cliente, itens)
+           -> if (cliente.fazAniversarioHoje()) desconto = 10%   <- aqui
+     -> PedidoRepository.salvar()
+```
+
+Esse rabisco é o seu mapa. Ele não precisa ser bonito, precisa existir. Com ele na mão, você não se perde quando abre o décimo arquivo.
+
+<Nota tipo="dica" titulo="Use o depurador como lanterna">
+
+Coloque um *breakpoint* na porta de entrada e vá passo a passo (a trilha de testes e depuração ensina isso). Ver os valores reais das variáveis responde perguntas que a leitura não responde, como "esse campo vem nulo às vezes?".
+
+</Nota>
+
+## O Git conta a história
+
+O código diz **o que** o sistema faz. O histórico do Git costuma dizer **por quê**:
+
+```terminal
+git log --oneline -- src/descontos.js
+git blame -L 40,60 src/descontos.js
+git log -S "fazAniversarioHoje" --oneline
+```
+
+- `git log -- arquivo` mostra os commits que mexeram naquele arquivo.
+- `git blame` mostra quem mudou cada linha e em qual commit.
+- `git log -S "texto"` acha o commit em que aquele texto apareceu ou sumiu.
+
+Abra o commit e leia a mensagem e o Pull Request ligado a ele. Muitas vezes a "pitada de cravo" está explicada ali: "corrige desconto duplicado para cliente do plano anual".
+
+<Nota tipo="cuidado" titulo="Blame não é para culpar">
+
+O nome é infeliz, mas o objetivo do `git blame` é achar contexto, não um culpado. Quem escreveu aquela linha talvez estivesse com prazo apertado, com informação que você não tem. Pergunte com curiosidade: "você lembra por que isso ficou assim?".
+
+</Nota>
+
+## A IA como guia (que você confere)
+
+Ferramentas de IA são ótimas para dar o primeiro mapa: "explica o que esse módulo faz", "por onde passa uma requisição POST /pedidos?". Mas elas também inventam com muita confiança. Use assim:
+
+1. Peça a explicação **apontando os arquivos** que ela deve ler.
+2. Peça que ela cite **onde** no código está cada afirmação (arquivo e linha).
+3. **Confira** abrindo os trechos citados. O que não bate, descarte.
+
+O mapa final é seu, não da IA. Quem vai responder pela correção é você.
+
+## Monte o seu caderno do sistema
+
+Enquanto explora, mantenha um arquivo de notas (pode ser um `NOTAS.md` local, fora do Git):
+
+- O mapa do caminho que você seguiu.
+- Os termos do negócio e o que significam ("cliente ouro", "pedido avulso").
+- As perguntas que ficaram sem resposta, para fazer à equipe de uma vez.
+- Os pontos estranhos que você não vai mexer agora, mas viu.
+
+<Explique pergunta="Por que é melhor seguir um único caminho do começo ao fim do que ler o sistema por pastas?">
+
+Porque o sistema faz sentido como fluxo, não como lista de arquivos. Seguindo um pedido real, você vê como as partes conversam, quais dados passam entre elas e onde mora a regra que interessa. Lendo por pasta, você vê pedaços soltos e esquece tudo antes de entender como se ligam.
+
+</Explique>
+
+<Tarefa titulo="Mapa de um caminho">
+
+Escolha um projeto open source que você usa (ou o projeto da aula anterior). Escolha uma ação concreta, por exemplo "o que acontece quando eu clico em salvar" ou "o que acontece quando chega um GET em /usuarios".
+
+1. Ache a porta de entrada com `git grep`.
+2. Desenhe o caminho até o banco (ou até a resposta), com nome de arquivo e função.
+3. Use `git log` em um dos arquivos e encontre um commit que explique uma decisão.
+
+<Dica>
+
+Projetos menores (uma biblioteca com poucos arquivos, um app de exemplo) são melhores para o primeiro mapa. Comece pelo README e pelo arquivo de rotas ou pela função `main`.
+
+</Dica>
+
+<Resposta>
+
+Um bom mapa tem de 4 a 8 passos, cada um com arquivo e função, e termina no lugar onde o dado é salvo ou a resposta é montada. Se você achou um commit que explica um "por quê", você usou o histórico do jeito certo. Guarde o mapa: ele é exatamente o que você mostraria numa entrevista quando perguntarem "como você se vira num código desconhecido?".
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual comando acha o commit em que um certo texto apareceu ou sumiu do código?"
+  opcoes={["git status", "git log -S \"texto\"", "git push"]}
+  correta={1}
+  explicacao="O -S procura mudanças que adicionaram ou removeram aquele texto, ótimo para achar o porquê de uma regra."
+/>
+
+<Quiz
+  pergunta="A IA explicou o módulo de descontos. Qual é o próximo passo?"
+  opcoes={["Confiar e já mudar o código", "Conferir no código os trechos que ela citou", "Pedir para ela reescrever tudo"]}
+  correta={1}
+  explicacao="A IA dá um bom primeiro mapa, mas pode inventar. Cada afirmação precisa ser conferida no código."
+/>
+
+<Cartoes itens={[
+  { frente: "Primeira coisa num projeto novo", verso: "Fazer rodar, anotando tudo que travou (e melhorar o README)." },
+  { frente: "Como entender um sistema grande?", verso: "Seguir um caminho só, do começo ao fim, desenhando o mapa." },
+  { frente: "Para que serve o git blame?", verso: "Achar o commit e o contexto de cada linha, não um culpado." },
+  { frente: "Como usar a IA para ler código?", verso: "Pedir o mapa citando arquivos e linhas, e conferir cada afirmação." },
+]} />
+
+## Resumindo
+
+- **Faça rodar** primeiro e melhore o README com o que travou.
+- Ache a **porta de entrada** e siga **um caminho** até o fim, desenhando.
+- O **Git conta o porquê**: `git log`, `git blame` e `git log -S`.
+- A IA dá o primeiro mapa, **você confere** cada ponto.

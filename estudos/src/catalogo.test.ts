@@ -1,5 +1,6 @@
 import { CAMINHOS_DOS_ARQUIVOS, TRILHAS } from "./catalogo";
 import { destacar } from "./destaque";
+import { METAS } from "@/escola/metas";
 
 describe("catálogo do site de estudos", () => {
   const esperados = TRILHAS.flatMap((t) =>
@@ -39,5 +40,17 @@ describe("realce de código", () => {
         .map((t) => t.texto)
         .join(""),
     ).toBe(codigo);
+  });
+});
+
+describe("metas de 2027 da carta", () => {
+  it("cada item do Café de uma meta existe, com o nome do cardápio certo", () => {
+    for (const meta of METAS) {
+      for (const [id, nome] of meta.cafe) {
+        const trilha = TRILHAS.find((t) => t.id === id);
+        expect(trilha, `${meta.id} -> ${id}`).toBeDefined();
+        expect(trilha?.bebida, `${meta.id} -> ${id}`).toBe(nome);
+      }
+    }
   });
 });

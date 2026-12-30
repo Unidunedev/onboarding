@@ -1,0 +1,153 @@
+<Chute pergunta="Se o seu app funciona bem com 10 usuários, ele vai funcionar com 100 mil, desde que você compre um servidor mais forte?">
+
+Até certo ponto, sim. Mas logo aparece um limite que dinheiro não resolve: o banco de dados que não aguenta tanta escrita, a máquina que cai e leva tudo junto, a tela que fica lenta porque cada pedido consulta cinco serviços. **Design de sistemas** é o estudo de como o sistema inteiro se comporta quando cresce: muita gente, muito dado e peças que falham.
+
+</Chute>
+
+## A hora do rush
+
+<Nota tipo="analogia" titulo="Pensa assim: a cafeteria às 8 da manhã">
+
+Às 3 da tarde, uma pessoa no balcão dá conta de tudo: anota, faz o café, cobra. Às 8 da manhã de segunda, chegam 200 pessoas em meia hora. Aí você precisa pensar em coisas que não existiam antes:
+
+- **Mais caixas** (e como dividir a fila entre eles).
+- **Pão já pronto na vitrine**, para não assar um por pedido.
+- **Comanda na parede**, para o caixa não esperar o barista.
+- **E se a máquina de espresso quebrar?** Tem outra? Dá para servir coado enquanto isso?
+
+Cada uma dessas decisões tem um nome em design de sistemas: balanceamento, cache, fila e tolerância a falhas. É o que esta trilha ensina.
+
+</Nota>
+
+## Arquitetura e design de sistemas
+
+As duas palavras se misturam, mas ajuda separar:
+
+| | Arquitetura de software | Design de sistemas |
+| --- | --- | --- |
+| Pergunta | como organizo o código? | como o sistema aguenta o mundo real? |
+| Assuntos | camadas, acoplamento, módulos | escala, réplicas, cache, filas, falhas |
+| Desenho típico | módulos e dependências | caixas de servidores, bancos e setas de rede |
+
+A trilha **A brigada de cozinha** cobre a primeira coluna. Esta cobre a segunda.
+
+## Requisitos: o que faz e o quanto aguenta
+
+Todo design começa por perguntas, nunca por desenho. São dois tipos:
+
+**Funcionais**: o que o sistema faz.
+- O usuário manda mensagem num canal.
+- Todo mundo no canal recebe em tempo real.
+- Dá para ver o histórico.
+
+**Não funcionais**: o quanto ele aguenta, e com que qualidade.
+
+| Atributo | Pergunta |
+| --- | --- |
+| **Escala** | quantos usuários? quantos ao mesmo tempo? |
+| **Latência** | quanto tempo pode levar uma resposta? |
+| **Disponibilidade** | pode ficar fora do ar quanto tempo por mês? |
+| **Consistência** | todo mundo precisa ver exatamente o mesmo dado no mesmo instante? |
+| **Durabilidade** | pode perder alguma informação? |
+| **Custo** | quanto dá para gastar? |
+
+Os não funcionais são os que decidem o desenho. Um chat para 50 pessoas da faculdade e um chat para 50 milhões fazem as mesmas coisas, mas são sistemas completamente diferentes.
+
+<Nota tipo="curiosidade" titulo="Quanto é 99,9%?">
+
+Disponibilidade costuma ser dita em "noves". **99,9%** parece quase perfeito, mas permite cerca de **43 minutos** fora do ar por mês. **99,99%** permite uns 4 minutos. Cada nove a mais custa muito mais caro, então a pergunta certa é: quanto o negócio perde por minuto parado?
+
+</Nota>
+
+## Tudo é troca
+
+Não existe desenho perfeito, existe desenho que **escolhe bem o que sacrificar**:
+
+- Cache deixa tudo rápido, mas às vezes mostra um dado um pouco velho.
+- Réplicas dão disponibilidade, mas complicam manter todo mundo igual.
+- Fila deixa o sistema aguentar picos, mas a resposta deixa de ser na hora.
+
+Quem é bom em design de sistemas não decora a resposta certa: **explica a troca** que está fazendo e por quê.
+
+## A entrevista de design de sistemas
+
+Em vagas plenas e sêniores, e em quase toda vaga para empresas de fora, existe uma etapa assim: em 45 minutos, você desenha um sistema conhecido (um encurtador de links, um feed, um chat) conversando com quem entrevista. O roteiro que funciona:
+
+<Passos itens={[
+  { icone: "❓", titulo: "1. Pergunte", texto: "requisitos funcionais e não funcionais (5 min)" },
+  { icone: "🧮", titulo: "2. Faça as contas", texto: "usuários, pedidos por segundo, armazenamento (5 min)" },
+  { icone: "🗺️", titulo: "3. Desenho simples", texto: "a versão mais simples que funciona (10 min)" },
+  { icone: "🔍", titulo: "4. Aprofunde", texto: "dados, gargalos, escala (15 min)" },
+  { icone: "⚖️", titulo: "5. Trocas e falhas", texto: "o que cai, o que você sacrificou (10 min)" },
+]} />
+
+<Nota tipo="dica" titulo="O erro mais comum">
+
+Começar desenhando microsserviços, Kafka e Kubernetes sem perguntar nada. Quem entrevista quer ver você **perguntar, simplificar e evoluir** o desenho conforme os números pedem. Começar simples e explicar quando complicar vale muito mais que começar complicado.
+
+</Nota>
+
+## E a IA nisso tudo?
+
+A IA escreve bem um endpoint, uma tela, uma consulta. Mas ela não sabe, sem você contar, quantos usuários o sistema terá, quanto a empresa pode gastar, o que pode ficar fora do ar e o que não pode. Essas decisões são de quem projeta. Por isso, com equipes menores e mais código gerado, as empresas estão filtrando cada vez mais por quem sabe tomar essas decisões.
+
+<Explique pergunta="Por que os requisitos não funcionais decidem o desenho mais que os funcionais?">
+
+Porque dois sistemas podem fazer exatamente as mesmas coisas e precisar de desenhos completamente diferentes. Um chat para 50 pessoas roda num servidor só com um banco simples. Um chat para 50 milhões precisa de várias máquinas, réplicas, filas e cuidado com falhas. O que muda entre eles não é o que fazem, é o quanto aguentam: escala, latência e disponibilidade.
+
+</Explique>
+
+<Tarefa titulo="Levante os requisitos">
+
+Você vai desenhar um **encurtador de links** (como os que transformam um endereço enorme em `unid.une/abc123`). Escreva:
+
+1. Três requisitos funcionais.
+2. Quatro requisitos não funcionais, com números que você assumiria.
+3. Qual atributo você acha mais importante e por quê.
+
+<Dica>
+
+Pense em quantos links são criados versus quantas vezes cada link é aberto. E no que acontece se o encurtador ficar fora do ar.
+
+</Dica>
+
+<Resposta>
+
+**Funcionais**: criar um link curto a partir de um longo; abrir o link curto e ser redirecionado; (opcional) ver quantos cliques o link teve.
+
+**Não funcionais** (exemplo): 100 milhões de links novos por mês; leitura muito maior que escrita (cada link é aberto umas 100 vezes); redirecionar em menos de 100 ms; disponibilidade de 99,99%, porque link fora do ar quebra o site de quem usou.
+
+O mais importante: **disponibilidade e latência na leitura**. Criar link pode demorar um pouco, mas abrir precisa ser instantâneo e sempre funcionar. Isso já sugere o desenho: muito cache e leitura espalhada.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual destes é um requisito NÃO funcional?"
+  opcoes={["O usuário pode enviar uma foto", "A resposta deve chegar em menos de 200 ms", "O usuário pode apagar a conta"]}
+  correta={1}
+  explicacao="Latência diz o quanto o sistema aguenta e com que qualidade, não o que ele faz."
+/>
+
+<Quiz
+  pergunta="Numa entrevista de design de sistemas, qual é o primeiro passo?"
+  opcoes={["Desenhar microsserviços", "Perguntar os requisitos", "Escolher o banco de dados"]}
+  correta={1}
+  explicacao="Sem saber o que o sistema precisa fazer e aguentar, qualquer desenho é chute."
+/>
+
+<Cartoes itens={[
+  { frente: "Design de sistemas estuda...", verso: "Como o sistema inteiro aguenta o mundo real: escala, dados e falhas." },
+  { frente: "Requisitos funcionais", verso: "O que o sistema faz." },
+  { frente: "Requisitos não funcionais", verso: "O quanto aguenta: escala, latência, disponibilidade, consistência, custo." },
+  { frente: "99,9% de disponibilidade", verso: "Cerca de 43 minutos fora do ar por mês." },
+  { frente: "O roteiro da entrevista", verso: "Perguntar, fazer as contas, desenho simples, aprofundar, trocas e falhas." },
+]} />
+
+## Resumindo
+
+- Design de sistemas é como o sistema **aguenta o mundo real**.
+- Comece sempre pelos **requisitos**, e os **não funcionais** decidem o desenho.
+- Todo desenho é uma **troca**: explique o que você sacrificou.
+- Na entrevista: perguntar, contar, **começar simples** e evoluir.

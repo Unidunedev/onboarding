@@ -1,0 +1,168 @@
+<Aquecimento perguntas={[
+  { p: "Quais são os dois chapéus do trabalho com código?", r: "Refatorar (muda a estrutura, não o comportamento) e funcionalidade (muda o comportamento)." },
+  { p: "Um passo de refatoração quebrou um teste. O que fazer?", r: "Desfazer e tentar um passo menor." },
+  { p: "O que diz a regra do escoteiro?", r: "Deixar cada arquivo um pouco melhor do que encontrou." },
+]} />
+
+Todo sistema acumula atalhos: "depois a gente arruma". Esses atalhos têm nome, **dívida técnica**, e como toda dívida, cobram juros. Esta aula é sobre saber quais dívidas pagar, quando, e sobre a dívida mais perigosa de todas: a dependência que ninguém atualiza.
+
+<Chute pergunta="Dívida técnica é sempre culpa de quem programou mal?">
+
+Não. Muitas vezes ela é uma **escolha consciente e correta**: lançar antes do concorrente, testar se o produto tem cliente, entregar a tempo da Black Friday. O problema não é ter dívida, é **não saber que tem**, não anotar e nunca pagar. Aí os juros (bugs, lentidão para mudar, medo de mexer) vão comendo a equipe.
+
+</Chute>
+
+## Dívida tem juros
+
+<Nota tipo="analogia" titulo="Pensa assim: a louça na pia">
+
+Numa sexta lotada, a cozinha deixa louça na pia para servir mais rápido. Tudo bem: é uma escolha. Mas se a louça fica para segunda, para terça, para a semana seguinte, chega um ponto em que não tem prato limpo para servir. A cozinha para para lavar tudo de uma vez, no pior momento.
+
+Pagar dívida técnica é lavar um pouco de louça todo dia, antes que ela trave o serviço.
+
+</Nota>
+
+Os juros aparecem assim:
+
+- Uma mudança que levaria uma hora leva um dia, porque "tem que mexer em sete lugares".
+- O mesmo tipo de bug volta toda semana.
+- Ninguém novo consegue contribuir no primeiro mês.
+- A equipe tem medo de fazer deploy na sexta (ou em qualquer dia).
+
+## Qual dívida pagar primeiro
+
+Você nunca vai ter tempo de pagar tudo. Use duas perguntas: **quanto dói** e **quanto a gente passa por ali**.
+
+| | Passamos pouco por aqui | Passamos toda semana |
+| --- | --- | --- |
+| **Dói muito** | anote e espere | 🔥 **pague agora** |
+| **Dói pouco** | deixe quieto | pague aos poucos (regra do escoteiro) |
+
+Um módulo horrível que ninguém toca há dois anos pode ficar como está. Um módulo meio ruim que toda tarefa atravessa é onde cada hora investida volta várias vezes.
+
+<Nota tipo="dica" titulo="Use o Git para medir">
+
+Os arquivos que mais mudam são os candidatos a pagar dívida. Este comando lista os mais alterados no último ano:
+
+```terminal
+git log --since="1 year ago" --name-only --format="" | sort | uniq -c | sort -rn | head -15
+```
+
+Cruze essa lista com os arquivos onde mais aparecem bugs. O que estiver no topo das duas é o primeiro a receber cuidado.
+
+</Nota>
+
+## Como convencer o time (e quem paga)
+
+"O código está feio" não convence ninguém de negócio. Fale na língua do custo:
+
+- "Cada mudança no checkout leva três dias porque a regra está espalhada. Com duas semanas de refatoração, cai para um dia."
+- "Tivemos quatro incidentes este trimestre nesse módulo. Cada um custou X horas de suporte."
+- "Essa biblioteca não recebe correção de segurança desde 2024."
+
+E proponha pagar **junto com entregas**, não num projeto separado de meses: "a feature nova de cupom vai exigir mexer no desconto; incluímos dois dias para limpar o desconto antes".
+
+## A dívida mais perigosa: dependência velha
+
+Quase todo projeto moderno é mais código dos outros do que seu: frameworks, bibliotecas, pacotes que puxam outros pacotes. Cada um deles recebe correções de segurança e, um dia, para de receber.
+
+Os riscos de deixar parado:
+
+- **Falha conhecida**: quando uma falha numa biblioteca vira pública, robôs procuram na internet quem ainda usa a versão vulnerável.
+- **Upgrade cada vez mais caro**: pular da versão 2 para a 3 é um trabalho. Pular da 2 para a 7 é um projeto.
+- **Fim de suporte**: versões de linguagem e framework têm data para parar de receber correção. Depois disso, você está sozinho.
+
+## Atualizando sem medo
+
+Veja o que está desatualizado e o que tem falha conhecida:
+
+```terminal
+npm outdated
+npm audit
+```
+
+Em outras linguagens o caminho é parecido: `pip list --outdated` e `pip-audit` no Python, `flutter pub outdated` no Dart, `go list -m -u all` no Go.
+
+Para atualizar com segurança:
+
+<Passos itens={[
+  { icone: "🧪", titulo: "Testes antes", texto: "sem testes, upgrade é loteria" },
+  { icone: "1️⃣", titulo: "Um pacote por vez", texto: "fica claro quem quebrou o quê" },
+  { icone: "📖", titulo: "Leia o changelog", texto: "principalmente nas versões maiores" },
+  { icone: "🔒", titulo: "Lockfile no Git", texto: "todo mundo instala a mesma versão" },
+]} />
+
+<Nota tipo="curiosidade" titulo="O que o número da versão conta">
+
+A maioria dos pacotes segue o **versionamento semântico**: `MAIOR.MENOR.CORREÇÃO`, como `4.2.1`. Mudar a CORREÇÃO (4.2.**2**) só corrige bug. Mudar a MENOR (4.**3**.0) traz novidade sem quebrar. Mudar a MAIOR (**5**.0.0) avisa que algo pode quebrar: é aí que você lê o changelog com calma.
+
+</Nota>
+
+## Deixe um robô abrir os PRs
+
+Ferramentas como o **Dependabot** (do GitHub) e o **Renovate** abrem Pull Requests automáticos quando sai versão nova ou correção de segurança. Com testes rodando no CI, você vê na hora se a atualização quebra algo. Atualizar vira rotina de dez minutos por semana, em vez de um projeto de um mês por ano.
+
+<Nota tipo="cuidado" titulo="Atualizar também é risco">
+
+Em 2025 e 2026, atacantes invadiram contas de quem publica pacotes populares no npm e soltaram versões novas com código malicioso. Quem atualizava no automático, sem olhar, instalava o problema. Atualizar é necessário, mas com cuidado: a aula de cadeia de suprimentos, na trilha de segurança, mostra como se proteger.
+
+</Nota>
+
+<Explique pergunta="Por que um módulo ruim que ninguém toca pode esperar, enquanto um módulo meio ruim que todo mundo toca deve ser melhorado primeiro?">
+
+Porque os juros da dívida só são cobrados quando alguém passa por ali. Se ninguém mexe no módulo, ele não atrasa ninguém. Já o módulo que toda tarefa atravessa cobra juros toda semana, de toda a equipe: cada hora investida para melhorá-lo volta multiplicada em todas as tarefas futuras.
+
+</Explique>
+
+<Tarefa titulo="O raio-x de um projeto">
+
+Num projeto seu (ou num open source que você usa), faça um raio-x de dívida:
+
+1. Rode o comando do Git que lista os arquivos mais alterados. Quais são os três primeiros?
+2. Rode `npm outdated` (ou o equivalente da sua linguagem). Alguma dependência está uma versão MAIOR atrás?
+3. Rode `npm audit` (ou `pip-audit`). Há falha conhecida?
+4. Escreva duas frases, na língua do custo, propondo o que pagar primeiro.
+
+<Dica>
+
+Se o projeto for muito novo, use um open source maior com histórico de anos: o comando do Git fica bem mais interessante.
+
+</Dica>
+
+<Resposta>
+
+Uma boa proposta junta os dados: "O arquivo `checkout.js` foi alterado 48 vezes no último ano e tem três dependências com falha conhecida. Proponho incluir dois dias de limpeza na próxima tarefa de checkout e atualizar as três bibliotecas, uma por PR, com os testes rodando no CI." Repare que não aparece "o código está feio": aparecem frequência, risco e custo.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual dívida técnica pagar primeiro?"
+  opcoes={["A do módulo mais feio do sistema", "A do módulo que dói e por onde a equipe passa toda semana", "Todas ao mesmo tempo, num projeto de seis meses"]}
+  correta={1}
+  explicacao="Os juros só são cobrados onde a equipe passa. Melhorar o caminho mais usado é o que mais devolve tempo."
+/>
+
+<Quiz
+  pergunta="Uma biblioteca foi de 4.2.1 para 5.0.0. O que isso sugere?"
+  opcoes={["Só correção de bug", "Pode ter mudança que quebra: leia o changelog antes", "Nada, o número não significa nada"]}
+  correta={1}
+  explicacao="No versionamento semântico, mudar o número MAIOR avisa que algo pode quebrar."
+/>
+
+<Cartoes itens={[
+  { frente: "Dívida técnica é...", verso: "Um atalho que acelera agora e cobra juros depois. Pode ser uma escolha consciente." },
+  { frente: "Como priorizar?", verso: "Pagar primeiro o que dói e por onde a equipe passa com frequência." },
+  { frente: "Como convencer o negócio?", verso: "Falando de custo: tempo por mudança, incidentes, risco de segurança." },
+  { frente: "Como atualizar dependências com segurança?", verso: "Testes antes, um pacote por vez, ler o changelog e lockfile no Git." },
+  { frente: "Dependabot e Renovate", verso: "Robôs que abrem PRs de atualização para o CI testar." },
+]} />
+
+## Resumindo
+
+- Dívida técnica pode ser uma **escolha certa**, desde que anotada e paga.
+- Pague primeiro onde **dói** e onde a equipe **passa toda semana**.
+- Convença falando de **custo**, e pague **junto com as entregas**.
+- **Dependência velha** é dívida perigosa: falhas conhecidas e upgrade cada vez mais caro.
+- Atualize **um pacote por vez**, com testes, e deixe um **robô** abrir os PRs.

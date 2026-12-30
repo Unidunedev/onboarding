@@ -1,0 +1,175 @@
+<Aquecimento perguntas={[
+  { p: "Por que deploys pequenos e frequentes causam menos problemas?", r: "Mudam pouca coisa: é fácil achar a causa e voltar." },
+  { p: "O que é um deploy canário?", r: "Liberar a versão nova primeiro para uma pequena parte dos usuários." },
+  { p: "Por que o rollback do código nem sempre resolve?", r: "Porque mudanças destrutivas no banco não voltam junto com o código." },
+]} />
+
+Com todos os cuidados das aulas anteriores, um dia ainda vai dar ruim. Isso não é fracasso: é estatística. O que separa uma equipe madura de uma amadora não é nunca ter incidente, é **como ela reage** e **o que aprende** depois.
+
+<Chute pergunta="Quando o sistema cai, a prioridade número um é descobrir a causa exata do problema?">
+
+Não. A prioridade número um é **fazer o sistema voltar a funcionar para os usuários**, mesmo que você ainda não entenda a causa. Voltar a versão, desligar a flag, desviar o tráfego. A investigação completa vem **depois**, com calma. Primeiro se apaga o fogo, depois se descobre o que causou.
+
+</Chute>
+
+## O que é um incidente
+
+Um **incidente** é qualquer coisa que prejudica os usuários ou ameaça prejudicar: o sistema fora do ar, pagamentos falhando, dados expostos, uma lentidão grave. Muitas equipes classificam pela gravidade:
+
+| Nível | Exemplo | Reação |
+| --- | --- | --- |
+| **Crítico** | ninguém consegue comprar; vazamento de dados | todo mundo necessário, agora |
+| **Alto** | uma parte importante falha para muita gente | responsável acionado na hora |
+| **Médio** | algo secundário quebrado | resolve no horário de trabalho |
+| **Baixo** | incômodo pequeno | entra na fila normal |
+
+## Durante o incidente
+
+<Nota tipo="analogia" titulo="Pensa assim: o alarme de fumaça tocou">
+
+Quando o alarme toca na cozinha, ninguém começa a discutir se foi a torradeira ou o forno. Uma pessoa assume o comando, alguém tira o que está queimando, alguém abre as janelas, alguém avisa os clientes que o pedido vai atrasar. A investigação da torradeira fica para depois, quando a fumaça sair.
+
+</Nota>
+
+<Passos itens={[
+  { icone: "📢", titulo: "1. Declarar", texto: "avisar que é um incidente e abrir um canal só para ele" },
+  { icone: "🧭", titulo: "2. Uma pessoa coordena", texto: "decide, distribui tarefas e não fica mexendo no código" },
+  { icone: "🧯", titulo: "3. Estancar", texto: "voltar versão, desligar flag, desviar tráfego" },
+  { icone: "💬", titulo: "4. Comunicar", texto: "avisar usuários e a empresa, com honestidade" },
+  { icone: "📝", titulo: "5. Anotar tudo", texto: "horário de cada descoberta e cada ação" },
+]} />
+
+Algumas regras que salvam:
+
+- **Mude uma coisa de cada vez** e observe. Mudar cinco coisas ao mesmo tempo, em pânico, cria problemas novos.
+- **Pergunte primeiro "o que mudou?"**: a maioria dos incidentes vem logo depois de um deploy, uma mudança de configuração ou uma atualização de dependência.
+- **Não apague evidências**: logs, o estado do servidor, a versão que estava rodando. Você vai precisar deles para entender.
+- **Peça ajuda cedo.** Ninguém ganha nada sendo herói sozinho às 3 da manhã.
+
+## Comunicar com honestidade
+
+Quem usa o sistema prefere uma mensagem clara a silêncio:
+
+```texto
+⚠️ 14h05 — Estamos com falhas nos pagamentos com cartão. Pix está funcionando.
+Nenhuma cobrança duplicada foi feita. Próxima atualização às 14h30.
+
+✅ 14h40 — Pagamentos com cartão normalizados desde 14h32.
+Quem tentou pagar entre 13h50 e 14h32 pode tentar de novo.
+```
+
+Repare: o que está acontecendo, o que funciona, o que o usuário deve fazer e quando vem a próxima notícia. Sem jargão técnico e sem prometer o que não sabe.
+
+<Nota tipo="cuidado" titulo="Vazamento de dados tem regra própria">
+
+Se o incidente envolve **dados pessoais expostos**, a LGPD exige comunicar a ANPD (a autoridade de proteção de dados) e as pessoas afetadas, quando houver risco relevante para elas. Nesse caso, a equipe jurídica e a liderança entram no incidente desde o começo.
+
+</Nota>
+
+## O postmortem sem culpados
+
+Depois que tudo voltou ao normal, a equipe escreve o **postmortem**: o relato do que aconteceu e do que vai mudar. O ponto central é ser **sem culpados** (*blameless*).
+
+Isso não significa que ninguém é responsável. Significa que a pergunta não é "**quem** errou?", e sim "**o que** no sistema permitiu que um erro humano normal virasse um incidente?". Se uma pessoa conseguiu apagar o banco de produção com um comando digitado na janela errada, o problema não é a pessoa: é o sistema que deixou.
+
+<Nota tipo="ia" titulo="O mesmo vale para agentes">
+
+No caso dos 9 segundos, culpar só "a IA" seria o postmortem errado. O certo é perguntar: por que um agente tinha uma chave com acesso a produção? Por que a API apagava sem confirmação? Por que o backup estava no mesmo lugar? Essas respostas viram ações que protegem contra qualquer próximo erro, de gente ou de máquina.
+
+</Nota>
+
+## O modelo de uma página
+
+```texto
+# Postmortem: falha nos pagamentos com cartão (12/03)
+
+Resumo: por 42 minutos, 30% dos pagamentos com cartão falharam.
+
+Impacto: cerca de 1.200 compras com erro; nenhuma cobrança duplicada.
+
+Linha do tempo:
+13h50  deploy da versão 4.12
+13h58  alerta: taxa de erro do pagamento acima de 2%
+14h05  incidente declarado; aviso aos usuários
+14h29  rollback para a versão 4.11
+14h32  taxa de erro normal
+
+Causa: a versão 4.12 mudou o tempo limite da chamada ao gateway
+de 3 s para 300 ms, e o gateway responde em ~800 ms nos horários de pico.
+
+O que funcionou: o alerta tocou em 8 minutos; o rollback foi um botão.
+O que não funcionou: levamos 24 minutos para suspeitar do deploy.
+
+Ações:
+- [ ] Teste de integração com o gateway usando tempos reais (Ana, 20/03)
+- [ ] Mostrar "último deploy" no painel de incidentes (Léo, 18/03)
+- [ ] Liberar mudanças de pagamento com canário de 5% (time, já)
+```
+
+Um postmortem só vale se as **ações** tiverem dono e data, e se alguém conferir depois que foram feitas.
+
+<Explique pergunta="Por que um postmortem sem culpados ajuda mais a evitar o próximo incidente do que achar o responsável e puni-lo?">
+
+Porque, com medo de punição, as pessoas escondem erros e informações, e a equipe nunca descobre o que realmente aconteceu. Além disso, trocar ou punir a pessoa não muda o sistema: a próxima pessoa (ou o próximo script, ou agente) vai cometer o mesmo erro normal e causar o mesmo incidente. Perguntando o que no sistema permitiu o erro, a equipe cria proteções que funcionam para qualquer um.
+
+</Explique>
+
+<Tarefa titulo="Escreva o postmortem">
+
+Às 10h, um dev rodou um script de limpeza de dados de teste. O script estava configurado com a URL do banco errada e apagou os comentários dos últimos 7 dias **em produção**. Às 10h20, usuários começaram a reclamar. Às 11h, a equipe percebeu o que tinha acontecido. Às 13h, restaurou os comentários a partir do backup (perdendo os comentários feitos entre 9h e 13h). Escreva o postmortem, sem culpados, com pelo menos três ações.
+
+<Dica>
+
+Pergunte "por quê?" várias vezes. Por que o script conseguiu acessar produção? Por que demorou 40 minutos para perceber? Por que a restauração perdeu 4 horas?
+
+</Dica>
+
+<Resposta>
+
+**Resumo**: um script de limpeza rodou contra o banco de produção e apagou 7 dias de comentários; restaurados após 3 horas, com perda dos comentários entre 9h e 13h.
+
+**Linha do tempo**: 10h00 script roda; 10h20 primeiras reclamações; 11h00 causa identificada; 13h00 restauração concluída.
+
+**Causa**: o script lia a URL do banco de uma variável que, no computador do dev, apontava para produção. Nenhuma confirmação foi pedida antes de apagar.
+
+**O que não funcionou**: nenhum alerta para queda brusca de dados; restauração de 2 horas sem runbook; backup diário (RPO de 24 horas na teoria).
+
+**Ações** (com dono e data):
+- Credenciais de produção fora dos computadores dos devs; scripts de dados só pelo pipeline, com revisão.
+- Scripts destrutivos pedem confirmação e mostram o ambiente em letras grandes.
+- Alerta quando o número de linhas de uma tabela cai mais de 10% em uma hora.
+- Ligar a recuperação para um ponto no tempo e escrever o runbook de restauração, com simulado mensal.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Durante um incidente, qual é a primeira prioridade?"
+  opcoes={["Descobrir quem causou o problema", "Fazer o sistema voltar a funcionar para os usuários", "Escrever o postmortem"]}
+  correta={1}
+  explicacao="Primeiro estancar (voltar versão, desligar flag), depois investigar com calma."
+/>
+
+<Quiz
+  pergunta="O que significa um postmortem 'sem culpados'?"
+  opcoes={["Ninguém é responsável por nada", "A pergunta é o que no sistema permitiu o erro, não quem errou", "Não se escreve o nome de ninguém, nem nas ações"]}
+  correta={1}
+  explicacao="Erros humanos são normais. O postmortem procura as proteções que faltaram, e as ações têm dono e data."
+/>
+
+<Cartoes itens={[
+  { frente: "A primeira prioridade num incidente", verso: "Fazer o sistema voltar a funcionar. Investigar vem depois." },
+  { frente: "A pergunta mais útil no incidente", verso: "O que mudou? (deploy, configuração, dependência)" },
+  { frente: "Comunicação boa", verso: "O que acontece, o que funciona, o que fazer e quando vem a próxima atualização." },
+  { frente: "Postmortem sem culpados", verso: "O que no sistema permitiu o erro, e quais ações (com dono e data) evitam o próximo." },
+  { frente: "Vazamento de dados pessoais", verso: "Pela LGPD, pode exigir comunicar a ANPD e as pessoas afetadas." },
+]} />
+
+## Resumindo
+
+- Incidente vai acontecer: o que importa é **reagir bem** e **aprender**.
+- Primeiro **estanque**, depois investigue. Uma pessoa **coordena**.
+- Pergunte **"o que mudou?"**, mude uma coisa por vez e **comunique com honestidade**.
+- **Postmortem sem culpados**: o que no sistema permitiu o erro?
+- Ações com **dono e data**, e alguém confere se foram feitas.

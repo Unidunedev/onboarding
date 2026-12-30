@@ -1,0 +1,146 @@
+<Aquecimento perguntas={[
+  { p: "Quais são os quatro sinais de ouro?", r: "Latência, tráfego, erros e saturação." },
+  { p: "O que faz um alerta ser bom?", r: "Ser raro, urgente, acionável e medir o que o usuário sente." },
+  { p: "O que é o orçamento de erro?", r: "O quanto o SLO permite errar; se sobrou, dá para lançar com mais coragem, se acabou, é hora de estabilizar." },
+]} />
+
+Muita equipe tem medo de fazer deploy na sexta. Às vezes, em qualquer dia. O medo é um sintoma: significa que cada deploy é grande, raro e difícil de desfazer. A cura é o contrário: deploys **pequenos, frequentes, graduais e com botão de voltar**.
+
+<Chute pergunta="Para ter menos problema, o melhor é fazer deploy poucas vezes, juntando várias mudanças e testando bastante?">
+
+Parece lógico, mas os dados da indústria (como a pesquisa DORA, que estuda equipes de software há anos) mostram o contrário: as equipes que fazem deploy **com mais frequência** costumam ter **menos falhas** e se recuperar mais rápido. Deploy pequeno tem pouca coisa que pode dar errado, e quando dá, é fácil achar o culpado e voltar.
+
+</Chute>
+
+## Pequeno e frequente
+
+<Nota tipo="analogia" titulo="Pensa assim: mudar o cardápio">
+
+Mudar o cardápio inteiro de uma vez, numa segunda-feira, é pedir confusão: os baristas erram, os clientes estranham, e se algo não vender, você não sabe o quê. Trocar um item por semana, observando como vende, é tranquilo. Se o novo bolo não agradar, volta o antigo amanhã.
+
+</Nota>
+
+| Deploy grande e raro | Deploy pequeno e frequente |
+| --- | --- |
+| 200 mudanças juntas | 1 a 5 mudanças |
+| deu erro: qual das 200? | deu erro: é uma das poucas |
+| voltar desfaz tudo | voltar desfaz pouco |
+| equipe com medo | rotina |
+
+## O pipeline faz o trabalho
+
+O deploy não deve depender de alguém lembrar de rodar comandos. O pipeline (CI/CD) faz sempre igual:
+
+<Passos itens={[
+  { icone: "✅", titulo: "Testes e lint", texto: "a cada Pull Request" },
+  { icone: "📦", titulo: "Build", texto: "um artefato, o mesmo para todos os ambientes" },
+  { icone: "🧪", titulo: "Homologação", texto: "deploy automático e testes de fumaça" },
+  { icone: "🚀", titulo: "Produção", texto: "aos poucos, observando as métricas" },
+]} />
+
+Um **teste de fumaça** (*smoke test*) é uma verificação rápida depois do deploy: a página abre? O login funciona? Uma compra de teste passa? Se a fumaça aparecer, para tudo.
+
+## Liberar aos poucos
+
+Mesmo com testes, algo só aparece com usuários reais. Por isso, em vez de liberar para todos de uma vez:
+
+| Estratégia | Como funciona |
+| --- | --- |
+| **Canário** | a versão nova vai para 1% a 5% dos usuários; se as métricas ficarem boas, aumenta |
+| **Azul e verde** | duas produções idênticas; a nova (verde) sobe ao lado da atual (azul) e o tráfego é trocado de uma vez, podendo voltar em segundos |
+| **Feature flag** | o código novo vai desligado, e a funcionalidade é ligada aos poucos por um interruptor |
+
+<Nota tipo="curiosidade" titulo="Por que 'canário'?">
+
+Mineiros levavam canários para dentro das minas de carvão. O pássaro é mais sensível a gases tóxicos: se ele passasse mal, era hora de sair. A versão canário faz o mesmo: um grupo pequeno sente o problema primeiro, e o resto é protegido.
+
+</Nota>
+
+## O botão de voltar
+
+Antes de cada deploy, a pergunta é a mesma da migração: **como eu volto, e em quanto tempo?**
+
+- **Voltar a versão** (*rollback*): o pipeline reinstala o artefato anterior. Deve levar minutos e ser um botão, não uma tarefa.
+- **Desligar a flag**: ainda mais rápido, sem deploy.
+- **Corrigir para frente** (*roll forward*): só quando a correção é pequena, óbvia e mais rápida que voltar.
+
+<Nota tipo="cuidado" titulo="O banco não volta sozinho">
+
+Voltar o código é fácil. Voltar o banco não. Se a versão nova apagou uma coluna, voltar o código não traz a coluna de volta. Por isso, migrações de banco seguem a regra de **expandir e contrair** (trilha de código legado): primeiro adiciona, depois de tudo estável remove. Assim, a versão anterior do código continua funcionando com o banco novo, e o rollback é seguro.
+
+</Nota>
+
+## Migrações de banco sem susto
+
+Regras práticas para mudar o banco em produção:
+
+- **Nunca** renomeie ou apague coluna na mesma versão que para de usá-la. Primeiro o código para de usar; numa versão seguinte, a coluna sai.
+- Em tabelas grandes, cuidado com comandos que **travam a tabela** (adicionar índice, mudar tipo). Muitos bancos têm versões que não travam, como o `CREATE INDEX CONCURRENTLY` do Postgres.
+- Teste a migração numa cópia com volume parecido com o real: 10 linhas e 10 milhões de linhas se comportam diferente.
+- Migração é código: entra no Pull Request, é revisada e roda pelo pipeline.
+
+## Sexta-feira, então?
+
+Com deploy pequeno, pipeline, canário e botão de voltar, a sexta é um dia como outro. Ainda assim, muitas equipes evitam mudanças grandes perto de feriados e de datas críticas para o negócio (Black Friday, fim do mês para um sistema financeiro). Não é medo: é escolher quando o risco é menor.
+
+<Explique pergunta="Por que deploys pequenos e frequentes costumam causar menos problemas que deploys grandes e raros?">
+
+Porque cada deploy pequeno muda pouca coisa: há menos chances de algo dar errado e, quando dá, é fácil identificar qual mudança causou o problema e voltar só ela. Num deploy grande, dezenas de mudanças interagem de jeitos que ninguém testou, achar a causa leva horas e voltar desfaz semanas de trabalho. A frequência também transforma o deploy em rotina bem automatizada, em vez de um evento raro e cheio de passos manuais.
+
+</Explique>
+
+<Tarefa titulo="Plano de deploy">
+
+A equipe vai lançar um novo cálculo de frete, que também adiciona a coluna `frete_regiao` na tabela de pedidos e deixa de usar a coluna antiga `frete_fixo`. Monte o plano:
+
+1. Em quantos deploys você divide isso, e o que vai em cada um?
+2. Como liberar o novo cálculo aos poucos?
+3. Qual é a volta de cada etapa?
+4. Que métricas você observa durante a liberação?
+
+<Dica>
+
+A coluna velha só pode sair quando nenhuma versão em produção (nem a anterior, para onde você pode voltar) usa mais ela.
+
+</Dica>
+
+<Resposta>
+
+1. **Três deploys**: (1) migração que **adiciona** `frete_regiao` e código que escreve nas duas colunas, com o cálculo novo atrás de uma **flag desligada**; (2) liga a flag aos poucos e, quando estiver em 100% e estável, o código para de ler `frete_fixo`; (3) semanas depois, uma migração **remove** `frete_fixo`.
+2. **Feature flag**: equipe interna, depois 5%, 25%, 50% e 100% dos pedidos, olhando as métricas a cada passo.
+3. Etapa 1: rollback normal (a coluna nova não atrapalha a versão anterior). Etapa 2: **desligar a flag**. Etapa 3: só acontece quando ninguém mais usa a coluna, então não há o que voltar.
+4. Taxa de erro do checkout, p99 do cálculo de frete, compras por minuto (uma queda pode indicar frete caro demais) e as divergências entre o cálculo novo e o antigo.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que é um deploy canário?"
+  opcoes={["Um deploy feito só de madrugada", "Liberar a versão nova para uma pequena parte dos usuários antes de todos", "Um deploy sem testes"]}
+  correta={1}
+  explicacao="Um grupo pequeno sente o problema primeiro, e o resto dos usuários fica protegido."
+/>
+
+<Quiz
+  pergunta="Por que voltar o código nem sempre desfaz um deploy?"
+  opcoes={["Porque o Git apaga o histórico", "Porque mudanças no banco (como apagar uma coluna) não voltam junto com o código", "Porque o navegador guarda a versão nova"]}
+  correta={1}
+  explicacao="Dado apagado não volta com rollback. Por isso as migrações expandem primeiro e só removem no fim."
+/>
+
+<Cartoes itens={[
+  { frente: "Deploy pequeno e frequente", verso: "Pouca coisa pode dar errado, é fácil achar a causa e voltar." },
+  { frente: "Teste de fumaça", verso: "Verificação rápida logo depois do deploy: abre, loga, compra?" },
+  { frente: "Canário", verso: "A versão nova vai primeiro para uma pequena parte dos usuários." },
+  { frente: "Azul e verde", verso: "Duas produções; o tráfego troca de uma para outra e pode voltar em segundos." },
+  { frente: "Regra das migrações", verso: "Expandir primeiro, contrair só no fim: o rollback continua seguro." },
+]} />
+
+## Resumindo
+
+- Medo de deploy é sintoma de deploy **grande e raro**.
+- **Pequeno e frequente**, sempre pelo **pipeline**, com **teste de fumaça**.
+- Libere **aos poucos**: canário, azul e verde ou feature flag.
+- Tenha um **botão de voltar** de minutos, e lembre que **o banco não volta sozinho**.
+- Migrações: **expandir e contrair**, revisadas como código.

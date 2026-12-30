@@ -14,7 +14,9 @@ import {
   pontosDaLeitura,
 } from "@/escola/casas";
 import { PassaroDePapel } from "@/escola/cenario";
+import { METAS, metaDe } from "@/escola/metas";
 import { AvisoDeErro, Carregando, Palco, PrecisaEntrar, nomeDe } from "@/escola/comum";
+import { ESTUDOS_URL } from "@/config";
 import { useConta } from "@/lib/conta/conta";
 import { pageHead } from "@/lib/community";
 import type { EscolaCasa, EscolaFicha, EscolaNumeros } from "@/lib/database.types";
@@ -26,16 +28,6 @@ export const Route = createFileRoute("/carta")({
 });
 
 type Tela = "chega" | "lacre" | "carta" | "xicara" | "casa" | "juramento" | "estrela";
-
-const TRILHAS: [string, string][] = [
-  ["fundamentos", "Fundamentos"],
-  ["front", "Front-end"],
-  ["back", "Back-end"],
-  ["mobile", "Mobile"],
-  ["dados", "Dados"],
-  ["devops", "DevOps"],
-  ["ingles", "Inglês"],
-];
 
 function telaInicial(ficha: EscolaFicha): Tela {
   if (ficha.juramento) return "estrela";
@@ -623,7 +615,8 @@ function Juramento({
   ficha: EscolaFicha;
   onJurou: (f: EscolaFicha) => void;
 }) {
-  const [trilha, setTrilha] = useState(ficha.trilha ?? "back");
+  const [trilha, setTrilha] = useState(metaDe(ficha.trilha)?.id ?? "base");
+  const meta = metaDe(trilha) ?? METAS[0]!;
   const [texto, setTexto] = useState(ficha.juramento ?? "");
   const [publico, setPublico] = useState(ficha.juramento_publico);
   const [salvando, setSalvando] = useState(false);
@@ -647,19 +640,36 @@ function Juramento({
     <section className="juramento">
       <div className="juramento-form">
         <p className="escola-kicker">O JURAMENTO · {casa.nome.toUpperCase()}</p>
-        <h1 className="escola-titulo">Qual trilha vai ser a sua em 2027?</h1>
-        <div className="juramento-trilhas">
-          {TRILHAS.map(([id, rotulo]) => (
+        <h1 className="escola-titulo">Qual vai ser a sua meta em 2027?</h1>
+        <p className="escola-texto juramento-intro">
+          Não é escolher uma área: é escolher o que você quer conseguir fazer até o fim do ano. São
+          as metas que a UniduneDev recomenda para 2027.
+        </p>
+        <div className="juramento-trilhas" role="group" aria-label="Metas de 2027">
+          {METAS.map((m) => (
             <button
-              key={id}
+              key={m.id}
               type="button"
-              aria-pressed={trilha === id}
-              className={`xicara-chip ${trilha === id ? "xicara-chip--ativo" : ""}`}
-              onClick={() => setTrilha(id)}
+              aria-pressed={trilha === m.id}
+              className={`xicara-chip ${trilha === m.id ? "xicara-chip--ativo" : ""}`}
+              onClick={() => setTrilha(m.id)}
             >
-              {rotulo}
+              <span aria-hidden="true">{m.emoji}</span> {m.nome}
             </button>
           ))}
+        </div>
+        <div className="juramento-meta" aria-live="polite">
+          <p className="juramento-meta-texto">
+            <b>{meta.texto}</b> {meta.porque}
+          </p>
+          <p className="juramento-meta-cafe">
+            <span>No Café:</span>
+            {meta.cafe.map(([id, nomeNoCafe]) => (
+              <a key={id} href={`${ESTUDOS_URL}/${id}`} target="_blank" rel="noreferrer">
+                {nomeNoCafe}
+              </a>
+            ))}
+          </p>
         </div>
         <label htmlFor="juramento" className="juramento-rotulo">
           Eu, {nome}, prometo que em 2027…
@@ -721,29 +731,29 @@ function Juramento({
           “{texto.trim() || "vou estudar um pouco todo dia, mesmo nos dias difíceis."}”
         </p>
         <p className="escola-texto">
-          Trilha: <b>{TRILHAS.find((t) => t[0] === trilha)?.[1]}</b> ·{" "}
-          <b style={{ color: casa.texto }}>{casa.nome}</b>. A estrela fica no mapa, perto da sua
-          trilha.
+          Meta: <b>{meta.nome}</b> · <b style={{ color: casa.texto }}>{casa.nome}</b>. A estrela
+          fica no mapa, perto da sua meta.
         </p>
       </aside>
     </section>
   );
 }
 
-// O mapa das trilhas: estações na ordem do caminho.
+// O mapa das metas: estações na ordem do caminho, da base até a vaga.
 const ESTACOES: [string, number, number][] = [
-  ["fundamentos", 90, 612],
-  ["ingles", 230, 548],
-  ["front", 250, 420],
-  ["back", 400, 360],
-  ["mobile", 470, 250],
-  ["dados", 640, 232],
-  ["devops", 720, 118],
+  ["base", 90, 612],
+  ["arquiteto", 230, 548],
+  ["seguranca", 250, 420],
+  ["ia", 400, 360],
+  ["legado", 470, 250],
+  ["produto", 600, 232],
+  ["vaga", 680, 118],
 ];
+const NOME_NO_MAPA = (id: string) => METAS.find((m) => m.id === id)?.curto ?? id;
 
 function Estrela({ ficha }: { ficha: EscolaFicha }) {
   const navigate = useNavigate();
-  const trilha = ficha.trilha ?? "back";
+  const trilha = metaDe(ficha.trilha)?.id ?? "base";
   const [, x, y] = ESTACOES.find((e) => e[0] === trilha) ?? ESTACOES[3]!;
   const caminho = ESTACOES.reduce((d, [, ex, ey], i) => {
     if (!i) return `M${ex} ${ey}`;
@@ -762,7 +772,7 @@ function Estrela({ ficha }: { ficha: EscolaFicha }) {
       <div
         className="estrela-mapa"
         role="img"
-        aria-label={`Mapa das trilhas com a sua estrela perto de ${TRILHAS.find((t) => t[0] === trilha)?.[1]}`}
+        aria-label={`Mapa das metas com a sua estrela perto de ${metaDe(trilha)?.nome}`}
       >
         <svg viewBox="0 0 840 690" aria-hidden="true">
           <path
@@ -790,7 +800,7 @@ function Estrela({ ficha }: { ficha: EscolaFicha }) {
                 fontSize={15}
                 fontWeight={500}
               >
-                {TRILHAS.find((t) => t[0] === id)?.[1]}
+                {NOME_NO_MAPA(id)}
               </text>
             </g>
           ))}

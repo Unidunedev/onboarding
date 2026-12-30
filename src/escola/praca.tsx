@@ -16,6 +16,7 @@ import { nomeDe, rostoDe } from "./comum";
 import { Conversa } from "./conversa";
 import { Fala, useBaloesSemSobrepor, useFalas } from "./falas";
 import { useEhCelular, usePassos, type Piso } from "./movimento";
+import { metaDe } from "./metas";
 import { MuralDaPraca } from "./mural-da-praca";
 import { CENA, LADO, centroDoPiso, elipseNoChao, pisoNaTela, retanguloNoChao } from "./patio";
 import { aparenciaDe, type Aparencia } from "./vestuario";
@@ -498,7 +499,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
                 </div>
                 <p className="praca-perfil-linha">
                   <b style={{ color: CASAS[sel.casa].texto }}>{CASAS[sel.casa].nome}</b>
-                  {selTurma?.trilha ? ` · ${selTurma.trilha}` : ""} ·{" "}
+                  {metaDe(selTurma?.trilha) ? ` · ${metaDe(selTurma?.trilha)!.nome}` : ""} ·{" "}
                   <span className="praca-turma">
                     {sel.online ? "Turma de 2027" : "Fora da Praça agora"}
                   </span>
