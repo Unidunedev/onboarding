@@ -140,14 +140,14 @@ button {
   font-size: 24px;
   letter-spacing: -0.02em;
   line-height: 1;
-  color: var(--espresso);
+  color: var(--udd-escola-fundo, var(--espresso));
 }
 .udd-s2 {
-  color: var(--mocha);
+  color: #3f4a64;
 }
 .udd-s3,
 .udd-caret {
-  color: var(--caramel-dark);
+  color: #805419;
 }
 .udd-steam {
   transform-box: fill-box;
@@ -194,6 +194,7 @@ button {
   border-bottom: 1px solid var(--borda);
 }
 .cabecalho-marca {
+  --udd-escola-fundo: #15233b;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -203,8 +204,8 @@ button {
   font-family: "JetBrains Mono", monospace;
   font-size: 12px;
   font-weight: 700;
-  color: var(--creme);
-  background: var(--espresso);
+  color: #f3e6cb;
+  background: var(--udd-escola-fundo);
   padding: 3px 8px;
   border-radius: 999px;
 }
