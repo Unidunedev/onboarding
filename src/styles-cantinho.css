@@ -10,10 +10,9 @@
   --ct-tinta-4: var(--caramel);
   --ct-papel: oklch(0.985 0.012 82);
   --ct-linha: oklch(0.88 0.03 70);
-  /* mesma largura da Praça: a tela toda, com uma margem nas laterais */
-  --ct-margem: clamp(12px, 1.8vw, 32px);
-  width: min(100% - 2 * var(--ct-margem), 1680px);
-  margin: 28px auto 80px;
+  /* mesma largura da Praça: sai do respiro da página e fica só uma margem fina */
+  --ct-margem: clamp(8px, 1.1vw, 18px);
+  margin: 28px calc(var(--ct-margem) - var(--shell-pad, 0px)) 80px;
   display: grid;
   gap: 28px;
 }
@@ -1479,7 +1478,35 @@
   }
 }
 
-/* A Praça já ocupa a largura do cantinho: não precisa sair para as laterais. */
+/* A Praça já ocupa a largura do cantinho: não precisa sair para as laterais,
+   e a moldura em volta do pátio fica fina para ele aproveitar o espaço. */
 .cantinho .ct-escola:has(> .praca) {
   margin-inline: 0;
+  padding: clamp(6px, 0.6vw, 10px);
+  border-radius: 22px;
+}
+.cantinho .ct-escola:has(> .praca) .praca-cena {
+  border-radius: 16px;
+}
+.cantinho .ct-escola:has(> .praca) .praca-lado {
+  padding: 10px clamp(10px, 1.2vw, 18px) 12px;
+}
+@media (max-width: 760px) {
+  /* no celular a Praça vai de uma borda à outra da tela */
+  .cantinho .ct-escola:has(> .praca) {
+    margin-inline: calc(50% - 50vw);
+    padding: 0 0 8px;
+    border-radius: 0;
+  }
+  .cantinho .ct-escola:has(> .praca) .praca-rolagem {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .cantinho .ct-escola:has(> .praca) .praca-cena {
+    min-width: 1000px;
+    border-radius: 0;
+  }
+  .cantinho .ct-escola:has(> .praca) .praca-lado {
+    padding: 12px 14px 6px;
+  }
 }

@@ -87,9 +87,10 @@
   }
 }
 .shell {
+  --shell-pad: clamp(20px, 4vw, 56px);
   max-width: 1440px;
   margin: auto;
-  padding: 0 clamp(20px, 4vw, 56px);
+  padding: 0 var(--shell-pad);
 }
 .site-header {
   height: 88px;
@@ -1031,7 +1032,7 @@ textarea.text-input {
 }
 @media (max-width: 760px) {
   .shell {
-    padding: 0 20px;
+    --shell-pad: 20px;
   }
   .site-header {
     height: 73px;
