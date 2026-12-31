@@ -19,7 +19,15 @@ import { Fala, useBaloesSemSobrepor, useFalas } from "./falas";
 import { useEhCelular, usePassos, type Piso } from "./movimento";
 import { metaDe } from "./metas";
 import { MuralDaPraca } from "./mural-da-praca";
-import { CENA, LADO, centroDoPiso, elipseNoChao, pisoNaTela, retanguloNoChao } from "./patio";
+import {
+  CENA,
+  LADO,
+  centroDoPiso,
+  elipseNoChao,
+  noPatio,
+  pisoNaTela,
+  retanguloNoChao,
+} from "./patio";
 import { DURACAO_DO_RECADO, useRecadosDaPraca, type RecadoDaPraca } from "./recados-da-praca";
 import { ConviteDeEstudo, SalaDeEstudo } from "./sala-de-estudo";
 import { aparenciaDe, type Aparencia } from "./vestuario";
@@ -35,7 +43,7 @@ type Presente = {
 };
 
 /** Um aluno desenhado no pátio: quem está aqui agora ou quem é da turma e saiu. */
-type NoPatio = Presente & { online: boolean };
+type NoPatio = Presente & { online: boolean; noTapete?: boolean };
 
 const ALTURA_DO_AVATAR = 124; // em px da arte, igual para todas as fileiras
 
@@ -67,14 +75,31 @@ function chegada(casa: EscolaCasa): Piso {
   return [Math.floor((t.c0 + t.c1) / 2), Math.floor((t.r0 + t.r1) / 2)];
 }
 
-/** Lugar fixo de quem é da turma e não está na Praça agora: em volta do tapete da casa. */
-function lugarDeQuemSaiu(casa: EscolaCasa, ordem: number): Piso {
+/**
+ * Os lugares de quem é da turma e não está na Praça agora, em cima do tapete da casa:
+ * fileiras mais juntas que os pisos (a turma em pé, lado a lado), deixando livre o meio,
+ * onde chega quem entra. Quem não cabe aparece no "+N" do tapete e na lista de alunos.
+ */
+const COLUNAS_NO_TAPETE = 4;
+const FILEIRAS_NO_TAPETE = 3;
+function lugaresNoTapete(casa: EscolaCasa): [number, number][] {
   const t = TAPETES[casa];
-  const pisos: Piso[] = [];
-  for (let r = t.r0; r < t.r1; r++) for (let c = t.c0; c < t.c1; c++) pisos.push([c, r]);
-  const meio = chegada(casa);
-  const livres = pisos.filter(([c, r]) => !(c === meio[0] && r === meio[1]) && !OCUPADO(c, r));
-  return livres[ordem % livres.length] ?? meio;
+  const [mc, mr] = chegada(casa);
+  const largura = t.c1 - t.c0;
+  const lugares: [number, number][] = [];
+  for (let i = 0; i < FILEIRAS_NO_TAPETE; i++) {
+    // As fileiras de trás primeiro: quem está na frente fica por cima. A do meio fica
+    // desencontrada, para cada rosto aparecer entre os dois da frente.
+    const r = t.r0 + ((i + 0.5) * (t.r1 - t.r0)) / FILEIRAS_NO_TAPETE - 0.5;
+    const meio = i % 2 === 1;
+    const colunas = meio ? COLUNAS_NO_TAPETE - 1 : COLUNAS_NO_TAPETE;
+    for (let j = 0; j < colunas; j++) {
+      const c = t.c0 + ((j + (meio ? 1 : 0.5)) * largura) / COLUNAS_NO_TAPETE - 0.5;
+      const pertoDaChegada = Math.abs(c - mc) < 0.6 && Math.abs(r - mr) < 0.45;
+      if (!pertoDaChegada) lugares.push([c, r]);
+    }
+  }
+  return lugares;
 }
 
 /** A largura da cena na tela, para o tamanho dos alunos acompanhar. */
@@ -240,24 +265,32 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
   }, [presentes, ficha.github, eu, discreto]);
 
   // Quem já entrou no castelo e não está aqui agora fica no tapete da própria casa.
-  const foraDoAr = useMemo<NoPatio[]>(() => {
+  // Cada tapete tem lugares contados; quem não cabe entra no "+N" (e continua na lista).
+  const { foraDoAr, naoCouberam } = useMemo(() => {
     const aqui = new Set(presentes.map((p) => p.github).concat(ficha.github));
     const porCasa: Record<string, number> = {};
-    return (turma ?? [])
-      .filter((a): a is Turma[number] & { casa: EscolaCasa } => !!a.casa && !aqui.has(a.github))
-      .map((a) => {
-        const ordem = (porCasa[a.casa] = (porCasa[a.casa] ?? -1) + 1);
-        const [c, r] = lugarDeQuemSaiu(a.casa, ordem);
-        return {
-          github: a.github,
-          aparencia: aparenciaDe(a),
-          casa: a.casa,
-          c,
-          r,
-          discreto: false,
-          online: false,
-        };
-      });
+    const sobra: Partial<Record<EscolaCasa, number>> = {};
+    const lista: NoPatio[] = [];
+    const fora = (turma ?? []).filter(
+      (a): a is Turma[number] & { casa: EscolaCasa } => !!a.casa && !aqui.has(a.github),
+    );
+    for (const a of fora) {
+      const ordem = (porCasa[a.casa] = (porCasa[a.casa] ?? -1) + 1);
+      const lugar = lugaresNoTapete(a.casa)[ordem];
+      const base = {
+        github: a.github,
+        aparencia: aparenciaDe(a),
+        casa: a.casa,
+        discreto: false,
+        online: false,
+      };
+      if (lugar) lista.push({ ...base, c: lugar[0], r: lugar[1], noTapete: true });
+      else {
+        sobra[a.casa] = (sobra[a.casa] ?? 0) + 1;
+        lista.push({ ...base, c: -1, r: -1, noTapete: false });
+      }
+    }
+    return { foraDoAr: lista, naoCouberam: sobra };
   }, [turma, presentes, ficha.github]);
 
   const todos = [...foraDoAr, ...online];
@@ -486,20 +519,49 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
             </svg>
           </div>
 
-          {todos.map((p) => (
-            <AlunoNaPraca
-              key={p.github}
-              presente={p}
-              altura={alturaDoAvatar}
-              souEu={p.github === ficha.github}
-              apagado={!!filtro && filtro !== p.casa}
-              discreto={p.github === ficha.github && discreto}
-              recado={ativos.get(p.github)?.bolha}
-              fala={falas[p.github]}
-              onAbrir={() => setSelecionado(p.github)}
-              onPosicao={p.github === ficha.github ? centralizar : undefined}
-            />
-          ))}
+          {ORDEM_DAS_CASAS.map((id) => {
+            const quantos = naoCouberam[id];
+            if (!quantos) return null;
+            const t = TAPETES[id];
+            const { x, y } = noPatio((t.c0 + t.c1) / 2 / LADO, t.r1 / LADO);
+            return (
+              <button
+                key={`mais-${id}`}
+                type="button"
+                className="praca-mais"
+                style={{
+                  left: `${(x / CENA.largura) * 100}%`,
+                  top: `${(y / CENA.altura) * 100}%`,
+                  borderColor: CASAS[id].cor,
+                  zIndex: Math.round(y) + 2,
+                }}
+                onClick={() => {
+                  setFiltro(id);
+                  setAba("gente");
+                }}
+                aria-label={`Mais ${quantos} da ${CASAS[id].nome} no castelo. Ver na lista de alunos.`}
+              >
+                +{quantos} da {CASAS[id].curto}
+              </button>
+            );
+          })}
+
+          {todos
+            .filter((p) => p.online || p.noTapete)
+            .map((p) => (
+              <AlunoNaPraca
+                key={p.github}
+                presente={p}
+                altura={p.online ? alturaDoAvatar : Math.round(alturaDoAvatar * 0.86)}
+                souEu={p.github === ficha.github}
+                apagado={!!filtro && filtro !== p.casa}
+                discreto={p.github === ficha.github && discreto}
+                recado={ativos.get(p.github)?.bolha}
+                fala={falas[p.github]}
+                onAbrir={() => setSelecionado(p.github)}
+                onPosicao={p.github === ficha.github ? centralizar : undefined}
+              />
+            ))}
 
           {sel && (
             <article
@@ -800,8 +862,13 @@ function AlunoNaPraca({
   onAbrir: () => void;
   onPosicao: ((xPorcento: number) => void) | undefined;
 }) {
-  const { agora, lado, andando } = usePassos([p.c, p.r], OCUPADO);
-  const { x, y } = centroDoPiso(agora[0], agora[1]);
+  // Quem está fora da Praça fica parado no lugar do tapete (que pode ser entre dois pisos).
+  const parado = !p.online;
+  const { agora, lado, andando } = usePassos(
+    parado ? [Math.round(p.c), Math.round(p.r)] : [p.c, p.r],
+    OCUPADO,
+  );
+  const { x, y } = parado ? centroDoPiso(p.c, p.r) : centroDoPiso(agora[0], agora[1]);
   const casa = CASAS[p.casa];
   useEffect(() => {
     onPosicao?.(x / CENA.largura);

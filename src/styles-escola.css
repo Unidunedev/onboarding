@@ -2871,6 +2871,25 @@ h2,
 .praca-estandarte svg {
   width: 72%;
 }
+.praca-mais {
+  position: absolute;
+  transform: translate(-50%, -30%);
+  padding: 4px 12px;
+  border: 2px solid;
+  border-radius: 999px;
+  background: rgba(14, 18, 38, 0.88);
+  color: #f3e6c8;
+  font:
+    700 clamp(10px, 1vw, 13px) "DM Sans",
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.praca-mais:hover,
+.praca-mais:focus-visible {
+  background: rgba(30, 36, 70, 0.95);
+}
 .praca-aluno--fora .avatarzinho {
   filter: saturate(0.55) brightness(0.8);
 }
