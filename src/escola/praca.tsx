@@ -47,15 +47,50 @@ type NoPatio = Presente & { online: boolean; noTapete?: boolean };
 
 const ALTURA_DO_AVATAR = 124; // em px da arte, igual para todas as fileiras
 
-/** O tapete de cada casa no chão (de c0, r0 até c1, r1, em pisos). */
-const TAPETES: Record<
-  EscolaCasa,
-  { c0: number; r0: number; c1: number; r1: number; cor: string; borda: string }
-> = {
-  deploy: { c0: 1, r0: 1, c1: 4, r1: 3, cor: "#673b49", borda: "#d99a77" },
-  pair: { c0: 8, r0: 1, c1: 11, r1: 3, cor: "#5b4d2f", borda: "#d8b872" },
-  recursao: { c0: 2, r0: 7, c1: 5, r1: 9, cor: "#304b6a", borda: "#9ab6dc" },
-  forca: { c0: 7, r0: 7, c1: 10, r1: 9, cor: "#3e553c", borda: "#b6cb81" },
+type Tapete = { c0: number; r0: number; c1: number; r1: number };
+
+/** As cores do tapete de cada casa. */
+const CORES_DO_TAPETE: Record<EscolaCasa, { cor: string; borda: string }> = {
+  deploy: { cor: "#673b49", borda: "#d99a77" },
+  pair: { cor: "#5b4d2f", borda: "#d8b872" },
+  recursao: { cor: "#304b6a", borda: "#9ab6dc" },
+  forca: { cor: "#3e553c", borda: "#b6cb81" },
+};
+
+/**
+ * Os tamanhos do tapete de cada casa no chão (de c0, r0 até c1, r1, em pisos), do menor
+ * para o maior. Ele cresce conforme a turma da casa cresce, sempre para o lado da parede
+ * e para longe da xícara, sem encostar no tapete das outras casas.
+ */
+const TAMANHOS_DO_TAPETE: Record<EscolaCasa, [Tapete, ...Tapete[]]> = {
+  deploy: [
+    { c0: 1, r0: 1, c1: 4, r1: 3 },
+    { c0: 0, r0: 1, c1: 4, r1: 3 },
+    { c0: 0, r0: 1, c1: 4, r1: 4 },
+    { c0: 0, r0: 1, c1: 5, r1: 4 },
+    { c0: 0, r0: 1, c1: 5, r1: 5 },
+  ],
+  pair: [
+    { c0: 8, r0: 1, c1: 11, r1: 3 },
+    { c0: 8, r0: 1, c1: 12, r1: 3 },
+    { c0: 8, r0: 1, c1: 12, r1: 4 },
+    { c0: 7, r0: 1, c1: 12, r1: 4 },
+    { c0: 7, r0: 1, c1: 12, r1: 5 },
+  ],
+  recursao: [
+    { c0: 2, r0: 7, c1: 5, r1: 9 },
+    { c0: 1, r0: 7, c1: 5, r1: 9 },
+    { c0: 1, r0: 7, c1: 5, r1: 10 },
+    { c0: 0, r0: 7, c1: 5, r1: 10 },
+    { c0: 0, r0: 7, c1: 5, r1: 11 },
+  ],
+  forca: [
+    { c0: 7, r0: 7, c1: 10, r1: 9 },
+    { c0: 7, r0: 7, c1: 11, r1: 9 },
+    { c0: 7, r0: 7, c1: 11, r1: 10 },
+    { c0: 7, r0: 7, c1: 12, r1: 10 },
+    { c0: 7, r0: 7, c1: 12, r1: 11 },
+  ],
 };
 /** Os estandartes nos pilares da arcada, acima de cada lado do pátio. */
 const ESTANDARTES: [EscolaCasa, number][] = [
@@ -69,37 +104,53 @@ const XICARA = (c: number, r: number) => c >= 5 && c <= 6 && r >= 5 && r <= 6;
 const ENCOSTADO = (c: number, r: number) => r === 0 && (c <= 1 || c >= 10);
 const OCUPADO = (c: number, r: number) => !pisoNaTela(c, r) || XICARA(c, r) || ENCOSTADO(c, r);
 
-/** Onde cada um chega: o meio do tapete da própria casa. */
+/** Onde cada um chega: o meio do tapete da própria casa (no tamanho menor, que não muda). */
 function chegada(casa: EscolaCasa): Piso {
-  const t = TAPETES[casa];
+  const t = TAMANHOS_DO_TAPETE[casa][0];
   return [Math.floor((t.c0 + t.c1) / 2), Math.floor((t.r0 + t.r1) / 2)];
 }
 
 /**
  * Os lugares de quem é da turma e não está na Praça agora, em cima do tapete da casa:
- * fileiras mais juntas que os pisos (a turma em pé, lado a lado), deixando livre o meio,
- * onde chega quem entra. Quem não cabe aparece no "+N" do tapete e na lista de alunos.
+ * fileiras mais juntas que os pisos (a turma em pé, lado a lado), deixando livre o piso
+ * onde chega quem entra. Todo mundo tem o mesmo tamanho; quem precisa de espaço é o tapete.
  */
-const COLUNAS_NO_TAPETE = 4;
-const FILEIRAS_NO_TAPETE = 3;
-function lugaresNoTapete(casa: EscolaCasa): [number, number][] {
-  const t = TAPETES[casa];
-  const [mc, mr] = chegada(casa);
+function lugaresNoTapete(t: Tapete, [mc, mr]: Piso): [number, number][] {
   const largura = t.c1 - t.c0;
+  const colunas = Math.floor(largura / 0.75 + 0.01);
+  const fileiras = Math.floor((t.r1 - t.r0) * 1.5 + 0.01);
   const lugares: [number, number][] = [];
-  for (let i = 0; i < FILEIRAS_NO_TAPETE; i++) {
-    // As fileiras de trás primeiro: quem está na frente fica por cima. A do meio fica
-    // desencontrada, para cada rosto aparecer entre os dois da frente.
-    const r = t.r0 + ((i + 0.5) * (t.r1 - t.r0)) / FILEIRAS_NO_TAPETE - 0.5;
-    const meio = i % 2 === 1;
-    const colunas = meio ? COLUNAS_NO_TAPETE - 1 : COLUNAS_NO_TAPETE;
-    for (let j = 0; j < colunas; j++) {
-      const c = t.c0 + ((j + (meio ? 1 : 0.5)) * largura) / COLUNAS_NO_TAPETE - 0.5;
+  for (let i = 0; i < fileiras; i++) {
+    // As fileiras de trás primeiro: quem está na frente fica por cima. Uma sim, outra não
+    // fica desencontrada, para cada rosto aparecer entre os dois da frente.
+    const r = t.r0 + ((i + 0.5) * (t.r1 - t.r0)) / fileiras - 0.5;
+    const desencontrada = i % 2 === 1;
+    const nessa = desencontrada ? colunas - 1 : colunas;
+    for (let j = 0; j < nessa; j++) {
+      const c = t.c0 + ((j + (desencontrada ? 1 : 0.5)) * largura) / colunas - 0.5;
       const pertoDaChegada = Math.abs(c - mc) < 0.6 && Math.abs(r - mr) < 0.45;
       if (!pertoDaChegada) lugares.push([c, r]);
     }
   }
-  return lugares;
+  // Quem chega primeiro fica no meio do tapete; a turma vai crescendo para as bordas.
+  const meioC = (t.c0 + t.c1) / 2 - 0.5;
+  const meioR = (t.r0 + t.r1) / 2 - 0.5;
+  const distancia = ([c, r]: [number, number]) => Math.hypot(c - meioC, (r - meioR) * 1.6);
+  return lugares.sort((a, b) => distancia(a) - distancia(b));
+}
+
+/** Para cada casa e cada tamanho do tapete, os lugares que ele tem (contados uma vez só). */
+const LUGARES: Record<EscolaCasa, [number, number][][]> = Object.fromEntries(
+  ORDEM_DAS_CASAS.map((casa) => [
+    casa,
+    TAMANHOS_DO_TAPETE[casa].map((t) => lugaresNoTapete(t, chegada(casa))),
+  ]),
+) as Record<EscolaCasa, [number, number][][]>;
+
+/** O menor tapete em que cabe a turma da casa (ou o maior, se nem nele couber). */
+function tamanhoPara(casa: EscolaCasa, quantos: number): number {
+  const i = LUGARES[casa].findIndex((l) => l.length >= quantos);
+  return i === -1 ? LUGARES[casa].length - 1 : i;
 }
 
 /** A largura da cena na tela, para o tamanho dos alunos acompanhar. */
@@ -266,17 +317,24 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
 
   // Quem já entrou no castelo e não está aqui agora fica no tapete da própria casa.
   // Cada tapete tem lugares contados; quem não cabe entra no "+N" (e continua na lista).
-  const { foraDoAr, naoCouberam } = useMemo(() => {
+  // O tapete cresce até caber todo mundo; quem nem no maior couber entra no "+N".
+  const { foraDoAr, naoCouberam, tapetes } = useMemo(() => {
     const aqui = new Set(presentes.map((p) => p.github).concat(ficha.github));
-    const porCasa: Record<string, number> = {};
-    const sobra: Partial<Record<EscolaCasa, number>> = {};
-    const lista: NoPatio[] = [];
     const fora = (turma ?? []).filter(
       (a): a is Turma[number] & { casa: EscolaCasa } => !!a.casa && !aqui.has(a.github),
     );
+    const quantos: Record<string, number> = {};
+    for (const a of fora) quantos[a.casa] = (quantos[a.casa] ?? 0) + 1;
+    const tamanho = Object.fromEntries(
+      ORDEM_DAS_CASAS.map((casa) => [casa, tamanhoPara(casa, quantos[casa] ?? 0)]),
+    ) as Record<EscolaCasa, number>;
+
+    const porCasa: Record<string, number> = {};
+    const sobra: Partial<Record<EscolaCasa, number>> = {};
+    const lista: NoPatio[] = [];
     for (const a of fora) {
       const ordem = (porCasa[a.casa] = (porCasa[a.casa] ?? -1) + 1);
-      const lugar = lugaresNoTapete(a.casa)[ordem];
+      const lugar = LUGARES[a.casa][tamanho[a.casa]]?.[ordem];
       const base = {
         github: a.github,
         aparencia: aparenciaDe(a),
@@ -290,7 +348,16 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
         lista.push({ ...base, c: -1, r: -1, noTapete: false });
       }
     }
-    return { foraDoAr: lista, naoCouberam: sobra };
+    const tapetes = Object.fromEntries(
+      ORDEM_DAS_CASAS.map((casa) => [
+        casa,
+        {
+          ...(TAMANHOS_DO_TAPETE[casa][tamanho[casa]] ?? TAMANHOS_DO_TAPETE[casa][0]),
+          ...CORES_DO_TAPETE[casa],
+        },
+      ]),
+    ) as Record<EscolaCasa, Tapete & { cor: string; borda: string }>;
+    return { foraDoAr: lista, naoCouberam: sobra, tapetes };
   }, [turma, presentes, ficha.github]);
 
   const todos = [...foraDoAr, ...online];
@@ -334,7 +401,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
           >
             <g pointerEvents="none" aria-hidden="true">
               {ORDEM_DAS_CASAS.map((casa) => {
-                const t = TAPETES[casa];
+                const t = tapetes[casa];
                 return (
                   <g key={casa}>
                     <polygon
@@ -522,7 +589,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
           {ORDEM_DAS_CASAS.map((id) => {
             const quantos = naoCouberam[id];
             if (!quantos) return null;
-            const t = TAPETES[id];
+            const t = tapetes[id];
             const { x, y } = noPatio((t.c0 + t.c1) / 2 / LADO, t.r1 / LADO);
             return (
               <button
@@ -552,7 +619,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
               <AlunoNaPraca
                 key={p.github}
                 presente={p}
-                altura={p.online ? alturaDoAvatar : Math.round(alturaDoAvatar * 0.86)}
+                altura={alturaDoAvatar}
                 souEu={p.github === ficha.github}
                 apagado={!!filtro && filtro !== p.casa}
                 discreto={p.github === ficha.github && discreto}
