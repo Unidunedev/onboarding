@@ -943,8 +943,54 @@ h2,
   font-style: italic;
   color: var(--ouro) !important;
 }
+.conversa-lista .conversa-recado {
+  padding-left: 9px;
+  border-left: 2px solid #a9874d;
+  overflow-wrap: anywhere;
+}
 .conversa-vazia {
   color: var(--lavanda-2) !important;
+}
+.conversa-periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #343b6b;
+  color: var(--lavanda-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+.conversa-atalho {
+  display: inline-flex;
+  align-self: flex-start;
+  min-height: 38px;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  color: var(--ouro-claro);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.conversa-atalho:hover {
+  text-decoration: underline;
+}
+.conversa-atalho:focus-visible {
+  outline: 2px solid var(--ouro-claro);
+  outline-offset: 2px;
+}
+.conversa-msg {
+  overflow-wrap: anywhere;
+}
+.conversa-historico time {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--lavanda-2);
+  font-size: 11px;
 }
 .conversa-form {
   display: flex;
@@ -1953,61 +1999,268 @@ h2,
   font-weight: 500;
   white-space: nowrap;
 }
+.praca-recados {
+  position: fixed;
+  z-index: 1210;
+  right: 24px;
+  bottom: 24px;
+  display: grid;
+  gap: 8px;
+  width: min(350px, calc(100% - 32px));
+  pointer-events: none;
+}
+.praca-recado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid #a9874d;
+  border-radius: 12px;
+  background: #1c2034;
+  color: #f6e9cc;
+  box-shadow: 0 10px 32px #05071480;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+.praca-recado button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: #ebce98;
+  color: #2b2418;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.praca-recado button:focus-visible {
+  outline: 2px solid #fff0d0;
+  outline-offset: 3px;
+}
+.praca-convite-estudo {
+  display: grid;
+  gap: 8px;
+}
+.praca-convite-estudo h3,
+.praca-convite-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.praca-convite-acoes > button:last-child:not(:only-child) {
+  border: 1px solid #a9874d;
+  background: #24283e;
+  color: #f6e9cc;
+}
+.praca-convite-acoes button:disabled,
+.sala-de-estudo-voltar:disabled,
+.praca-perfil-acoes button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.praca.praca--em-dupla {
+  grid-template-columns: minmax(0, 1fr);
+}
+.praca--em-dupla > :not(.sala-de-estudo) {
+  display: none;
+}
+.sala-de-estudo {
+  padding: clamp(12px, 2.8vw, 26px);
+  border: 1px solid #8f764c;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 28% 0%, #29344d, #151828 74%);
+}
+.sala-de-estudo-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.sala-de-estudo-topo h2 {
+  margin-top: 4px;
+  color: #fff0d0;
+  font: 700 clamp(30px, 5vw, 49px) / 1.05 var(--font-carta);
+}
+.sala-de-estudo-voltar {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid #a9874d;
+  border-radius: 8px;
+  background: #24283e;
+  color: #f6e9cc;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sala-de-estudo-voltar:focus-visible {
+  outline: 2px solid var(--ouro-claro);
+  outline-offset: 3px;
+}
+.sala-de-estudo-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(250px, 1fr);
+  gap: 12px;
+}
+.sala-de-estudo-cena {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, min(42%, 180px)));
+  min-height: 340px;
+  align-content: end;
+  justify-content: center;
+  gap: clamp(8px, 4vw, 54px);
+  padding: 22px 10px 26px;
+  border: 1px solid #98794d;
+  border-radius: 12px;
+  background:
+    linear-gradient(0deg, #0d1423 0%, #181e32b8 32%, #11142415 77%),
+    #202b49 url("../estudos/public/temas/ambientes/biblioteca.webp") 63% 50% / cover no-repeat;
+}
+.sala-de-estudo-cena::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: 12px;
+  width: min(90%, 480px);
+  height: 64px;
+  transform: translateX(-50%);
+  border: 1px solid #b999626b;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #30344b, #151a29 82%);
+}
+.sala-de-estudo-aluno {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  gap: 4px;
+}
+.sala-de-estudo-aluno[hidden] {
+  display: grid;
+  visibility: hidden;
+}
+.sala-de-estudo-aluno figcaption {
+  z-index: 1;
+  padding: 4px 7px;
+  border: 1px solid #b89a67;
+  border-radius: 999px;
+  background: #15192b;
+  color: #f6e9cc;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.sala-de-estudo-aluno .avatarzinho {
+  width: min(100%, 172px) !important;
+  height: auto !important;
+  aspect-ratio: 2 / 3;
+}
+.sala-de-estudo-aluno:last-child .avatarzinho-corpo {
+  transform: scaleX(-1);
+}
+.sala-de-estudo-conversa.conversa {
+  min-width: 0;
+  border-radius: 12px;
+}
+.sala-de-estudo-conversa .conversa-lista {
+  max-height: 246px;
+  margin-top: 8px;
+}
+@media (max-width: 760px) {
+  .praca-recados {
+    top: calc(80px + env(safe-area-inset-top));
+    right: 12px;
+    bottom: auto;
+    width: min(350px, calc(100% - 24px));
+  }
+  .sala-de-estudo-grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sala-de-estudo-cena {
+    min-height: 0;
+    padding-top: 12px;
+  }
+  .sala-de-estudo-aluno .avatarzinho {
+    max-width: 124px;
+  }
+}
 .praca-mural-carta {
+  --mural-espaco: clamp(14px, 3vw, 32px);
   position: fixed;
   inset: 0;
-  width: min(660px, calc(100% - 24px));
-  max-height: calc(100dvh - 24px);
+  width: min(1024px, calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
   margin: auto;
-  padding: clamp(18px, 4vw, 34px);
+  padding: 0 var(--mural-espaco) var(--mural-espaco);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid #c6ab79;
-  border-radius: 18px;
-  background: var(--pergaminho);
-  color: #3d2f1c;
-  box-shadow: 0 18px 60px #05071470;
+  border: 1px solid #8f764c;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 50% 26%, #273049, transparent 68%), #101425;
+  color: #f6e9cc;
+  box-shadow: 0 28px 90px #02030ad9;
   font-family: "DM Sans", system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.52;
+  color-scheme: dark;
 }
 .praca-mural-carta::backdrop {
-  background: #050714ad;
+  background: #050714b8;
+  backdrop-filter: blur(3px);
 }
-.praca-mural-cabecalho,
 .praca-lado-cabecalho {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-.praca-lado-cabecalho {
   flex-wrap: wrap;
 }
-.praca-mural-carta h2,
-.praca-mural-carta h3,
-.praca-mural-carta h4 {
-  color: var(--vinho);
+.praca-mural-cabecalho {
+  position: relative;
+  display: flex;
+  min-height: clamp(146px, 20vw, 210px);
+  align-items: flex-end;
+  margin: 0 calc(0px - var(--mural-espaco));
+  padding: 26px var(--mural-espaco);
+  border-bottom: 1px solid #9d8054;
+  background:
+    linear-gradient(90deg, #0d1326 9%, #11182be8 30%, #11182b38 77%),
+    linear-gradient(0deg, #101425ad, transparent 62%),
+    #202b49 url("./assets/escola/portao-do-castelo.jpg") right 59% / cover no-repeat;
 }
 .praca-mural-carta h2 {
-  font: 600 clamp(27px, 4vw, 37px) / 1.12 var(--font-carta);
+  color: #fff0d0;
+  font: 600 clamp(35px, 6vw, 65px) / 0.98 var(--font-carta);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 .praca-mural-carta h3 {
-  margin-bottom: 5px;
-  font: 700 23px / 1.15 var(--font-carta);
+  font: 700 clamp(24px, 3vw, 32px) / 1.1 var(--font-carta);
 }
 .praca-mural-kicker {
-  margin-bottom: 5px;
-  color: var(--vinho);
+  margin-bottom: 9px;
+  color: #ead09c;
   font:
     600 11px / 1.4 var(--font-mono),
     monospace;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 .praca-mural-carta button {
-  border: 1px solid #aa8e63;
-  color: #512e23;
+  border: 1px solid #98794d;
+  color: inherit;
   cursor: pointer;
 }
 .praca-mural-carta :focus-visible,
@@ -2016,67 +2269,131 @@ h2,
   outline: 2px solid var(--ouro-claro);
   outline-offset: 3px;
 }
-.praca-mural-carta :focus-visible {
-  outline-color: var(--vinho);
-}
 .praca-mural-fechar {
+  position: absolute;
+  top: 14px;
+  right: var(--mural-espaco);
   display: grid;
   width: 42px;
   height: 42px;
-  flex: none;
   place-items: center;
   border-radius: 50%;
+  background: #0f1526ed;
+}
+.praca-mural-fechar:hover {
+  background: #30384b;
 }
 .praca-mural-abas {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 18px 0 14px;
+  gap: 9px;
+  margin: 18px 0;
 }
 .praca-mural-abas button {
+  display: inline-flex;
   min-height: 42px;
+  align-items: center;
+  gap: 8px;
   padding: 0 16px;
   border-radius: 999px;
+  background: #15192b;
   font-weight: 700;
 }
 .praca-mural-abas button[aria-pressed="true"] {
-  border-color: var(--vinho);
-  background: var(--vinho);
-  color: #fff3d9;
+  border-color: #e8c387;
+  background: #eed8ae;
+  color: #302013;
 }
 .praca-mural-filtros {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
-  gap: 7px;
-  margin-bottom: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1.4vw, 14px);
+  margin-bottom: 20px;
 }
 .praca-mural-filtros button {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 5px;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: 700;
+  display: grid;
+  min-height: 120px;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  padding: 10px 6px;
+  border-color: color-mix(in srgb, var(--casa-cor) 49%, #25283a);
+  border-radius: 11px;
+  background: radial-gradient(
+    ellipse at top,
+    color-mix(in srgb, var(--casa-cor) 20%, #17192a),
+    #15192b 76%
+  );
+  box-shadow: inset 0 1px #fff2d01f;
+  font: 700 clamp(16px, 2.4vw, 23px) / 1.04 var(--font-carta);
 }
 .praca-mural-filtros button[aria-pressed="true"] {
-  border-color: var(--vinho);
-  background: #fcf1d9;
-  box-shadow: inset 0 -2px var(--vinho);
+  border-color: #ebcd92;
+  background: radial-gradient(
+    ellipse at top,
+    color-mix(in srgb, var(--casa-cor) 37%, #17192a),
+    #1c1d2e 81%
+  );
+  box-shadow:
+    inset 0 -3px #e5bb76,
+    inset 0 0 0 1px #ebcd924d;
 }
-.praca-mural-missoes,
+.praca-mural-filtros button:hover {
+  border-color: #ebcd92;
+}
+.praca-mural-filtros small {
+  color: #f1d8a5;
+  font:
+    600 10px / 1.5 var(--font-mono),
+    monospace;
+}
+.praca-mural-paineis {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 14px;
+}
+.praca-mural-pergaminho,
 .praca-mural-reconhecimento {
-  padding: 13px 15px;
-  border: 1px solid #cbb184;
-  border-radius: 10px;
+  min-width: 0;
+  padding: clamp(15px, 2.5vw, 24px);
+  border: 1px solid #b99862;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
 }
-.praca-mural-missoes {
-  background: #fff4db80;
+.praca-mural-pergaminho {
+  background: radial-gradient(ellipse at 30% 10%, #fff3d7, #ecdbb4);
+  color: #392b20;
+  box-shadow: inset 0 0 0 4px #9b69301c;
+  color-scheme: light;
 }
-.praca-mural-vazio p + p {
-  margin-top: 2px;
+.praca-mural-pergaminho h3,
+.praca-mural-pergaminho .praca-mural-kicker {
+  color: #6e3028;
+}
+.praca-mural-pergaminho-topo,
+.praca-mural-vazio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.praca-mural-pergaminho-topo svg,
+.praca-mural-vazio svg {
+  flex: none;
+}
+.praca-mural-lema {
+  margin-top: 3px;
+  color: #644b36;
+  font-style: italic;
+}
+.praca-mural-vazio {
+  align-items: flex-start;
+  margin-top: 15px;
+  padding-top: 14px;
+  border-top: 1px solid #c3a678;
+}
+.praca-mural-vazio svg {
+  color: #865b32;
 }
 .praca-mural-lista {
   display: grid;
@@ -2094,32 +2411,79 @@ h2,
   font-weight: 700;
   text-decoration: underline;
 }
+.praca-mural-lista a:focus-visible {
+  outline-color: #6e3028;
+}
 .praca-mural-reconhecimento {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  margin-top: 12px;
-  background: #e4ce9f65;
+  gap: 12px;
+  background: radial-gradient(ellipse at 18% 8%, #3c302b, transparent 78%), #1a1b2a;
+  color: #f0dfc4;
 }
-.praca-mural-reconhecimento svg {
+.praca-mural-trofeu {
+  display: grid;
+  width: 48px;
+  height: 48px;
   flex: none;
-  color: #784d21;
+  place-items: center;
+  border: 1px solid #b99b64;
+  border-radius: 50%;
+  background: #be925926;
+  color: #f4ce83;
+}
+.praca-mural-reconhecimento h3 {
+  margin-bottom: 7px;
+  color: #f6dfad;
+}
+.praca-mural-avisos h3 + p {
+  margin-top: 8px;
 }
 .praca-mural-avisos h4 {
   margin-top: 16px;
 }
 .praca-mural-casas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
   margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
 .praca-mural-casas li {
   display: flex;
+  min-height: 49px;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  padding: 7px;
+  border: 1px solid #cbb184;
+  border-radius: 8px;
+}
+.praca-mural-casas li b {
+  flex: 1;
+}
+@media (max-width: 700px) {
+  .praca-mural-filtros,
+  .praca-mural-casas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .praca-mural-paineis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .praca-mural-cabecalho {
+    padding-right: 60px;
+    background-position:
+      center,
+      center,
+      64% 60%;
+  }
+  .praca-mural-filtros button {
+    min-height: 103px;
+  }
+  .praca-mural-filtros button svg {
+    width: 36px;
+    height: auto;
+  }
 }
 .praca-abrir-quadro {
   display: inline-flex;

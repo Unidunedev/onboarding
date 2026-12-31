@@ -17,6 +17,31 @@ export type Turma = Database["public"]["Functions"]["escola_turma"]["Returns"];
 export type Placar = Database["public"]["Functions"]["escola_placar"]["Returns"];
 export type Mensagem = Database["public"]["Tables"]["escola_mensagens"]["Row"];
 
+export async function carregarHistoricoDaPraca(
+  inicioDoDia: string,
+  antesDoId: number | null,
+  signal: AbortSignal,
+) {
+  const porPagina = 40;
+  const c = await cliente();
+  const consulta = c
+    .from("escola_mensagens")
+    .select("*")
+    .eq("sala", "praca")
+    .lt("criada_em", inicioDoDia)
+    .order("id", { ascending: false })
+    .limit(porPagina + 1)
+    .abortSignal(signal);
+  const { data, error } = await (antesDoId === null ? consulta : consulta.lt("id", antesDoId));
+  if (error) throw error;
+
+  const pagina = data.slice(0, porPagina);
+  return {
+    proximo: data.length > porPagina ? (pagina.at(-1)?.id ?? null) : null,
+    mensagens: pagina.reverse(),
+  };
+}
+
 async function rpc<T>(nome: string, args: Record<string, unknown> = {}): Promise<T> {
   const c = await cliente();
   // O cliente tipado não aceita o nome dinâmico; os tipos de cada função estão em database.types.ts.

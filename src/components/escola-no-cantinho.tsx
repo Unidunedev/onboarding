@@ -46,7 +46,9 @@ export function EscolaNoCantinho() {
 function Conteudo({ ficha }: { ficha: EscolaFicha }) {
   const passo = proximoPasso(ficha, true);
   if (passo === "praca")
-    return <PracaDaEscola ficha={ficha as EscolaFicha & { casa: EscolaCasa }} />;
+    return (
+      <PracaDaEscola key={ficha.usuario} ficha={ficha as EscolaFicha & { casa: EscolaCasa }} />
+    );
   if (passo === "la-fora")
     return (
       <>

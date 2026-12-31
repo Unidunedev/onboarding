@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Link } from "@tanstack/react-router";
-import { ClipboardList, X } from "lucide-react";
+import { ClipboardList, Hand, X } from "lucide-react";
 
 import patio from "@/assets/escola/patio-ortografico.jpg";
 import { ESTUDOS_URL } from "@/config";
@@ -14,11 +14,14 @@ import { CASAS, ORDEM_DAS_CASAS, ehCasa } from "./casas";
 import { PassaroDePapel } from "./cenario";
 import { nomeDe, rostoDe } from "./comum";
 import { Conversa } from "./conversa";
+import { useEstudoEmDupla } from "./estudo-em-dupla";
 import { Fala, useBaloesSemSobrepor, useFalas } from "./falas";
 import { useEhCelular, usePassos, type Piso } from "./movimento";
 import { metaDe } from "./metas";
 import { MuralDaPraca } from "./mural-da-praca";
 import { CENA, LADO, centroDoPiso, elipseNoChao, pisoNaTela, retanguloNoChao } from "./patio";
+import { DURACAO_DO_RECADO, useRecadosDaPraca, type RecadoDaPraca } from "./recados-da-praca";
+import { ConviteDeEstudo, SalaDeEstudo } from "./sala-de-estudo";
 import { aparenciaDe, type Aparencia } from "./vestuario";
 
 /** O que cada aluno conta para a Praça enquanto está nela (Supabase Realtime Presence). */
@@ -112,12 +115,20 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
   const [filtro, setFiltro] = useState<EscolaCasa | null>(null);
   const [mural, setMural] = useState(false);
   const [aviso, setAviso] = useState("");
-  const [acenos, setAcenos] = useState<Record<string, string>>({});
+  const { recados, ativos, registrar, encerrarResposta } = useRecadosDaPraca(ficha.github);
+  const estudo = useEstudoEmDupla(ficha.usuario);
+  const dupla = estudo.dupla;
+  const naSala = !!dupla?.iniciada_em;
   const [aba, setAba] = useState<"gente" | "conversa">("gente");
   const canal = useRef<RealtimeChannel | null>(null);
   const celular = useEhCelular();
   const rolagem = useRef<HTMLDivElement>(null);
   const [cena, largura] = useLargura();
+  const esteveNaSala = useRef(false);
+  useEffect(() => {
+    if (esteveNaSala.current && !naSala) cena.current?.focus();
+    esteveNaSala.current = naSala;
+  }, [naSala, cena]);
   // A conversa da Praça fica aberta aqui: cada mensagem nova vira um balão em cima da cabeça.
   const conversa = useConversa("praca", true);
   const falas = useFalas(conversa.mensagens, conversa.carregou);
@@ -161,10 +172,13 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
 
   // Entra no canal da Praça: presença (quem está aqui) + recados (acenos e convites).
   useEffect(() => {
+    if (naSala) return;
     let vivo = true;
     void cliente().then((c) => {
       if (!vivo) return;
-      const ch = c.channel("escola:praca", { config: { presence: { key: ficha.github } } });
+      const ch = c.channel("escola:praca", {
+        config: { presence: { key: ficha.github }, broadcast: { ack: true } },
+      });
       ch.on("presence", { event: "sync" }, () => {
         const estado = ch.presenceState<Presente>();
         setPresentes(
@@ -174,15 +188,11 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
         );
       });
       ch.on("broadcast", { event: "recado" }, ({ payload }) => {
-        const { de, para, tipo } = payload as { de: string; para: string; tipo: "aceno" | "bora" };
+        const { de, para, tipo, resposta } = (payload ?? {}) as Partial<RecadoDaPraca>;
+        if (typeof de !== "string" || !de || de === ficha.github) return;
         if (para !== ficha.github && para !== "*") return;
-        setAcenos((a) => ({
-          ...a,
-          [de]: tipo === "aceno" ? "acenou para você!" : "quer estudar junto!",
-        }));
-        setAviso(
-          `${nomeDe(de)} ${tipo === "aceno" ? "acenou para você" : "te chamou para estudar junto no Café"}.`,
-        );
+        if (tipo !== "aceno" && tipo !== "bora") return;
+        registrar({ de, para, tipo, resposta: resposta === true });
       });
       ch.subscribe((status) => {
         if (status === "SUBSCRIBED") void ch.track(meuEstado.current);
@@ -195,7 +205,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
       canal.current = null;
       if (ch) void cliente().then((c) => c.removeChannel(ch));
     };
-  }, [ficha.github]);
+  }, [ficha.github, naSala, registrar]);
 
   // Cada passo ou mudança do modo discreto vai para a presença.
   useEffect(() => {
@@ -209,17 +219,16 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
     return () => window.clearTimeout(t);
   }, [aviso]);
 
-  const mandar = (para: string, tipo: "aceno" | "bora") => {
-    void canal.current?.send({
-      type: "broadcast",
-      event: "recado",
-      payload: { de: ficha.github, para, tipo },
-    });
-    setAviso(
-      tipo === "aceno"
-        ? `Você acenou para ${nomeDe(para)}.`
-        : `Convite enviado para ${nomeDe(para)}.`,
-    );
+  const mandar = async (para: string, tipo: RecadoDaPraca["tipo"], resposta = false) => {
+    const conexao = canal.current;
+    const recado = { de: ficha.github, para, tipo, resposta };
+    const resultado = await conexao?.send({ type: "broadcast", event: "recado", payload: recado });
+    if (canal.current !== conexao) return;
+    if (resultado !== "ok") {
+      setAviso("O recado não saiu. Tente de novo.");
+      return;
+    }
+    setAviso(registrar(recado).texto);
   };
 
   const online = useMemo<NoPatio[]>(() => {
@@ -258,9 +267,23 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
   const maxMembros = Math.max(1, ...ORDEM_DAS_CASAS.map((id) => placar?.casas[id] ?? 0));
   const laFora = turma ? turma.filter((a) => !a.casa).length : null;
   const base = elipseNoChao(0.5, 0.5, 0.11, 0.1);
+  const voltarDaSala = async (sala: number) => {
+    setSelecionado(null);
+    await estudo.responder(sala, "sair");
+  };
 
   return (
-    <div className="praca">
+    <div className={`praca${naSala ? " praca--em-dupla" : ""}`}>
+      {naSala && dupla && (
+        <SalaDeEstudo
+          key={dupla.id}
+          dupla={dupla}
+          ficha={ficha}
+          turma={turma}
+          estudo={estudo}
+          onVoltar={() => void voltarDaSala(dupla.id)}
+        />
+      )}
       <div className="praca-rolagem" ref={rolagem}>
         <section
           ref={cena}
@@ -471,7 +494,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
               souEu={p.github === ficha.github}
               apagado={!!filtro && filtro !== p.casa}
               discreto={p.github === ficha.github && discreto}
-              recado={acenos[p.github]}
+              recado={ativos.get(p.github)?.bolha}
               fala={falas[p.github]}
               onAbrir={() => setSelecionado(p.github)}
               onPosicao={p.github === ficha.github ? centralizar : undefined}
@@ -517,10 +540,14 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
                   <div className="praca-perfil-acoes">
                     {sel.online && (
                       <>
-                        <button type="button" onClick={() => mandar(sel.github, "aceno")}>
+                        <button type="button" onClick={() => void mandar(sel.github, "aceno")}>
                           Acenar
                         </button>
-                        <button type="button" onClick={() => mandar(sel.github, "bora")}>
+                        <button
+                          type="button"
+                          disabled={estudo.enviando || !!dupla}
+                          onClick={() => void estudo.convidar(sel.github)}
+                        >
                           Bora junto
                         </button>
                       </>
@@ -533,6 +560,11 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
                       Ver GitHub
                     </a>
                   </div>
+                )}
+                {!dupla && estudo.erro && (
+                  <p className="portao-erro" role="alert">
+                    {estudo.erro}
+                  </p>
                 )}
               </div>
             </article>
@@ -550,6 +582,30 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
             </p>
           )}
         </section>
+      </div>
+
+      <div className="praca-recados" aria-live="polite">
+        {dupla && !naSala && (
+          <ConviteDeEstudo dupla={dupla} usuario={ficha.usuario} estudo={estudo} />
+        )}
+        {[...ativos.values()].slice(-2).map((recado) => (
+          <div className="praca-recado" key={recado.id}>
+            <span>{recado.texto}</span>
+            {recado.podeRetribuir && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (Date.now() >= recado.instante + DURACAO_DO_RECADO) return;
+                  encerrarResposta(recado.id);
+                  void mandar(recado.colega, "aceno", true);
+                }}
+              >
+                <Hand size={15} aria-hidden="true" />
+                Acenar de volta
+              </button>
+            )}
+          </div>
+        ))}
       </div>
 
       <aside className="praca-lado">
@@ -700,19 +756,21 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
             subtitulo="Só quem já está no castelo."
             meuGithub={ficha.github}
             conversa={conversa}
+            recados={recados}
           />
         )}
       </aside>
-      {mural && (
+      {mural && !naSala && (
         <MuralDaPraca minhaCasa={ficha.casa} placar={placar} onFechar={() => setMural(false)} />
       )}
-      {celular && (
+      {celular && !naSala && (
         <Conversa
           sala="praca"
           titulo="Conversa da Praça"
           subtitulo="Só quem já está no castelo."
           meuGithub={ficha.github}
           conversa={conversa}
+          recados={recados}
           minimizavel
         />
       )}

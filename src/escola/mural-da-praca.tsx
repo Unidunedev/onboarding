@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Trophy, X } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Bell, ScrollText, Trophy, X } from "lucide-react";
 
 import type { EscolaCasa } from "@/lib/database.types";
 import type { Placar } from "./api";
@@ -36,6 +36,7 @@ export function MuralDaPraca({
   const [secao, setSecao] = useState<"missoes" | "avisos">("missoes");
   const [casa, setCasa] = useState(minhaCasa);
   const missoes = MISSOES_DAS_CASAS[casa];
+  const casaAtual = CASAS[casa];
   useEffect(() => {
     const mural = dialogo.current;
     if (mural && !mural.open) mural.showModal();
@@ -50,7 +51,7 @@ export function MuralDaPraca({
     >
       <header className="praca-mural-cabecalho">
         <div>
-          <p className="praca-mural-kicker">Turma de 2027</p>
+          <p className="praca-mural-kicker">Escola UniduneDev · 2027</p>
           <h2 id="praca-mural-titulo">Quadro das Casas</h2>
         </div>
         <button
@@ -69,9 +70,11 @@ export function MuralDaPraca({
           aria-pressed={secao === "missoes"}
           onClick={() => setSecao("missoes")}
         >
+          <ScrollText size={17} aria-hidden="true" />
           Missões
         </button>
         <button type="button" aria-pressed={secao === "avisos"} onClick={() => setSecao("avisos")}>
+          <Bell size={17} aria-hidden="true" />
           Avisos
         </button>
       </div>
@@ -86,50 +89,68 @@ export function MuralDaPraca({
                 aria-pressed={casa === id}
                 aria-label={id === minhaCasa ? `${CASAS[id].curto} (sua casa)` : undefined}
                 onClick={() => setCasa(id)}
+                style={{ "--casa-cor": CASAS[id].cor } as CSSProperties}
               >
-                <Brasao casa={id} largura={22} />
-                {CASAS[id].curto}
+                <Brasao casa={id} largura={47} />
+                <span>{CASAS[id].curto}</span>
+                {id === minhaCasa && <small>Sua casa</small>}
               </button>
             ))}
           </div>
 
-          <section className="praca-mural-missoes" aria-labelledby="praca-mural-casa">
-            <h3 id="praca-mural-casa">{CASAS[casa].nome}</h3>
-            {missoes.length ? (
-              <ul className="praca-mural-lista">
-                {missoes.map((missao) => (
-                  <li key={missao.id}>
-                    <p className="praca-mural-kicker">{missao.tipo}</p>
-                    <h4>{missao.titulo}</h4>
-                    <p>{missao.resumo}</p>
-                    {missao.prazo && <p>{missao.prazo}</p>}
-                    {missao.link && <a href={missao.link}>Ver missão</a>}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="praca-mural-vazio">
-                <p>
-                  <strong>Nenhuma missão publicada.</strong>
-                </p>
-                <p>As primeiras tarefas e projetos em equipe de 2027 vão aparecer aqui.</p>
+          <div className="praca-mural-paineis">
+            <section className="praca-mural-pergaminho" aria-labelledby="praca-mural-casa">
+              <div className="praca-mural-pergaminho-topo">
+                <Brasao casa={casa} largura={36} />
+                <div>
+                  <h3 id="praca-mural-casa">{casaAtual.nome}</h3>
+                  <p className="praca-mural-lema">{casaAtual.lema}</p>
+                </div>
               </div>
-            )}
-          </section>
+              {missoes.length ? (
+                <ul className="praca-mural-lista">
+                  {missoes.map((missao) => (
+                    <li key={missao.id}>
+                      <p className="praca-mural-kicker">{missao.tipo}</p>
+                      <h4>{missao.titulo}</h4>
+                      <p>{missao.resumo}</p>
+                      {missao.prazo && <p>{missao.prazo}</p>}
+                      {missao.link && <a href={missao.link}>Ver missão</a>}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="praca-mural-vazio">
+                  <ScrollText size={21} aria-hidden="true" />
+                  <div>
+                    <p>
+                      <strong>Nenhuma missão publicada.</strong>
+                    </p>
+                    <p>As primeiras tarefas e projetos em equipe vão aparecer aqui.</p>
+                  </div>
+                </div>
+              )}
+            </section>
 
-          <aside className="praca-mural-reconhecimento" aria-label="Proposta de reconhecimento">
-            <Trophy size={23} aria-hidden="true" />
-            <div>
-              <h3>Taça das Casas</h3>
-              <p>
-                A proposta é homenagear a casa vencedora no mural e dar destaque ao projeto da
-                equipe. O formato ainda está em definição.
-              </p>
-            </div>
-          </aside>
+            <aside className="praca-mural-reconhecimento" aria-label="Proposta de reconhecimento">
+              <span className="praca-mural-trofeu">
+                <Trophy size={28} aria-hidden="true" />
+              </span>
+              <div>
+                <h3>Taça das Casas</h3>
+                <p>
+                  A proposta é homenagear a casa vencedora no mural e dar destaque ao projeto da
+                  equipe. O formato ainda está em definição.
+                </p>
+              </div>
+            </aside>
+          </div>
         </>
       ) : (
-        <section className="praca-mural-avisos" aria-labelledby="praca-mural-aviso">
+        <section
+          className="praca-mural-pergaminho praca-mural-avisos"
+          aria-labelledby="praca-mural-aviso"
+        >
           <h3 id="praca-mural-aviso">A carta de 2027 chegou para todos</h3>
           <p>
             Já são <b>{placar?.juramentos ?? "…"} juramentos</b> feitos e {placar?.com_casa ?? "…"}{" "}

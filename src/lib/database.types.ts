@@ -110,6 +110,13 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      escola_duplas: { Row: EscolaDupla; Insert: never; Update: never; Relationships: [] };
+      escola_dupla_mensagens: {
+        Row: MensagemDaDupla;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -199,6 +206,16 @@ export type Database = {
           casas: Record<EscolaCasa, number>;
         };
       };
+      escola_dupla_atual: { Args: Record<string, never>; Returns: EscolaDupla[] };
+      escola_convidar_dupla: { Args: { p_github: string }; Returns: EscolaDupla };
+      escola_responder_dupla: {
+        Args: { p_sala: number; p_acao: AcaoDaDupla };
+        Returns: EscolaDupla;
+      };
+      escola_enviar_dupla: {
+        Args: { p_sala: number; p_texto: string };
+        Returns: MensagemDaDupla;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
@@ -206,6 +223,31 @@ export type Database = {
 };
 
 export type EscolaCasa = "deploy" | "pair" | "forca" | "recursao";
+
+export type AcaoDaDupla = "aceitar" | "recusar" | "sair";
+
+export type EscolaDupla = {
+  id: number;
+  autor: string;
+  convidado: string;
+  autor_github: string;
+  convidado_github: string;
+  expira_em: string;
+  autor_aceitou_em: string | null;
+  convidado_aceitou_em: string | null;
+  iniciada_em: string | null;
+  recusada_em: string | null;
+  autor_saiu_em: string | null;
+  convidado_saiu_em: string | null;
+};
+
+export type MensagemDaDupla = {
+  id: number;
+  sala: number;
+  github: string;
+  texto: string;
+  criada_em: string;
+};
 
 /** O que a xícara lê dos estudos do próprio aluno. */
 export type EscolaNumeros = {
