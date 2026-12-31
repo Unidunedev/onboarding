@@ -144,6 +144,16 @@
 .ct-hero-eu .entrada-link {
   font-family: var(--font-sans);
 }
+.ct-hero-perfil {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 10px;
+}
+.ct-hero-perfil .ct-hero-eu {
+  margin-top: 0 !important;
+}
 
 /* ---------- O passaporte ---------- */
 .ct-passaporte {
