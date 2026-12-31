@@ -14,6 +14,8 @@ import { cliente, useConta } from "../conta/conta";
  */
 /** No computador (npm run dev), os links da Escola vão para a comunidade rodando local. */
 const COMUNIDADE = import.meta.env.DEV ? "http://localhost:5173" : ONBOARDING_URL;
+/** A carta abre aqui mesmo no Café (carta.html), sem precisar entrar de novo na comunidade. */
+const CARTA = import.meta.env.DEV ? "/carta.html" : "/carta";
 
 /** Com ?ver-carta no endereço, o convite aparece sempre (para conferir o visual). */
 function querVerACarta() {
@@ -75,7 +77,6 @@ export function ConviteDaCarta() {
   if (fechada || (!forcar && (leitura.fase !== "pronta" || leitura.ficha?.casa))) return null;
   const nome = conta.fase === "dentro" ? conta.conta.nome.split(" ")[0] : "";
   const ficha = leitura.fase === "pronta" ? leitura.ficha : null;
-  const caminho = ficha?.avatarzinho ? "/jornada" : "/";
   return (
     <aside className="convite-carta" aria-label="Convite da Escola UniduneDev">
       <div className="convite-cena" aria-hidden="true">
@@ -141,12 +142,13 @@ export function ConviteDaCarta() {
         <p className="convite-para">{nome ? `para ${nome}` : "para você"} · Turma de 2027</p>
         <p className="convite-titulo">Chegou uma carta para você.</p>
         <p className="convite-texto">
-          {ficha?.avatarzinho
-            ? "Ela está esperando na porta do castelo da Escola UniduneDev."
+          {ficha?.carta_aberta_em
+            ? "A xícara ainda está esperando para ler a borra do seu café."
             : "A Escola UniduneDev abriu a Turma de 2027, e a sua vaga está reservada."}
         </p>
-        <a className="convite-botao" href={COMUNIDADE + caminho}>
-          Abrir a carta <ArrowRight size={15} aria-hidden="true" />
+        <a className="convite-botao" href={CARTA}>
+          {ficha?.carta_aberta_em ? "Continuar a carta" : "Abrir a carta"}{" "}
+          <ArrowRight size={15} aria-hidden="true" />
         </a>
         <button
           type="button"
@@ -181,7 +183,7 @@ export function CasaDaEscola() {
   const casa = leitura.ficha?.casa;
   if (!casa)
     return (
-      <a className="casa-da-escola casa-da-escola--sem" href={COMUNIDADE + "/jornada"}>
+      <a className="casa-da-escola casa-da-escola--sem" href={CARTA}>
         A xícara ainda não escolheu a sua casa <ArrowRight size={12} aria-hidden="true" />
       </a>
     );

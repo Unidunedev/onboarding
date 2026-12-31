@@ -24,6 +24,7 @@ import {
 } from "@/lib/conta/conta";
 import portaoFechado from "@/assets/escola/portao-fechado.jpg";
 import { PassaroDePapel } from "@/escola/cenario";
+import { AvisoDoLogin } from "@/escola/comum";
 import { marcarMatricula } from "@/escola/api";
 import { lerIntencao, guardarIntencao } from "@/escola/intencao";
 import { buscarMembro, entrarComo } from "@/lib/identidade";
@@ -151,6 +152,7 @@ function Portao({ onStart }: { onStart: (github?: string) => void }) {
                 {erro}
               </p>
             )}
+            <AvisoDoLogin />
           </div>
         ) : (
           <EntradaGitHub onInscrever={onStart} />

@@ -27,5 +27,13 @@ export default defineConfig({
   build: {
     outDir: fileURLToPath(new URL("./dist-estudos", import.meta.url)),
     emptyOutDir: true,
+    rollupOptions: {
+      // carta.html: a carta de 2027 dentro do Café, com o visual noturno da comunidade
+      // isolado numa página à parte.
+      input: {
+        main: fileURLToPath(new URL("./estudos/index.html", import.meta.url)),
+        carta: fileURLToPath(new URL("./estudos/carta.html", import.meta.url)),
+      },
+    },
   },
 });

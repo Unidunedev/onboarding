@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Github, LoaderCircle } from "lucide-react";
 
-import { entrarComGithub } from "@/lib/conta/conta";
+import { entrarComGithub, noNavegadorDeApp, useErroDoLogin } from "@/lib/conta/conta";
 import { buscarMembro } from "@/lib/identidade";
 import { readDraft, readSavedPassport } from "@/lib/draft";
 import { CeuEstrelado } from "./cenario";
@@ -34,6 +34,42 @@ export function Carregando({ texto = "Abrindo o portão…" }: { texto?: string 
   );
 }
 
+/**
+ * Embaixo dos botões do GitHub: o motivo de o último login não ter terminado e, no
+ * navegador de dentro do WhatsApp ou do Instagram, o aviso para abrir no navegador.
+ */
+export function AvisoDoLogin() {
+  const erro = useErroDoLogin();
+  const [deApp] = useState(noNavegadorDeApp);
+  const [copiado, setCopiado] = useState(false);
+  if (!erro && !deApp) return null;
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.origin + window.location.pathname);
+      setCopiado(true);
+    } catch {
+      // Sem área de transferência: a pessoa copia da barra de endereço.
+    }
+  };
+  return (
+    <div className="aviso-do-login" role={erro ? "alert" : "note"}>
+      {erro ? (
+        <p>{erro}</p>
+      ) : (
+        <p>
+          Parece que você abriu pelo navegador de um app (WhatsApp, Instagram...). Se o login com o
+          GitHub não funcionar, abra este link no Chrome ou no Safari.
+        </p>
+      )}
+      {(deApp || erro) && (
+        <button type="button" className="portao-link" onClick={() => void copiar()}>
+          {copiado ? "Link copiado ✓" : "Copiar o link"}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Para quem chegou sem login: a Escola é ligada ao GitHub. */
 export function PrecisaEntrar({ titulo, texto }: { titulo: string; texto: string }) {
   return (
@@ -47,6 +83,7 @@ export function PrecisaEntrar({ titulo, texto }: { titulo: string; texto: string
       >
         <Github size={20} aria-hidden="true" /> Entrar com GitHub
       </button>
+      <AvisoDoLogin />
       <Link to="/" className="portao-link">
         Voltar para o portão
       </Link>
@@ -57,13 +94,16 @@ export function PrecisaEntrar({ titulo, texto }: { titulo: string; texto: string
 /** O botão de entrar com o GitHub, voltando para o Meu cantinho. */
 export function EntrarComGithub() {
   return (
-    <button
-      type="button"
-      className="portao-botao portao-botao--contorno"
-      onClick={() => void entrarComGithub("/entrar")}
-    >
-      <Github size={20} aria-hidden="true" /> Entrar com GitHub
-    </button>
+    <>
+      <button
+        type="button"
+        className="portao-botao portao-botao--contorno"
+        onClick={() => void entrarComGithub("/entrar")}
+      >
+        <Github size={20} aria-hidden="true" /> Entrar com GitHub
+      </button>
+      <AvisoDoLogin />
+    </>
   );
 }
 

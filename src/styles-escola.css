@@ -526,6 +526,23 @@ h2,
   font-size: 14px;
   color: #ffb4a8;
 }
+.aviso-do-login {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  max-width: 440px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 180, 168, 0.45);
+  background: rgba(20, 14, 34, 0.72);
+  color: #ffd9d2;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+}
+.aviso-do-login p {
+  margin: 0;
+}
 .escola-palco :focus-visible,
 .portao :focus-visible {
   outline: 3px solid var(--ouro-claro);

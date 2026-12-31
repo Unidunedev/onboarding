@@ -1,0 +1,87 @@
+/*
+ * A carta de 2027 no Café (carta.html). O visual da carta vem de src/styles-escola.css,
+ * o mesmo da comunidade; aqui fica só o básico que a comunidade recebe do Tailwind.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: #0b0f22;
+}
+body {
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+p,
+figure,
+blockquote {
+  margin: 0;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+@keyframes carta-cafe-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-spin {
+  animation: carta-cafe-gira 1s linear infinite;
+}
+
+.carta-cafe-topo {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 clamp(16px, 4vw, 56px);
+  background: #0b0f22;
+  border-bottom: 1px solid rgba(232, 194, 106, 0.2);
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+.carta-cafe-topo a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #e9e4f5;
+  font-size: 14px;
+  text-decoration: none;
+}
+.carta-cafe-topo a:hover,
+.carta-cafe-topo a:focus-visible {
+  color: var(--ouro-claro);
+}
+.carta-cafe-palco {
+  margin-inline: 0;
+  min-height: calc(100vh - 52px);
+}
+.carta-cafe-avatar {
+  display: grid;
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.carta-cafe-pronto {
+  margin: 8vh auto 0;
+  max-width: 520px;
+}

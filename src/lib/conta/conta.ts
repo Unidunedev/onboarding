@@ -29,6 +29,8 @@ export const loginConfigurado = Boolean(
 );
 
 let estado: Estado = { fase: "carregando" };
+/** O motivo de a volta do GitHub não ter terminado em login (null quando deu certo). */
+let erroDoLogin: string | null = null;
 const ouvintes = new Set<() => void>();
 let promessa: Promise<Cliente> | null = null;
 let iniciado = false;
@@ -68,6 +70,7 @@ function contaDe(usuario: { id: string; user_metadata?: Record<string, unknown> 
 /** Carrega o Supabase (uma vez) e passa a acompanhar a sessão. */
 export function cliente(): Promise<Cliente> {
   if (!promessa) {
+    const volta = lerVoltaDoGithub();
     promessa = import("./cliente").then(({ criarCliente }) => {
       const c = criarCliente();
       c.auth.onAuthStateChange((_evento, sessao) => {
@@ -75,6 +78,10 @@ export function cliente(): Promise<Cliente> {
       });
       void c.auth.getSession().then(({ data }) => {
         const usuario = data.session?.user;
+        // Voltou do GitHub e mesmo assim não há sessão: o login não terminou. Sem isso,
+        // a pessoa só vê a mesma tela de antes e acha que o botão não funciona.
+        erroDoLogin =
+          !usuario && (volta.tinhaCodigo || volta.erro) ? mensagemDoErro(volta.erro) : null;
         mudar(usuario ? { fase: "dentro", conta: contaDe(usuario) } : { fase: "fora" });
         limparUrl();
       });
@@ -82,6 +89,57 @@ export function cliente(): Promise<Cliente> {
     });
   }
   return promessa;
+}
+
+/** O que veio na URL na volta do GitHub, lido antes de o Supabase limpar a barra. */
+function lerVoltaDoGithub(): { tinhaCodigo: boolean; erro: string | null } {
+  try {
+    const url = new URL(window.location.href);
+    const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
+    const erro =
+      url.searchParams.get("error_description") ??
+      url.searchParams.get("error") ??
+      hash.get("error_description") ??
+      hash.get("error");
+    return { tinhaCodigo: url.searchParams.has("code"), erro };
+  } catch {
+    return { tinhaCodigo: false, erro: null };
+  }
+}
+
+function mensagemDoErro(erro: string | null): string {
+  if (erro && /access_denied|denied|cancel/i.test(erro))
+    return "O login foi cancelado no GitHub. Quando quiser, é só tentar de novo.";
+  if (noNavegadorDeApp())
+    return "O login com o GitHub não terminou neste navegador. Abra este link no Chrome ou no Safari e tente de novo.";
+  return "O login com o GitHub não terminou. Tente de novo; se continuar, abra o link direto no Chrome ou no Safari (fora do WhatsApp ou do Instagram).";
+}
+
+/**
+ * Está no navegador de dentro de um app (WhatsApp, Instagram, Facebook, TikTok...)?
+ * Nele, o GitHub às vezes termina o login em outro navegador, e a volta não encontra
+ * a chave que ficou guardada aqui.
+ */
+export function noNavegadorDeApp(): boolean {
+  try {
+    return /Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Line\/|TikTok|musical_ly|Snapchat|; wv\)/i.test(
+      navigator.userAgent,
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** O motivo de o último login com o GitHub não ter terminado, para mostrar na tela. */
+export function useErroDoLogin(): string | null {
+  return useSyncExternalStore(
+    (f) => {
+      ouvintes.add(f);
+      return () => ouvintes.delete(f);
+    },
+    () => erroDoLogin,
+    () => null,
+  );
 }
 
 /** Depois de voltar do GitHub, tira o ?code= da barra de endereço. */
@@ -127,6 +185,7 @@ export function useConta(): Estado {
  * Nada de senha: quem guarda a identidade é o GitHub.
  */
 export async function entrarComGithub(caminhoDeVolta?: string) {
+  erroDoLogin = null;
   const c = await cliente();
   const volta = window.location.origin + (caminhoDeVolta ?? window.location.pathname);
   const { error } = await c.auth.signInWithOAuth({
