@@ -15,7 +15,6 @@ import { Inicio } from "./pages/inicio";
 import { PaginaTrilha } from "./pages/trilha";
 import { PaginaAula } from "./pages/aula";
 import { NaoEncontrada } from "./pages/nao-encontrada";
-import { PaginaBaile } from "./baile/pagina";
 import { PaginaEncomenda } from "./pages/encomenda";
 import { PoteFlutuante } from "./encomenda/fermento-vivo";
 import { EfeitosDoTema } from "./especiais/efeitos";
@@ -52,11 +51,6 @@ const raiz = createRootRoute({
 });
 
 const rotaInicio = createRoute({ getParentRoute: () => raiz, path: "/", component: Inicio });
-const rotaBaile = createRoute({
-  getParentRoute: () => raiz,
-  path: "baile",
-  component: PaginaBaile,
-});
 
 // O presente de fim de ano de 2026 acabou: links antigos para /presente voltam para o início.
 const rotaPresente = createRoute({
@@ -92,14 +86,7 @@ const rotaAula = createRoute({
 });
 
 const router = createRouter({
-  routeTree: raiz.addChildren([
-    rotaInicio,
-    rotaBaile,
-    rotaPresente,
-    rotaEncomenda,
-    rotaTrilha,
-    rotaAula,
-  ]),
+  routeTree: raiz.addChildren([rotaInicio, rotaPresente, rotaEncomenda, rotaTrilha, rotaAula]),
   scrollRestoration: true,
   defaultNotFoundComponent: NaoEncontrada,
 });

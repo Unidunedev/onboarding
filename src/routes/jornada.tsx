@@ -14,7 +14,6 @@ import {
 import { EntradaGitHub } from "@/components/entrada-github";
 import { EscolaNoCantinho } from "@/components/escola-no-cantinho";
 import { EncomendaNaComunidade } from "@/components/fermento/encomenda-comunidade";
-import { PresenteDoBaile } from "@/components/presente-do-baile";
 import { aulasDaMissao } from "@/lib/aulas-missoes";
 import { carimbosDo, diasNaComunidade, numeroDoMembro, pulsoDa, saudacao } from "@/lib/cantinho";
 import { loadMembers, pageHead } from "@/lib/community";
@@ -58,10 +57,7 @@ function Cantinho() {
               O seu card ainda não apareceu no mural. Assim que o seu PR entrar, o passaporte, os
               carimbos e a sua turma aparecem aqui. A Escola já é sua.
             </p>
-            <div className="ct-hero-perfil">
-              <p className="ct-hero-eu">@{conta.conta.github}</p>
-              <PresenteDoBaile github={conta.conta.github} naComunidade />
-            </div>
+            <p className="ct-hero-eu">@{conta.conta.github}</p>
           </div>
         </section>
       </main>
@@ -112,18 +108,12 @@ function Cantinho() {
               ? "Você chegou hoje. Puxa uma cadeira, a mesa é sua também."
               : `Você é a pessoa nº ${numero} a chegar, e já são ${pulso.total} na mesa. Que bom ter você aqui.`}
           </p>
-          <div className="ct-hero-perfil">
-            <p className="ct-hero-eu">
-              @{membro.github} ·{" "}
-              <button type="button" className="entrada-link" onClick={sair}>
-                Não é você?
-              </button>
-            </p>
-            <PresenteDoBaile
-              github={conta.fase === "dentro" ? conta.conta.github : membro.github}
-              naComunidade
-            />
-          </div>
+          <p className="ct-hero-eu">
+            @{membro.github} ·{" "}
+            <button type="button" className="entrada-link" onClick={sair}>
+              Não é você?
+            </button>
+          </p>
           <Carimbos carimbos={carimbos} />
         </div>
         <Passaporte membro={membro} numero={numero} total={pulso.total} dias={dias} />
