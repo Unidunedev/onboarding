@@ -1,0 +1,162 @@
+[
+  {
+    "id": "rabo",
+    "pele": "#ed8b61",
+    "mandibula": {
+      "x": 256,
+      "y": 335
+    },
+    "olhoEsquerdo": {
+      "x": 219,
+      "y": 243
+    },
+    "olhoDireito": {
+      "x": 296,
+      "y": 243
+    },
+    "laco": {
+      "x": 309,
+      "y": 136
+    }
+  },
+  {
+    "id": "cachos",
+    "pele": "#f5a76e",
+    "mandibula": {
+      "x": 256,
+      "y": 335
+    },
+    "olhoEsquerdo": {
+      "x": 222,
+      "y": 248
+    },
+    "olhoDireito": {
+      "x": 290,
+      "y": 248
+    },
+    "laco": {
+      "x": 340,
+      "y": 150
+    }
+  },
+  {
+    "id": "curto",
+    "pele": "#f4a56c",
+    "mandibula": {
+      "x": 256,
+      "y": 335
+    },
+    "olhoEsquerdo": {
+      "x": 214,
+      "y": 228
+    },
+    "olhoDireito": {
+      "x": 301,
+      "y": 226
+    },
+    "laco": {
+      "x": 322,
+      "y": 113
+    }
+  },
+  {
+    "id": "black",
+    "pele": "#f4a16a",
+    "mandibula": {
+      "x": 256,
+      "y": 335
+    },
+    "olhoEsquerdo": {
+      "x": 221,
+      "y": 238
+    },
+    "olhoDireito": {
+      "x": 294,
+      "y": 239
+    },
+    "laco": {
+      "x": 347,
+      "y": 131
+    }
+  },
+  {
+    "id": "coque",
+    "pele": "#eda06a",
+    "mandibula": {
+      "x": 256,
+      "y": 335
+    },
+    "olhoEsquerdo": {
+      "x": 220,
+      "y": 244
+    },
+    "olhoDireito": {
+      "x": 291,
+      "y": 244
+    },
+    "laco": {
+      "x": 316,
+      "y": 177
+    }
+  },
+  {
+    "id": "careca",
+    "pele": "#eb9f6a",
+    "mandibula": {
+      "x": 256,
+      "y": 335
+    },
+    "olhoEsquerdo": {
+      "x": 214,
+      "y": 217
+    },
+    "olhoDireito": {
+      "x": 300,
+      "y": 218
+    },
+    "laco": {
+      "x": 329,
+      "y": 109
+    }
+  },
+  {
+    "id": "coelho",
+    "pele": "#f2a36c",
+    "mandibula": {
+      "x": 256,
+      "y": 335
+    },
+    "olhoEsquerdo": {
+      "x": 223,
+      "y": 244
+    },
+    "olhoDireito": {
+      "x": 290,
+      "y": 243
+    },
+    "laco": {
+      "x": 337,
+      "y": 139
+    }
+  },
+  {
+    "id": "raposa",
+    "pele": "#f1a36d",
+    "mandibula": {
+      "x": 256,
+      "y": 335
+    },
+    "olhoEsquerdo": {
+      "x": 216,
+      "y": 226
+    },
+    "olhoDireito": {
+      "x": 294,
+      "y": 226
+    },
+    "laco": {
+      "x": 349,
+      "y": 100
+    }
+  }
+]

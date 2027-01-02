@@ -1,9 +1,8 @@
 import { useId, type CSSProperties } from "react";
 
 import type { EscolaCasa } from "@/lib/database.types";
-import { BonecoCustom } from "./boneco-custom";
 import { CASAS } from "./casas";
-import { QUADRO, buscarCabeca, useSprite, type Aparencia } from "./vestuario";
+import { QUADRO, buscarCabeca, montarPecas, useSprite, type Aparencia } from "./vestuario";
 
 /**
  * O avatarzinho de corpo inteiro da Praça e do lado de fora do castelo.
@@ -11,8 +10,8 @@ import { QUADRO, buscarCabeca, useSprite, type Aparencia } from "./vestuario";
  * Camadas, de baixo para cima (src/assets/plaza/encaixe.json):
  * anel da casa no chão → sprite composto com roupa, base do pescoço e rosto.
  * A casa aparece só na cor do anel; o brasão fica fora da roupa.
- * "Pronto" é rosto + roupa do vestuário; "Customizado" é o boneco montado peça
- * por peça. Sem nada escolhido, aparece o provisório com o rosto da matrícula.
+ * Os rostos prontos e customizados usam as mesmas roupas e animações.
+ * Sem nada escolhido, aparece o provisório com o rosto da matrícula.
  */
 const ESTILO_DICEBEAR: Record<string, string> = {
   "bottts-neutral": "robos",
@@ -62,13 +61,20 @@ export function Avatarzinho({
 }) {
   const largura = Math.round((altura * QUADRO.width) / QUADRO.height);
   const c = casa ? CASAS[casa] : null;
-  const pronto = aparencia?.tipo === "pronto" ? aparencia : null;
-  const cabeca = pronto ? buscarCabeca(pronto.cabeca) : null;
-  const sprite = useSprite(pronto?.cabeca ?? null, pronto?.roupa ?? null);
+  const custom = aparencia?.tipo === "custom" ? montarPecas(aparencia.pecas, c?.cor) : null;
+  const montagem = aparencia?.tipo === "pronto" ? aparencia : custom;
+  const cabeca = buscarCabeca(montagem?.cabeca);
+  const sprite = useSprite(
+    montagem?.cabeca ?? null,
+    montagem?.roupa ?? null,
+    false,
+    custom?.personalizacao,
+  );
   const atlas = useSprite(
-    movimento ? (pronto?.cabeca ?? null) : null,
-    movimento ? (pronto?.roupa ?? null) : null,
+    movimento ? (montagem?.cabeca ?? null) : null,
+    movimento ? (montagem?.roupa ?? null) : null,
     true,
+    custom?.personalizacao,
   );
   const andando = movimento?.andando;
   const esquerda = movimento?.lado === "esquerda";
@@ -88,7 +94,7 @@ export function Avatarzinho({
         className="avatarzinho-anel"
         style={{ background: c?.cor ?? "rgba(232, 194, 106, 0.55)" }}
       />
-      {pronto && cabeca ? (
+      {cabeca ? (
         <>
           {sprite && (
             <img
@@ -105,14 +111,6 @@ export function Avatarzinho({
             />
           )}
         </>
-      ) : aparencia?.tipo === "custom" ? (
-        <span className="avatarzinho-camada avatarzinho-custom">
-          <BonecoCustom
-            pecas={aparencia.pecas}
-            corDaCasa={c?.cor ?? null}
-            escuroDaCasa={c?.escuro ?? null}
-          />
-        </span>
       ) : (
         <Provisorio rosto={rosto ?? null} />
       )}

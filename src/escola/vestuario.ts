@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 
+import encaixeCustom from "@/assets/plaza/custom/encaixe.json";
 import encaixe from "@/assets/plaza/encaixe.json";
 import type { EscolaAvatarCustom } from "@/lib/database.types";
+import { CABELOS, CORES_CABELO, PELES, ROUPAS_CUSTOM, pecasValidas } from "./boneco-custom";
 
 /**
  * O vestuário da Praça (rig humano-v1).
@@ -34,6 +36,8 @@ export const QUADRO = encaixe.frame;
 type Textura = { tecido: string; mascara?: string };
 type ArquivosDaTextura = { clothes: string; skinMask?: string };
 type Mandibula = { x: number; y: number; cut: string };
+type Ponto = { x: number; y: number };
+type EncaixeCustom = { olhoEsquerdo: Ponto; olhoDireito: Ponto; laco: Ponto };
 type EncaixeDaGola = {
   x: number;
   y: number;
@@ -54,6 +58,7 @@ export type Cabeca = {
   imagem: string;
   github?: string;
   mandibula: Mandibula;
+  custom?: EncaixeCustom;
 };
 export type Roupa = Textura & {
   id: string;
@@ -82,6 +87,23 @@ export const CABECAS: Cabeca[] = encaixe.heads.flatMap((h) => {
   ];
 });
 
+export const CABECAS_CUSTOM: Cabeca[] = encaixeCustom.flatMap((h) => {
+  const imagem = url(`custom/${h.id}.png`);
+  const nome = CABELOS[h.id as keyof typeof CABELOS];
+  return imagem && nome
+    ? [
+        {
+          id: `custom-${h.id}`,
+          nome,
+          pele: h.pele,
+          imagem,
+          mandibula: { ...h.mandibula, cut: "" },
+          custom: { olhoEsquerdo: h.olhoEsquerdo, olhoDireito: h.olhoDireito, laco: h.laco },
+        },
+      ]
+    : [];
+});
+
 export const ROUPAS: Roupa[] = encaixe.outfits.flatMap((o: RegistroDaRoupa) => {
   const parada = textura(o);
   if (!parada) return [];
@@ -98,7 +120,7 @@ export const ROUPAS: Roupa[] = encaixe.outfits.flatMap((o: RegistroDaRoupa) => {
 });
 
 export function buscarCabeca(id: string | null | undefined) {
-  return CABECAS.find((c) => c.id === id) ?? null;
+  return (id?.startsWith("custom-") ? CABECAS_CUSTOM : CABECAS).find((c) => c.id === id) ?? null;
 }
 export function buscarRoupa(id: string | null | undefined) {
   return ROUPAS.find((r) => r.id === id) ?? null;
@@ -112,6 +134,22 @@ export function sugestaoDeCabeca(github: string, idDaMatricula: string | null): 
 /** Como o avatarzinho de alguém aparece: pronto (rosto + roupa) ou customizado. */
 export type Aparencia =
   { tipo: "pronto"; cabeca: string; roupa: string } | { tipo: "custom"; pecas: EscolaAvatarCustom };
+
+type Personalizacao = { pele: string; cabelo: string; detalhe: string; corDoLaco: string };
+
+export function montarPecas(pecas: EscolaAvatarCustom, corDaCasa?: string) {
+  const p = pecasValidas(pecas);
+  return {
+    cabeca: `custom-${p.cabelo}`,
+    roupa: ROUPAS_CUSTOM[p.roupa]!,
+    personalizacao: {
+      pele: PELES[p.pele]!,
+      cabelo: CORES_CABELO[p.cor]!,
+      detalhe: p.detalhe,
+      corDoLaco: p.detalhe === "laco" ? (corDaCasa ?? "#cbb8e6") : "",
+    },
+  };
+}
 
 /** A aparência guardada na ficha (ou na turma). Sem nada válido, null (o provisório). */
 export function aparenciaDe(dados: {
@@ -179,13 +217,89 @@ function recortarCabeca(cabeca: Cabeca): Promise<HTMLCanvasElement> {
     const ctx = tela.getContext("2d");
     if (!ctx) throw new Error("Sem canvas.");
     ctx.drawImage(imagem, 0, 0, tela.width, tela.height);
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.fill(new Path2D(cabeca.mandibula.cut));
+    if (cabeca.mandibula.cut) {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fill(new Path2D(cabeca.mandibula.cut));
+    }
     return tela;
   });
   CABECAS_RECORTADAS.set(cabeca.id, recorte);
   recorte.catch(() => CABECAS_RECORTADAS.delete(cabeca.id));
   return recorte;
+}
+
+function colorirCabeca(recorte: HTMLCanvasElement, cabeca: Cabeca, cores: Personalizacao) {
+  const encaixe = cabeca.custom;
+  if (!encaixe) return recorte;
+  const tela = document.createElement("canvas");
+  tela.width = recorte.width;
+  tela.height = recorte.height;
+  const ctx = tela.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("Sem canvas.");
+  ctx.drawImage(recorte, 0, 0);
+  const imagem = ctx.getImageData(0, 0, tela.width, tela.height);
+  const pele = hexParaRgb(cores.pele);
+  const cabelo = hexParaRgb(cores.cabelo);
+  const [pr, pg, pb] = hexParaRgb(cabeca.pele);
+  const luzBase = pr * 0.3 + pg * 0.59 + pb * 0.11;
+  const pixels = imagem.data;
+  // A arte separa a pele quente do cabelo em tons frios. A luminância mantém o sombreado.
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (!pixels[i + 3]) continue;
+    const r = pixels[i]!;
+    const g = pixels[i + 1]!;
+    const b = pixels[i + 2]!;
+    const luz = r * 0.3 + g * 0.59 + b * 0.11;
+    const ePele = r - g >= 13 && g - b >= 12;
+    const eCabelo = b - r >= 7;
+    if (!ePele && !eCabelo) continue;
+    const tom = ePele ? pele : cabelo;
+    const fator = ePele ? luz / luzBase : 0.26 + luz / 150;
+    for (let canal = 0; canal < 3; canal++) pixels[i + canal] = Math.round(tom[canal]! * fator);
+  }
+  ctx.putImageData(imagem, 0, 0);
+  desenharDetalhe(ctx, encaixe, cores);
+  return tela;
+}
+
+function desenharDetalhe(
+  ctx: CanvasRenderingContext2D,
+  { olhoEsquerdo, olhoDireito, laco }: EncaixeCustom,
+  { detalhe, corDoLaco }: Personalizacao,
+) {
+  ctx.strokeStyle = "#241b21";
+  ctx.lineWidth = 5;
+  if (detalhe === "oculos") {
+    const raio = (olhoDireito.x - olhoEsquerdo.x) * 0.42;
+    ctx.beginPath();
+    ctx.moveTo(olhoEsquerdo.x + raio, olhoEsquerdo.y);
+    ctx.lineTo(olhoDireito.x - raio, olhoDireito.y);
+    ctx.stroke();
+    ctx.fillStyle = "#ffecd521";
+    for (const olho of [olhoEsquerdo, olhoDireito]) {
+      ctx.beginPath();
+      ctx.ellipse(olho.x, olho.y, raio, raio * 0.83, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (detalhe === "laco") {
+    ctx.translate(laco.x, laco.y);
+    ctx.rotate(-0.22);
+    ctx.fillStyle = corDoLaco;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-29, -33, -33, -13);
+    ctx.quadraticCurveTo(-37, 14, 0, 0);
+    ctx.quadraticCurveTo(28, -30, 32, -11);
+    ctx.quadraticCurveTo(35, 14, 0, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, -1, 8, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
 }
 
 /** Um recorte por rosto, reaproveitado no seletor e em qualquer roupa. */
@@ -225,8 +339,9 @@ function desenharBase(ctx: CanvasRenderingContext2D, gola: EncaixeDaGola, pele: 
 function montarPose(
   ctx: CanvasRenderingContext2D,
   recorte: HTMLCanvasElement,
-  cabeca: Cabeca,
+  mandibula: Mandibula,
   gola: EncaixeDaGola,
+  pele: string,
 ) {
   // Na gola alta, a base também ocupa o miolo da abertura pintada.
   const boca = gola.opening;
@@ -235,11 +350,11 @@ function montarPose(
     ctx.beginPath();
     ctx.ellipse(gola.x, boca.cy - 1, boca.rx - 2, boca.ry, 0, 0, Math.PI * 2);
     ctx.clip();
-    desenharBase(ctx, gola, cabeca.pele);
+    desenharBase(ctx, gola, pele);
     ctx.restore();
   }
 
-  ctx.drawImage(recorte, gola.x - cabeca.mandibula.x, gola.y - 10 - cabeca.mandibula.y);
+  ctx.drawImage(recorte, gola.x - mandibula.x, gola.y - 10 - mandibula.y);
 }
 
 function emCadaQuadro(ctx: CanvasRenderingContext2D, caminhada: boolean, desenhar: () => void) {
@@ -273,6 +388,7 @@ export function montarAvatar(
   cabecaId: string,
   roupaId: string,
   caminhada = false,
+  personalizacao?: Personalizacao,
 ): Promise<string> {
   const cabeca = buscarCabeca(cabecaId);
   const roupa = buscarRoupa(roupaId);
@@ -281,16 +397,18 @@ export function montarAvatar(
     return Promise.reject(new Error("Rosto ou roupa desconhecidos."));
   }
 
-  const chave = [cabecaId, roupaId, caminhada].join("|");
+  const chave = chaveDoSprite(cabecaId, roupaId, caminhada, personalizacao);
   const pronto = SPRITES.get(chave);
   if (pronto) return pronto;
   const promessa = (async () => {
     const { tecido, mascara } = arquivos;
-    const [tecidoBase, peleBase, recorte] = await Promise.all([
+    const [tecidoBase, peleBase, rosto] = await Promise.all([
       carregar(tecido),
       mascara ? carregar(mascara) : null,
       recortarCabeca(cabeca),
     ]);
+    const peleDoAvatar = personalizacao?.pele ?? cabeca.pele;
+    const recorte = personalizacao ? colorirCabeca(rosto, cabeca, personalizacao) : rosto;
     const tela = document.createElement("canvas");
     tela.width = tecidoBase.naturalWidth;
     tela.height = tecidoBase.naturalHeight;
@@ -299,12 +417,14 @@ export function montarAvatar(
     if (peleBase) {
       ctx.drawImage(peleBase, 0, 0);
       const pele = ctx.getImageData(0, 0, tela.width, tela.height);
-      tingirPele(pele.data, cabeca.pele);
+      tingirPele(pele.data, peleDoAvatar);
       ctx.putImageData(pele, 0, 0);
     }
-    emCadaQuadro(ctx, caminhada, () => desenharBase(ctx, roupa.gola, cabeca.pele));
+    emCadaQuadro(ctx, caminhada, () => desenharBase(ctx, roupa.gola, peleDoAvatar));
     ctx.drawImage(tecidoBase, 0, 0);
-    emCadaQuadro(ctx, caminhada, () => montarPose(ctx, recorte, cabeca, roupa.gola));
+    emCadaQuadro(ctx, caminhada, () =>
+      montarPose(ctx, recorte, cabeca.mandibula, roupa.gola, peleDoAvatar),
+    );
     return tela.toDataURL("image/png");
   })();
   SPRITES.set(chave, promessa);
@@ -315,22 +435,33 @@ export function montarAvatar(
   return promessa;
 }
 
+function chaveDoSprite(cabeca: string, roupa: string, caminhada: boolean, p?: Personalizacao) {
+  return [cabeca, roupa, caminhada, p?.pele, p?.cabelo, p?.detalhe, p?.corDoLaco].join("|");
+}
+
 export function useSprite(
   cabecaId: string | null,
   roupaId: string | null,
   caminhada = false,
+  personalizacao?: Personalizacao,
 ): string | null {
   const [sprite, setSprite] = useState<{ chave: string; url: string } | null>(null);
-  const chave = cabecaId && roupaId ? [cabecaId, roupaId, caminhada].join("|") : null;
+  const { pele, cabelo, detalhe, corDoLaco } = personalizacao ?? {};
+  const chave =
+    cabecaId && roupaId ? chaveDoSprite(cabecaId, roupaId, caminhada, personalizacao) : null;
   useEffect(() => {
     if (!chave || !cabecaId || !roupaId) return;
     let vivo = true;
-    montarAvatar(cabecaId, roupaId, caminhada)
+    const cores =
+      pele && cabelo
+        ? { pele, cabelo, detalhe: detalhe ?? "", corDoLaco: corDoLaco ?? "" }
+        : undefined;
+    montarAvatar(cabecaId, roupaId, caminhada, cores)
       .then((url) => vivo && setSprite({ chave, url }))
       .catch(() => undefined);
     return () => {
       vivo = false;
     };
-  }, [cabecaId, caminhada, chave, roupaId]);
+  }, [cabecaId, cabelo, caminhada, chave, corDoLaco, detalhe, pele, roupaId]);
   return sprite?.chave === chave ? sprite.url : null;
 }

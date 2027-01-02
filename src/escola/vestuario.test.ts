@@ -2,13 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import {
   CABECAS,
+  CABECAS_CUSTOM,
   ROUPAS,
   aparenciaDe,
   fatorDaPele,
+  montarPecas,
   sugestaoDeCabeca,
   tingirPele,
 } from "./vestuario";
-import { pecasValidas } from "./boneco-custom";
+import { CABELOS, ROUPAS_CUSTOM, pecasValidas } from "./boneco-custom";
 
 describe("o vestuário da Praça", () => {
   it("lê os rostos e as roupas do encaixe.json", () => {
@@ -80,6 +82,30 @@ describe("o vestuário da Praça", () => {
       pele: 2,
       roupa: 2,
       detalhe: "nada",
+    });
+  });
+
+  it("encaixa todas as peças do customizado no vestuário e na caminhada", () => {
+    expect(CABECAS_CUSTOM.map((c) => c.id).sort()).toEqual(
+      Object.keys(CABELOS)
+        .map((id) => `custom-${id}`)
+        .sort(),
+    );
+    const roupasComCaminhada = ROUPAS.filter((r) => r.caminhada).map((r) => r.id);
+    expect(roupasComCaminhada).toEqual(expect.arrayContaining([...ROUPAS_CUSTOM]));
+    expect(montarPecas({ cabelo: "cachos", cor: 2, pele: 1, roupa: 3, detalhe: "oculos" })).toEqual(
+      {
+        cabeca: "custom-cachos",
+        roupa: "vestido-luar",
+        personalizacao: { cabelo: "#c2571f", pele: "#eab48e", detalhe: "oculos", corDoLaco: "" },
+      },
+    );
+    expect(
+      montarPecas({ cabelo: "coelho", cor: 5, pele: 4, roupa: 13, detalhe: "laco" }, "#9be22d"),
+    ).toMatchObject({
+      cabeca: "custom-coelho",
+      roupa: "vestido-rubi",
+      personalizacao: { corDoLaco: "#9be22d" },
     });
   });
 });

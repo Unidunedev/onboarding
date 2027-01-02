@@ -701,11 +701,6 @@ h2,
   object-fit: contain;
   object-position: bottom center;
 }
-.avatarzinho-custom svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
 .avatarzinho-brasao {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -732,7 +727,7 @@ h2,
 .avatarzinho[data-esquerda] .avatarzinho-atlas {
   background-position-y: 100%;
 }
-.avatarzinho[data-esquerda] :is(.avatarzinho-corpo, .avatarzinho-provisorio, .avatarzinho-custom) {
+.avatarzinho[data-esquerda] :is(.avatarzinho-corpo, .avatarzinho-provisorio) {
   scale: -1 1;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -2692,6 +2687,19 @@ h2,
 }
 .avz-custom {
   margin-bottom: 18px;
+}
+.avz-roupa-rotulo {
+  display: block;
+}
+.avz-roupa {
+  width: min(100%, 320px);
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #4a5290;
+  border-radius: 10px;
+  background: #161b3d;
+  color: #e9e4f5;
+  color-scheme: dark;
 }
 
 /* ------------------------------------------------- a conversa minimizada */

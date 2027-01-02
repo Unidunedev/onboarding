@@ -1,10 +1,9 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { ArrowRight, Check, LoaderCircle } from "lucide-react";
 
 import { escola } from "./api";
 import { Avatarzinho, avatarzinhoDoAvatar } from "./avatarzinhos";
 import {
-  CABELOS,
   CORES_CABELO,
   CUSTOM_PADRAO,
   DETALHES,
@@ -23,8 +22,10 @@ import {
 } from "./comum";
 import {
   CABECAS,
+  CABECAS_CUSTOM,
   ROUPAS,
   aparenciaDe,
+  buscarRoupa,
   sugestaoDeCabeca,
   useMiniaturaDaCabeca,
   type Aparencia,
@@ -37,14 +38,11 @@ import type { EscolaAvatarCustom, EscolaFicha } from "@/lib/database.types";
  * A escolha do avatarzinho (pronto ou montado peça por peça). Não depende do roteador:
  * a comunidade (/avatarzinho) e o Café usam a mesma tela, e cada um diz para onde ir depois.
  */
-/** Começa pelo que já está salvo; senão, pelo rosto do mesmo ID da matrícula. */
-function aparenciaInicial(ficha: EscolaFicha, sugerido: string | null): Aparencia {
-  const salva = aparenciaDe(ficha);
-  if (salva) return salva;
-  const cabeca = CABECAS.find((c) => c.id === sugerido) ?? CABECAS[0];
+function prontoInicial(sugerido: string | null, usarPrimeiro = false): Aparencia | null {
+  const cabeca = CABECAS.find((c) => c.id === sugerido) ?? (usarPrimeiro ? CABECAS[0] : undefined);
   const roupa = ROUPAS[0];
   if (cabeca && roupa) return { tipo: "pronto", cabeca: cabeca.id, roupa: roupa.id };
-  return { tipo: "custom", pecas: CUSTOM_PADRAO };
+  return null;
 }
 
 function MiniaturaDaCabeca({ cabeca }: { cabeca: Cabeca }) {
@@ -64,24 +62,24 @@ export function EscolhaDoAvatarzinho({
   const avatarDaMatricula = avatarDoOnboarding(ficha.github);
   const sugerido = sugestaoDeCabeca(ficha.github, avatarzinhoDoAvatar(avatarDaMatricula));
   const nome = nomeDe(ficha.github, conta.fase === "dentro" ? conta.conta.nome : undefined);
-  const [aparencia, setAparencia] = useState<Aparencia>(() => aparenciaInicial(ficha, sugerido));
+  const [aparencia, setAparencia] = useState<Aparencia>(
+    () => aparenciaDe(ficha) ?? prontoInicial(sugerido) ?? { tipo: "custom", pecas: CUSTOM_PADRAO },
+  );
   // O que a pessoa montou em cada aba fica guardado ao trocar de aba.
   const [ultimoPronto, setUltimoPronto] = useState(() =>
-    aparencia.tipo === "pronto"
-      ? aparencia
-      : aparenciaInicial({ ...ficha, avatarzinho: null }, sugerido),
+    aparencia.tipo === "pronto" ? aparencia : prontoInicial(sugerido, true),
   );
   const [ultimoCustom, setUltimoCustom] = useState<EscolaAvatarCustom>(() =>
     aparencia.tipo === "custom" ? aparencia.pecas : pecasValidas(ficha.avatar_custom),
   );
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
-  const temProntos = CABECAS.length > 0 && ROUPAS.length > 0;
+  const idRoupa = useId();
   // Quem já está no castelo veio só trocar o avatarzinho: volta para onde estava.
   const trocando = !!ficha.avatarzinho && !!ficha.carta_aberta_em;
 
   const escolherPronto = (mudanca: Partial<{ cabeca: string; roupa: string }>) => {
-    const base = ultimoPronto.tipo === "pronto" ? ultimoPronto : null;
+    const base = ultimoPronto?.tipo === "pronto" ? ultimoPronto : null;
     if (!base) return;
     const novo: Aparencia = {
       tipo: "pronto",
@@ -142,7 +140,7 @@ export function EscolhaDoAvatarzinho({
           Escolha do avatarzinho
         </h2>
         <div className="avz-abas" role="tablist" aria-label="Tipo de avatarzinho">
-          {temProntos && (
+          {ultimoPronto && (
             <button
               type="button"
               role="tab"
@@ -211,25 +209,36 @@ export function EscolhaDoAvatarzinho({
           </>
         ) : (
           <div className="avz-custom">
-            <p className="avz-grupo">CABELO</p>
-            <div className="avz-chips">
-              {Object.entries(CABELOS).map(([id, c]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`xicara-chip ${ultimoCustom.cabelo === id ? "xicara-chip--ativo" : ""}`}
-                  aria-pressed={ultimoCustom.cabelo === id}
-                  onClick={() => mudarPeca("cabelo", id)}
-                >
-                  {c.nome}
-                </button>
-              ))}
+            <p className="avz-grupo">ROSTO E CABELO</p>
+            <div className="avz-grade avz-grade--rostos">
+              {CABECAS_CUSTOM.map((cabeca) => {
+                const estilo = cabeca.id.slice("custom-".length);
+                const ativa = ultimoCustom.cabelo === estilo;
+                return (
+                  <button
+                    key={cabeca.id}
+                    type="button"
+                    className={`avz-opcao avz-rosto ${ativa ? "avz-opcao--ativa" : ""}`}
+                    aria-pressed={ativa}
+                    onClick={() => mudarPeca("cabelo", estilo)}
+                  >
+                    <MiniaturaDaCabeca cabeca={cabeca} />
+                    <span className="avz-rotulo">{cabeca.nome}</span>
+                    {ativa && <Check className="avz-check" size={18} aria-hidden="true" />}
+                  </button>
+                );
+              })}
             </div>
             {(
               [
-                ["COR DO CABELO", "cor", CORES_CABELO],
+                [
+                  ultimoCustom.cabelo === "coelho" || ultimoCustom.cabelo === "raposa"
+                    ? "COR DO CAPUZ"
+                    : "COR DO CABELO",
+                  "cor",
+                  CORES_CABELO,
+                ],
                 ["PELE", "pele", PELES],
-                ["ROUPA", "roupa", ROUPAS_CUSTOM],
               ] as const
             ).map(([titulo, campo, cores]) => (
               <div key={campo}>
@@ -249,6 +258,26 @@ export function EscolhaDoAvatarzinho({
                 </div>
               </div>
             ))}
+            <label className="avz-grupo avz-roupa-rotulo" htmlFor={idRoupa}>
+              ROUPA
+            </label>
+            <select
+              id={idRoupa}
+              className="avz-roupa"
+              value={ultimoCustom.roupa}
+              onChange={(e) => mudarPeca("roupa", Number(e.currentTarget.value))}
+            >
+              {ROUPAS_CUSTOM.map((id, i) => {
+                const roupa = buscarRoupa(id);
+                return (
+                  roupa && (
+                    <option key={id} value={i}>
+                      {roupa.nome}
+                    </option>
+                  )
+                );
+              })}
+            </select>
             <p className="avz-grupo">DETALHE</p>
             <div className="avz-chips">
               {DETALHES.map(([id, rotulo]) => (
