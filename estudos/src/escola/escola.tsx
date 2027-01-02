@@ -1,7 +1,10 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowRight, X } from "lucide-react";
 
-import { Brasao } from "@/escola/brasao";
+import corvinal from "@/assets/escola/identidade-2027/cartao-corvinal.webp";
+import grifinoria from "@/assets/escola/identidade-2027/cartao-grifinoria.webp";
+import lufaLufa from "@/assets/escola/identidade-2027/cartao-lufa-lufa.webp";
+import sonserina from "@/assets/escola/identidade-2027/cartao-sonserina.webp";
 import { CASAS } from "@/escola/casas";
 import type { EscolaCasa, EscolaFicha } from "@/lib/database.types";
 import { ONBOARDING_URL } from "../catalogo";
@@ -9,7 +12,7 @@ import { cliente, useConta } from "../conta/conta";
 
 /**
  * A Escola UniduneDev no Café: quem ainda não abriu a carta de 2027 vê o aviso,
- * e quem já tem casa leva o brasão no cantinho. A ficha mora na comunidade
+ * e quem já tem casa leva o cartão no cantinho. A ficha mora na comunidade
  * (supabase/migrations/0008_escola_2027.sql); aqui só lemos a própria.
  */
 /** No computador (npm run dev), os links da Escola vão para a comunidade rodando local. */
@@ -201,7 +204,14 @@ export function CasaDaEscola() {
   );
 }
 
-/** O brasão grande, à direita do nome. */
+const CARTOES_DAS_CASAS: Record<EscolaCasa, string> = {
+  deploy: grifinoria,
+  pair: lufaLufa,
+  forca: sonserina,
+  recursao: corvinal,
+};
+
+/** O cartão da casa, à direita do nome. */
 export function SeloDaCasa() {
   const casa = useMinhaCasa();
   if (!casa) return null;
@@ -212,12 +222,14 @@ export function SeloDaCasa() {
       href={COMUNIDADE + "/jornada"}
       aria-label={`${c.nome}: ver a Praça do castelo`}
     >
-      <span className="casa-selo-brasao">
-        <Brasao casa={casa} largura={64} />
-      </span>
-      <span className="casa-selo-nome casa-cor" style={{ "--casa-cor": c.cor } as CSSProperties}>
-        {c.curto}
-      </span>
+      <img
+        src={CARTOES_DAS_CASAS[casa]}
+        width={240}
+        height={768}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
     </a>
   );
 }

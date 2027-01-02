@@ -1,4 +1,5 @@
 import type { EscolaCasa } from "@/lib/database.types";
+import { MEDALHOES_DAS_CASAS } from "./arte-da-escola";
 import { CASAS } from "./casas";
 
 /**
@@ -107,6 +108,29 @@ function Simbolo({ casa }: { casa: EscolaCasa }) {
         </g>
       );
   }
+}
+
+export function MedalhaoDaCasa({
+  casa,
+  largura,
+  rotulo = "",
+  className,
+}: {
+  casa: EscolaCasa;
+  largura: number;
+  rotulo?: string;
+  className?: string;
+}) {
+  return (
+    <img
+      className={className}
+      src={MEDALHOES_DAS_CASAS[casa]}
+      width={largura}
+      height={largura}
+      alt={rotulo}
+      decoding="async"
+    />
+  );
 }
 
 export function Brasao({

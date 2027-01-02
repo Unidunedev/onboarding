@@ -3,6 +3,7 @@ import { ArrowLeft, BookOpen } from "lucide-react";
 
 import type { EscolaDupla, EscolaFicha } from "@/lib/database.types";
 import type { Turma } from "./api";
+import { CARTOES_DA_ESCOLA } from "./arte-da-escola";
 import { Avatarzinho } from "./avatarzinhos";
 import { nomeDe, rostoDe } from "./comum";
 import { ladosDaDupla, useConversaDaDupla, type useEstudoEmDupla } from "./estudo-em-dupla";
@@ -98,11 +99,14 @@ export function SalaDeEstudo({
   return (
     <section className="sala-de-estudo" aria-labelledby={titulo}>
       <header className="sala-de-estudo-topo">
-        <div>
-          <p className="escola-kicker">Você e {nomeDe(colega)}</p>
-          <h2 id={titulo} ref={cabecalho} tabIndex={-1}>
-            Sala de estudo
-          </h2>
+        <div className="sala-de-estudo-identidade">
+          <img src={CARTOES_DA_ESCOLA.salaDeEstudo} alt="" decoding="async" />
+          <div>
+            <p className="escola-kicker">Você e {nomeDe(colega)}</p>
+            <h2 id={titulo} ref={cabecalho} tabIndex={-1}>
+              Sala de estudo
+            </h2>
+          </div>
         </div>
         <button
           type="button"

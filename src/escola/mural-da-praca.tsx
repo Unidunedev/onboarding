@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Bell, ScrollText, Trophy, X } from "lucide-react";
+import { ScrollText, X } from "lucide-react";
 
 import type { EscolaCasa } from "@/lib/database.types";
 import type { Placar } from "./api";
-import { Brasao } from "./brasao";
+import { CARTOES_DA_ESCOLA } from "./arte-da-escola";
+import { Brasao, MedalhaoDaCasa } from "./brasao";
 import { CASAS, ORDEM_DAS_CASAS } from "./casas";
 
 type MissaoDaCasa = {
@@ -70,12 +71,12 @@ export function MuralDaPraca({
           aria-pressed={secao === "missoes"}
           onClick={() => setSecao("missoes")}
         >
-          <ScrollText size={17} aria-hidden="true" />
-          Missões
+          <img src={CARTOES_DA_ESCOLA.missoes} alt="" decoding="async" />
+          <span>Missões</span>
         </button>
         <button type="button" aria-pressed={secao === "avisos"} onClick={() => setSecao("avisos")}>
-          <Bell size={17} aria-hidden="true" />
-          Avisos
+          <img src={CARTOES_DA_ESCOLA.avisos} alt="" decoding="async" />
+          <span>Avisos</span>
         </button>
       </div>
 
@@ -91,7 +92,7 @@ export function MuralDaPraca({
                 onClick={() => setCasa(id)}
                 style={{ "--casa-cor": CASAS[id].cor } as CSSProperties}
               >
-                <Brasao casa={id} largura={47} />
+                <MedalhaoDaCasa casa={id} largura={76} />
                 <span>{CASAS[id].curto}</span>
                 {id === minhaCasa && <small>Sua casa</small>}
               </button>
@@ -101,7 +102,7 @@ export function MuralDaPraca({
           <div className="praca-mural-paineis">
             <section className="praca-mural-pergaminho" aria-labelledby="praca-mural-casa">
               <div className="praca-mural-pergaminho-topo">
-                <Brasao casa={casa} largura={36} />
+                <MedalhaoDaCasa casa={casa} largura={42} />
                 <div>
                   <h3 id="praca-mural-casa">{casaAtual.nome}</h3>
                   <p className="praca-mural-lema">{casaAtual.lema}</p>
@@ -133,9 +134,12 @@ export function MuralDaPraca({
             </section>
 
             <aside className="praca-mural-reconhecimento" aria-label="Proposta de reconhecimento">
-              <span className="praca-mural-trofeu">
-                <Trophy size={28} aria-hidden="true" />
-              </span>
+              <img
+                className="praca-mural-trofeu"
+                src={CARTOES_DA_ESCOLA.tacaDasCasas}
+                alt=""
+                decoding="async"
+              />
               <div>
                 <h3>Taça das Casas</h3>
                 <p>

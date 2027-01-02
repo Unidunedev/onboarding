@@ -9,7 +9,7 @@ import { cliente } from "@/lib/conta/conta";
 import type { EscolaCasa, EscolaFicha } from "@/lib/database.types";
 import { useConversa, usePlacar, useTurma, type Turma } from "./api";
 import { Avatarzinho } from "./avatarzinhos";
-import { Brasao } from "./brasao";
+import { Brasao, MedalhaoDaCasa } from "./brasao";
 import { CASAS, ORDEM_DAS_CASAS, ehCasa } from "./casas";
 import { PassaroDePapel } from "./cenario";
 import { nomeDe, rostoDe } from "./comum";
@@ -544,7 +544,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
               style={pos(x, 222, 80)}
               aria-hidden="true"
             >
-              <Brasao casa={id} largura={60} />
+              <MedalhaoDaCasa casa={id} largura={60} />
               <span className="praca-bandeira-nome" style={{ color: CASAS[id].texto }}>
                 {CASAS[id].curto}
               </span>

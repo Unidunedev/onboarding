@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { ArrowRight, LoaderCircle, Star } from "lucide-react";
 
 import { escola } from "./api";
-import { Brasao } from "./brasao";
+import { Brasao, MedalhaoDaCasa } from "./brasao";
 import {
   CASAS,
   ORDEM_DAS_CASAS,
@@ -547,10 +547,10 @@ function Revelacao({
           />
         ))}
         <div className="escola-revela">
-          <Brasao
+          <MedalhaoDaCasa
             casa={casa}
             largura={260}
-            rotulo={`Brasão da ${c.nome}`}
+            rotulo={`Medalhão da ${c.nome}`}
             className="escola-pulsa"
           />
         </div>
