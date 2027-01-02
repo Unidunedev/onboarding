@@ -30,12 +30,12 @@ Eu começaria com uma arena dedicada dentro da Comunidade. Se ela ganhar um ende
 | **A Biblioteca dos Livros Fugitivos** | Um catálogo guarda livros e empréstimos. A equipe escreve uma consulta que mostra quantos livros estão disponíveis por seção, incluindo seções com zero disponíveis. Uma pessoa prepara os dados, outra escreve a consulta e outra procura contagens dobradas. Os livros voltam às estantes conforme o relatório ganha forma. | [Consultando com SELECT](https://estudos.unidunedev.workers.dev/sql/consultando-com-select) · [Relacionamentos e JOIN](https://estudos.unidunedev.workers.dev/sql/relacionamentos-e-join) · [Resumindo dados](https://estudos.unidunedev.workers.dev/sql/resumindo-dados) |
 | **O Pergaminho que Inventava Respostas** | A turma recebe uma função de inventário pronta com erros plausíveis, como contar a mesma chave duas vezes. O grupo reproduz o erro com um teste, corrige a função e explica a mudança em duas linhas. A pena do pergaminho escreve sozinha e para no primeiro contraexemplo. | [O primeiro teste](https://estudos.unidunedev.workers.dev/testes/o-primeiro-teste) · [Revisar o código da IA](https://estudos.unidunedev.workers.dev/ia/revisar-o-codigo-da-ia) |
 
-### Final · um sistema pequeno, com partes que precisam conversar
+### Reta final · dos Dementadores aos Comensais da Morte
 
 | Prova | O que a equipe resolve | O que estudar no Café |
 | --- | --- | --- |
-| **O Mapa das Salas Mutantes** | Conectar salas e devolver o caminho mais curto, em número de portas, até a saída. Uma dupla cuida do mapa e dos exemplos, outra compara caminhos com uma fila de salas e testa ciclos e salas sem saída. A sequência encontrada ilumina o mapa. A folha de apoio ensina busca em largura usando filas. | [Busca](https://estudos.unidunedev.workers.dev/algoritmos/busca) · [Pilhas e filas](https://estudos.unidunedev.workers.dev/algoritmos/pilhas-e-filas) |
-| **A Noite da Taça** | Montar um placar que recebe resultados fictícios e mostra pontos, empates e uma revisão do histórico. A equipe divide funções de pontuação, testes e tela. O grupo também demonstra um exemplo para outra casa. A taça acende quando os resultados de teste são aprovados. | [Arrays e objetos](https://estudos.unidunedev.workers.dev/javascript/arrays-e-objetos) · [O navegador e o DOM](https://estudos.unidunedev.workers.dev/javascript/o-navegador-e-o-dom) · [Branches e merge](https://estudos.unidunedev.workers.dev/git/branches-e-merge) |
+| **7. Expecto Patronum · A Passagem dos Dementadores** | Encontrar o caminho mais curto até o pátio. Os Dementadores bloqueiam algumas passagens e cada trajeto pode usar o Patrono uma vez para atravessar uma delas. A equipe desenha o mapa, implementa a busca com fila e testa quando vale guardar o feitiço. | [Busca](https://estudos.unidunedev.workers.dev/algoritmos/busca) · [Pilhas e filas](https://estudos.unidunedev.workers.dev/algoritmos/pilhas-e-filas) |
+| **8. A Noite da Taça · Os Comensais da Morte** | Os Comensais chegam ao castelo. A equipe recebe eventos do quadro de defesa e programa quais alas estão em alerta, protegidas ou liberadas. O grupo divide a lógica, os testes e a tela. A taça acende e as luzes do castelo voltam quando os testes passam. | [Arrays e objetos](https://estudos.unidunedev.workers.dev/javascript/arrays-e-objetos) · [O navegador e o DOM](https://estudos.unidunedev.workers.dev/javascript/o-navegador-e-o-dom) · [Branches e merge](https://estudos.unidunedev.workers.dev/git/branches-e-merge) |
 
 Para começar, **Python** tem um caminho curto até a primeira entrega. Quem preferir **C ou Java** pode usar as trilhas e o mesmo conjunto de casos assim que tivermos os modelos e a correção para essas linguagens. **SQL** entra na Biblioteca com dados fictícios e um ambiente próprio. **JavaScript** entra quando a turma já quiser ligar o resultado à tela. Dá para usar **TypeScript** como extensão da final, tipando o evento e o placar. [C](https://estudos.unidunedev.workers.dev/c) · [Java](https://estudos.unidunedev.workers.dev/java) · [Tipos básicos e funções](https://estudos.unidunedev.workers.dev/typescript/tipos-basicos-e-funcoes)
 
@@ -63,6 +63,28 @@ O programa recebe umidade inteira de 0 a 100 e a informação de que a luz está
 
 **Na conta de cada integrante.** Um aluno recebe um caso como 60 com luz inadequada e outro pode receber 61 com luz inadequada. Cada um responde o que o painel faria e pode conferir seu progresso. A questão curta verifica entendimento sem pedir que todos enviem o mesmo programa.
 
+## Como seriam as duas últimas provas na tela
+
+### 7. Expecto Patronum · A Passagem dos Dementadores
+
+> As tochas se apagam uma a uma. Tem Dementadores nos corredores e a turma precisa chegar ao pátio. Na aula vocês aprenderam a conjurar um Patrono. Agora escolham em qual passagem usar o feitiço.
+
+**A aula e o código.** Primeiro a turma treina o **Expecto Patronum** com um mapa de três salas e vê o feitiço abrir uma passagem bloqueada. Na prova, o programa recebe um mapa maior e devolve uma rota com o menor número de portas até o pátio. Pode atravessar até uma passagem com Dementadores por rota. Se duas rotas empatarem, qualquer uma das mais curtas vale. Se nenhuma funcionar, a saída é `SEM_ROTA`. A folha de apoio ensina a usar uma fila e a tratar a mesma sala como dois estados, com o Patrono disponível e com o feitiço já usado.
+
+**Como a equipe se divide.** Uma pessoa desenha o mapa e resolve o exemplo à mão. Outra implementa a busca. A terceira prepara um caso em que usar o feitiço cedo demais deixa a turma sem saída. Na pergunta individual, cada aluno prevê em qual passagem convém usar o Patrono em um mapa menor.
+
+**A cena.** Gelo se espalha pelas janelas, a névoa entra devagar e as silhuetas dos Dementadores cruzam a galeria. Quando a entrega passa, o mapa ilumina a rota escolhida e o Patrono aparece como um animal de luz prateada. Se a rota aceita não precisar do feitiço, as tochas iluminam o caminho e o Patrono acompanha a turma até o pátio.
+
+### 8. A Noite da Taça · Os Comensais da Morte
+
+> Depois de levar a turma ao pátio, as casas veem os Comensais da Morte cercando o castelo. A Praça precisa de um quadro que diga quais alas já estão protegidas e quais já podem receber os alunos de volta.
+
+**A prova.** Cada ala começa em `ALERTA`. Um evento de selo ativado muda a ala para `PROTEGIDA`. Um evento de resgate concluído muda a ala para `LIBERADA` somente se ela já estiver protegida. O programa processa os eventos na ordem em que chegam, ignora eventos com ID repetido e devolve o estado final de cada ala e a contagem de alas liberadas. A tela mostra o estado com texto e cor. Um teste importante manda o resgate antes do selo e confere se a ala continua em alerta naquele momento.
+
+**Como a equipe se divide.** Uma parte escreve a função que atualiza os estados, outra testa eventos duplicados e fora de ordem, e outra liga o resultado à tela. A entrega reúne essas três partes e termina com uma demonstração para outra casa. Na pergunta individual, cada aluno recebe uma sequência curta de eventos e prevê o estado final de uma ala.
+
+**A cena.** O castelo começa com janelas escuras, tochas no vento e os Comensais em silhueta do lado de fora. Na demonstração de uma entrega aprovada, as proteções brilham sobre as alas, os Comensais recuam e o pátio volta a acender. A Taça aparece no fim, com a turma de volta à Praça.
+
 ## Como valorizar o grupo
 
 - **Equipes de três ou quatro, com papéis que giram.** Uma pessoa lê e traduz o enunciado em regras, outra implementa, outra cria testes. Quando houver uma quarta, ela revisa e publica. Quem está começando pode assumir um teste real e explicar ao grupo o que ele protege.
@@ -77,4 +99,4 @@ O programa recebe umidade inteira de 0 a 100 e a informação de que a luz está
 
 Eu abriria só **a Mandrágora** para testar o jeito de organizar. O Café indica duas aulas, o WhatsApp acolhe o estudo e o rascunho, e a arena recebe uma versão por equipe e uma resposta curta por integrante. A primeira correção pode ser acompanhada pela liderança com a mesma planilha de casos para todas as casas. Isso deixa a gente ajustar o nível das pistas e descobrir quanto tempo a turma de fato precisa.
 
-Se o piloto funcionar, dá para ligar a correção de código a um executor isolado, com limites de tempo e recursos. A arena grava a nota no servidor e o Quadro e o Café exibem o mesmo resultado. Depois vêm **o Quadribol**, que introduz listas, e **o Pergaminho**, que faz cada grupo ler, testar e defender o próprio código. A final amarra essas habilidades num projeto pequeno que a equipe consegue mostrar com orgulho.
+Se o piloto funcionar, dá para ligar a correção de código a um executor isolado, com limites de tempo e recursos. A arena grava a nota no servidor e o Quadro e o Café exibem o mesmo resultado. Depois vêm **o Quadribol**, que introduz listas, e **o Pergaminho**, que faz cada grupo ler, testar e defender o próprio código. Na reta final, a turma aprende o Patrono para atravessar os corredores e junta lógica, testes e interface para proteger o castelo dos Comensais da Morte.

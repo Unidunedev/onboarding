@@ -838,6 +838,7 @@ h2,
 .avz-aba,
 .xicara-chip,
 .praca-filtros button,
+.praca-whatsapp,
 .praca-abas button {
   display: inline-flex;
   align-items: center;
@@ -2559,9 +2560,21 @@ h2,
   flex-wrap: wrap;
   gap: 6px;
 }
-.praca-filtros button {
+.praca-filtros button,
+.praca-whatsapp {
   min-height: 34px;
   font-size: 12.5px;
+}
+.praca-whatsapp {
+  text-decoration: none;
+}
+.praca-whatsapp:hover {
+  border-color: #8189c6;
+  background: #242a52;
+}
+.praca-whatsapp:focus-visible {
+  outline: 2px solid var(--ouro-claro);
+  outline-offset: 3px;
 }
 .praca-filtros button span {
   width: 8px;

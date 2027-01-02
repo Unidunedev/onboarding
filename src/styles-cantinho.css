@@ -1491,30 +1491,6 @@
 .cantinho .ct-escola:has(> .praca) .praca-lado {
   padding: 10px clamp(10px, 1.2vw, 18px) 12px;
 }
-.ct-escola-whatsapp {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  justify-self: start;
-  place-items: center;
-  margin-top: -20px;
-  margin-inline-start: 4px;
-  border: 1px solid #9ab9a5;
-  border-radius: 50%;
-  background: #edf5ee;
-  color: #166139;
-}
-.ct-escola-whatsapp:hover {
-  border-color: #166139;
-  background: #dceee1;
-}
-.ct-escola-whatsapp:focus-visible {
-  outline: 2px solid #166139;
-  outline-offset: 3px;
-}
-.ct-escola:has(> .praca--em-dupla) + .ct-escola-whatsapp {
-  display: none;
-}
 @media (max-width: 760px) {
   /* no celular a Praça vai de uma borda à outra da tela */
   .cantinho .ct-escola:has(> .praca) {

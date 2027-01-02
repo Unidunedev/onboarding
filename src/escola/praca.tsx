@@ -16,6 +16,7 @@ import { nomeDe, rostoDe } from "./comum";
 import { Conversa } from "./conversa";
 import { useEstudoEmDupla } from "./estudo-em-dupla";
 import { Fala, useBaloesSemSobrepor, useFalas } from "./falas";
+import { GrupoDaCasa } from "./grupo-da-casa";
 import { useEhCelular, usePassos, type Piso } from "./movimento";
 import { metaDe } from "./metas";
 import { MuralDaPraca } from "./mural-da-praca";
@@ -198,6 +199,7 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
   const [aba, setAba] = useState<"gente" | "conversa">("gente");
   const canal = useRef<RealtimeChannel | null>(null);
   const celular = useEhCelular();
+  const mostrarAlunos = celular || aba === "gente";
   const rolagem = useRef<HTMLDivElement>(null);
   const [cena, largura] = useLargura();
   const esteveNaSala = useRef(false);
@@ -797,9 +799,9 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
             </button>
           </div>
         )}
-        {celular || aba === "gente" ? (
-          <>
-            <div className="praca-filtros">
+        <div className="praca-filtros">
+          {mostrarAlunos && (
+            <>
               <button type="button" aria-pressed={filtro === null} onClick={() => setFiltro(null)}>
                 Todas
               </button>
@@ -814,7 +816,12 @@ export function PracaDaEscola({ ficha }: { ficha: EscolaFicha & { casa: EscolaCa
                   {CASAS[id].curto}
                 </button>
               ))}
-            </div>
+            </>
+          )}
+          <GrupoDaCasa casa={ficha.casa} />
+        </div>
+        {mostrarAlunos ? (
+          <>
             <ul className="praca-lista">
               {todos
                 .filter((p) => !filtro || p.casa === filtro)
